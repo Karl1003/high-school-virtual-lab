@@ -478,9 +478,11 @@
         $('#phy-incline').style.display=which==='incline'?'':'none';
         $('#phy-spring').style.display=which==='spring'?'':'none';
         if($('#phy-projectile')) $('#phy-projectile').style.display=which==='projectile'?'':'none';
+        if($('#phy-circuit')) $('#phy-circuit').style.display=which==='circuit'?'':'none';
         if(which==='incline'){ drawPhy(); drawPhyGraph(); drawPhyTape(); }
         else if(which==='spring'){ drawSpring(); drawSpringGraph(); }
         else if(which==='projectile' && window.PhyProjectile){ window.PhyProjectile.draw(); }
+        else if(which==='circuit' && window.PhyCircuit){ window.PhyCircuit.onShow(); }
       });
     });
     phyReset();
@@ -785,8 +787,10 @@
         if($('#chem-prep')) $('#chem-prep').style.display=which==='prep'?'':'none';
         if($('#chem-titration')) $('#chem-titration').style.display=which==='titration'?'':'none';
         if($('#chem-balance')) $('#chem-balance').style.display=which==='balance'?'':'none';
+        if($('#chem-limit')) $('#chem-limit').style.display=which==='limit'?'':'none';
         if(which==='titration' && window.ChemTitration) window.ChemTitration.draw();
         if(which==='balance' && window.ChemBalance) window.ChemBalance.onShow();
+        if(which==='limit' && window.ChemLimit) window.ChemLimit.onShow();
       });
     });
     renderChem();

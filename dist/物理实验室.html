@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>物理实验室 · 力学实验台</title>
+<title>物理实验室 · 力学与电学实验台</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
+<link rel="stylesheet" href="phy-circuit.css">
 </head>
 <body>
 <header class="top">
@@ -36,6 +37,7 @@
         <button class="subtab on" data-phy="incline">斜面小车</button>
         <button class="subtab" data-phy="spring">探究弹簧形变</button>
         <button class="subtab" data-phy="projectile">探究平抛运动</button>
+        <button class="subtab" data-phy="circuit">电路 · 欧姆定律</button>
       </div>
     </div>
 
@@ -246,6 +248,75 @@
       </div>
       <p class="footer-note">说明：g 取 9.8 m/s²，忽略空气阻力；原型用理想平抛模型演示分运动独立性与等时间间隔取点。</p>
     </div>
+    <div id="phy-circuit" style="display:none">
+      <div class="workflow" id="circFlow" aria-label="电路实验流程">
+        <span class="flow-step on"><b>1</b>连接电路（开关断开）</span>
+        <span class="flow-step"><b>2</b>闭合开关</span>
+        <span class="flow-step"><b>3</b>读取电表示数</span>
+        <span class="flow-step"><b>4</b>改变条件多次测量</span>
+        <span class="flow-step"><b>5</b>归纳 I=U/R</span>
+      </div>
+      <div class="apparatus-bar" aria-label="电路实验器材">
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M14 6 L26 6 M10 12 L30 12 M14 18 L26 18"/></svg><b>直流电源</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M8 12 L16 12 M24 12 L32 12 M16 12 L25 5"/><circle cx="16" cy="12" r="2"/><circle cx="25" cy="12" r="2"/></svg><b>开关 S</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="9" y="7" width="22" height="10" rx="2"/></svg><b>定值电阻 R₁ R₂</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><circle cx="20" cy="12" r="8"/><text x="20" y="16" text-anchor="middle" font-size="10" fill="currentColor">A</text></svg><b>电流表</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><circle cx="20" cy="12" r="8"/><text x="20" y="16" text-anchor="middle" font-size="10" fill="currentColor">V</text></svg><b>电压表</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M6 14 L18 14 L24 8 L34 8"/></svg><b>导线若干</b></span>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="apparatus" id="circArt" aria-label="电路实验板"><canvas id="circCanvas"></canvas></div>
+          <div class="metrics" style="margin-top:12px">
+            <div class="metric"><span>干路电流 I</span><b id="circI">0.00 A</b></div>
+            <div class="metric"><span>电压表 U</span><b id="circV">0.00 V</b></div>
+            <div class="metric"><span>总电阻 R总</span><b id="circR">30.00 Ω</b></div>
+            <div class="metric"><span>电路状态</span><b id="circModeMetric" style="font-size:15px">串联 · 断路</b></div>
+          </div>
+          <p class="circ-hint" id="circHint"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>电路控制台</h2><span class="pill" id="circState">断路 · 串联</span></div>
+          <div class="circ-modes">
+            <button class="btn primary" id="circSeries">串联电路</button>
+            <button class="btn" id="circParallel">并联电路</button>
+          </div>
+          <div class="control"><label><span>电源电压 U源</span><b id="circUVal">3.0 V</b></label><input type="range" id="circUInput" min="1.5" max="6" step="0.5" value="3"></div>
+          <div class="control"><label><span>电阻 R₁</span><b id="circR1Val">10 Ω</b></label><input type="range" id="circR1Input" min="5" max="30" step="1" value="10"></div>
+          <div class="control"><label><span>电阻 R₂</span><b id="circR2Val">20 Ω</b></label><input type="range" id="circR2Input" min="5" max="30" step="1" value="20"></div>
+          <div class="control"><label><span>电压表并联在</span><b id="circVLabel">U₁（R₁ 两端）</b></label>
+            <select id="circTarget" style="width:100%;background:#0a1018;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px"><option value="R1">R₁ 两端（U₁）</option><option value="R2">R₂ 两端（U₂）</option></select>
+          </div>
+          <div class="circ-actions">
+            <button class="btn primary" id="circSwitch">闭合开关</button>
+            <button class="btn" id="circRecord">记录读数</button>
+            <button class="btn small" id="circCsv">导出数据 CSV</button>
+            <button class="btn small" id="circSave">保存到记录本</button>
+            <button class="btn small" id="circReset" style="flex:1 1 100%">重置实验台</button>
+          </div>
+          <p class="note" style="margin:10px 0 0">提示：电流表串联在干路，电压表并联在被测电阻两端；连接电路、改接电路时开关必须断开。欧姆定律 I = U / R 适用于纯电阻电路。</p>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head"><h2>实验数据记录</h2><span class="pill" id="circCount">0 组</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>接法</th><th>U源/V</th><th>R₁/Ω</th><th>R₂/Ω</th><th>R总/Ω</th><th>I总/A</th><th>U_V/V</th><th>U₁/U₂ (V)</th></tr></thead>
+            <tbody id="circRows"></tbody>
+          </table></div>
+        </div>
+        <div class="card soft">
+          <h3>实验结论与要点</h3>
+          <p class="note" id="circConclusion" style="margin:0 0 10px"></p>
+          <ul class="note" style="margin:0;padding-left:18px">
+            <li>串联电路：电流处处相等，总电压等于各分电压之和，总电阻等于各电阻之和。</li>
+            <li>并联电路：各支路两端电压相等，干路电流等于各支路电流之和，总电阻小于任一支路电阻。</li>
+            <li>电流表必须串联、电压表必须并联；开关断开时电路断路，电流表示数为 0。</li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-note">说明：电源内阻和导线电阻忽略不计，电流表、电压表视为理想电表；电表量程与读数按高中常见实验室量程简化显示。</p>
+    </div>
   </section>
 </main>
   <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
@@ -258,6 +329,7 @@
   </aside>
 <script src="lab-app.js"></script>
 <script src="phy-projectile.js"></script>
+<script src="phy-circuit.js"></script>
 
 <script src="experiments-data.js"></script>
 <script src="lab-coach.js"></script>

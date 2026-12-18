@@ -6,7 +6,7 @@
   var SUBJ={WL:'物理',HX:'化学',SW:'生物'};
   var state={q:'',subject:'全部',book:'全部',type:'全部',visualOnly:false,tab:'cards'};
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  function visualHref(v){return v.type==='model'?'模型工具.html#'+v.key:(v.key==='microscope'?'生物实验室.html#microscope':(['prep','bench','co2','titration','balance'].indexOf(v.key)>=0?'化学实验室.html#':'物理实验室.html#')+v.key)}
+  function visualHref(v){return v.type==='model'?'模型工具.html#'+v.key:(v.key==='microscope'?'生物实验室.html#microscope':(['prep','bench','co2','titration','balance','limit'].indexOf(v.key)>=0?'化学实验室.html#':'物理实验室.html#')+v.key)}
   function shortBook(b){return b.replace('选择性必修','选必').replace('必修第一册','必修一').replace('必修第二册','必修二').replace('必修第三册','必修三').replace('必修1 分子与细胞','必修1').replace('必修2 遗传与进化','必修2').replace('化学反应原理','').replace('物质结构与性质','').replace('有机化学基础','').replace('稳态与调节','').replace('生物与环境','').replace('生物技术与工程','').trim();}
   function uniq(arr){var o={},r=[];arr.forEach(function(x){if(x&&!o[x]){o[x]=1;r.push(x)}});return r}
   var allBooks=uniq(labs.map(function(l){return l.book})).sort();

@@ -54,7 +54,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 ### 第 5 步：验证与打包
 
 - 跑 `node --check` 所有 JS；跑既有回归 + 新功能脚本（如 `test-coach.mjs`）。
-- 验证清单：底栏出现、当前实验名正确、热区数量 3–4、术语数 > 0、悬停 tooltip 出现、点击弹层、速查 5 个标签、自动演示达到理论终点（滴定 20.80 mL / 0.1040 mol/L；配制 6/6；CO₂ 5/5；弹簧 4 组；平抛 12 点；斜面 5+ 行；配平天平 2,1,2 且左右 36.0 g；显微镜低倍 0.48 清晰→移像居中→高倍 400× 细调 0.49 完成）、无 JS 报错、截图留证。
+- 验证清单：底栏出现、当前实验名正确、热区数量 3–4、术语数 > 0、悬停 tooltip 出现、点击弹层、速查 5 个标签、自动演示达到理论终点（滴定 20.80 mL / 0.1040 mol/L；配制 6/6；CO₂ 5/5；弹簧 4 组；平抛 12 点；斜面 5+ 行；配平天平 2,1,2 且左右 36.0 g；显微镜低倍 0.48 清晰→移像居中→高倍 400× 细调 0.49 完成；电路：串联 0.10 A / 1.00 V / 2.00 V / 30.00 Ω，并联 6.67 Ω / 0.68 A（4.5 V），断路读数为 0 且禁止记录；限量反应：Fe 0.25+CuSO₄ 0.15 → CuSO₄ 限量、Cu 0.15 mol/9.60 g、剩 Fe 0.10 mol，Na₂CO₃+HCl 默认 HCl 限量 CO₂ 3.36 L，H₂+O₂ 默认 O₂ 限量 H₂O 0.20 mol，Al+HCl 默认 Al 限量 H₂ 3.36 L）、无 JS 报错、截图留证。
 - 交互小工具验收：卷尺需验证“移动读数 + 点击锁定”，轨迹对照需验证改变参数再次释放后出现上次虚线；拼分子需验证“错误组成不通过 → 匹配组成成功 → 联动三维模型”；配平需验证“未配平提示元素 → 一键配平 → 最简整数比/约分提示”；显微镜需验证“高倍镜粗准焦被阻止、未居中换高倍进入找不到物像并可换回低倍恢复、单行/充满视野换算正确、操作日志与记录本/CSV 可用”。
 - 更新 `manifest.json` revision、`进度锚点.md`、`说明.md`、`开发方案`、`专题技能留存.md`。
 - 开源打包：`实验室开源包/scripts/pack.mjs` 复制运行时到 `dist/`，生成 zip 并做一次 `dist` 页面冒烟测试。
@@ -68,9 +68,11 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `实验室原型/lab-app.js` | LabTools / LabNotebook / 物理斜面与弹簧、化学溶液台与 CO₂、模型工具 |
 | `实验室原型/lab-coach.js` | 教练栏、热区、术语、速查、自动演示、快捷键、倾倒动效 |
 | `实验室原型/phy-projectile.js` | 平抛运动多维实验台（卷尺 + 上次轨迹对照） |
+| `实验室原型/phy-circuit.js` + `phy-circuit.css` | 电路 · 欧姆定律（串联/并联、A/V 表、开关断路、电流光点、数据表/CSV/记录本） |
 | `实验室原型/chem-prep.js` | 配制一定物质的量浓度溶液（6 步） |
 | `实验室原型/chem-titration.js` | 中和滴定（pH 曲线、终点、误差） |
 | `实验室原型/chem-balance.js` + `chem-balance.css` | 配平天平（天平倾斜/原子计数/6 方程式/练习记录） |
+| `实验室原型/chem-limit.js` + `chem-limit.css` | 限量反应台（4 组反应、n/系数 判限量、反应前后粒子、质量守恒校验、数据表/CSV/记录本） |
 | `实验室原型/model-builder.js` + `model-builder.css` | 拼分子工坊（原子托盘/10 目标/联动三维模型） |
 | `实验室原型/bio-microscope.js` + `bio-microscope.css` + `生物实验室.html` | 高倍显微镜实验台（对光/放片/低倍调焦/移像/高倍镜/细调/记录、细胞计数换算） |
 | `实验室原型/experiments-data.js` | 100 个全高中实验卡数据（`window.LAB_CATALOG`） |
@@ -79,11 +81,16 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `E:\Projects\rea\test-coach.mjs` | 教练层全链路验证 |
 | `E:\Projects\rea\test-round2.mjs` | 配平天平 / 平抛卷尺与轨迹 / 拼分子全链路验证 |
 | `E:\Projects\rea\test-bio.mjs` | 生物显微镜全链路验证（正确路径、错误路径、换算、目录、记录本） |
+| `E:\Projects\rea\test-circuit.mjs` | 电路欧姆定律全链路验证（串/并联读数、断路拦截、记录本、自动演示、速查） |
+| `E:\Projects\rea\test-limit.mjs` | 限量反应台全链路验证（4 组反应、恰好/过量预设、粒子前后、CSV/记录本、自动演示） |
 | `E:\Projects\rea\test-highschool.mjs` | 目录、模型、hash 回归验证 |
 
 ## 常见坑
 
 - `pathToFileURL` 会把 `#hash` 转义成 `%23`：先拼 `pathToFileURL(file).href + '#' + hash`。
+- **`.apparatus` 自带 `::after` 木台面遮罩（底部 48%）**：凡自绘 Canvas 的实验台，`#xxxCanvas` 必须加 `position:relative;z-index:1`（参考 `#bioCanvas`、`#circCanvas`、`#limitCanvas`），否则画布下半部分会被台面遮住；同时 Canvas 内自绘的背景会覆盖 `::before` 网格，需自行补网格/台面或保留透明。
+- **Canvas 变量命名不要用 `T`**：脚本顶部通常有 `var T=window.LabTools`，若绘图函数再用 `T` 作局部坐标会触发 `T.fitCanvas is not a function`；用 `topY/botY` 命名。
+- **粒子/单位换算**：化学计量类粒子示意按固定步长（如 `1 粒 = 0.05 mol`）取整，投料范围要能被步长整除，避免半粒；限量判断用 `n/系数` 最小比值，显示结果前必须让用户先点“开始反应/检查”，避免直接泄露答案。
 - `lab-coach.js` 依赖 `experiments-data.js`：物理/化学页面必须在 `lab-coach.js` 之前引入 `experiments-data.js`。
 - `.apparatus` 的 `innerHTML` 会被渲染函数整体替换：热区层用 `MutationObserver` 重新注入，不要只插一次。
 - 隐藏子页里的 `.term` 不可见：Playwright 取词应限定在当前激活面板内（如 `#chem-titration .term`）。

@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>化学实验室 · 溶液与气体制备</title>
+<title>化学实验室 · 溶液、配制、滴定与限量反应</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="chem-balance.css">
+<link rel="stylesheet" href="chem-limit.css">
 </head>
 <body>
 <header class="top">
@@ -29,9 +30,9 @@
   <section class="view on" id="view-chem">
     <div class="page-head">
       <div>
-        <div class="kicker">化学实验室 · 溶液、配制、滴定与气体制备</div>
+        <div class="kicker">化学实验室 · 溶液、配制、滴定、气体制备与化学计量</div>
         <h1>化学实验台</h1>
-        <p class="sub">五个标准实验：溶液台（混合与现象）、配制一定物质的量浓度溶液、中和滴定（pH 曲线与计算）、实验室制取 CO₂、配平天平（化学方程式配平）；另有全高中 40 个化学实验卡入口见「实验目录」。</p>
+        <p class="sub">六个标准实验：溶液台（混合与现象）、配制一定物质的量浓度溶液、中和滴定（pH 曲线与计算）、实验室制取 CO₂、配平天平（化学方程式配平）、限量反应台（过量与剩余计算）；另有全高中 40 个化学实验卡入口见「实验目录」。</p>
       </div>
       <div class="subtabs" role="tablist" aria-label="化学实验切换">
         <button class="subtab on" data-chem="bench">溶液台</button>
@@ -39,6 +40,7 @@
         <button class="subtab" data-chem="prep">配制溶液</button>
         <button class="subtab" data-chem="titration">中和滴定</button>
         <button class="subtab" data-chem="balance">配平天平</button>
+        <button class="subtab" data-chem="limit">限量反应台</button>
       </div>
     </div>
 
@@ -318,6 +320,96 @@
       </div>
       <p class="footer-note">说明：相对原子质量取 H 1、C 12、N 14、O 16、Al 27、Fe 56；天平左右盘质量按各化学式相对质量×系数计算，配平后左右相等即体现质量守恒定律。</p>
     </div>
+
+    <div id="chem-limit" style="display:none">
+      <div class="workflow" id="limitFlow" aria-label="限量反应台实验流程">
+        <span class="flow-step on"><b>1</b>读取投料与方程式</span>
+        <span class="flow-step"><b>2</b>比较 n/系数</span>
+        <span class="flow-step"><b>3</b>判断限量反应物</span>
+        <span class="flow-step"><b>4</b>观察现象与粒子</span>
+        <span class="flow-step"><b>5</b>记录数据·守恒校验</span>
+      </div>
+      <div class="apparatus-bar" aria-label="限量反应台实验器材">
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="7" y="5" width="26" height="14" rx="2"/><path d="M5 19 L35 19"/><path d="M12 10 L28 10 M12 14 L22 14"/></svg><b>电子天平</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M11 5 L29 5 L27 20 L13 20 Z"/><path d="M12 12 L28 12"/><path d="M15 5 L15 2 M25 5 L25 2"/></svg><b>烧杯</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M15 4 L15 9 L9 19 L31 19 L25 9 L25 4"/><path d="M13 4 L27 4"/><path d="M13 14 L27 14"/></svg><b>量筒 / 胶头滴管</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="13" y="8" width="14" height="12" rx="3"/><path d="M17 8 L17 4 L23 4 L23 8"/><path d="M16 14 L24 14"/></svg><b>试剂瓶 A / B</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><circle cx="20" cy="8" r="3"/><circle cx="11" cy="16" r="3"/><circle cx="29" cy="16" r="3"/><path d="M20 11 L13 14 M20 11 L27 14"/></svg><b>粒子模型</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="7" y="4" width="26" height="16" rx="2"/><path d="M11 9 L29 9 M11 14 L23 14"/></svg><b>数据记录卡</b></span>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="apparatus" id="limitArt" aria-label="限量反应实验台"><canvas id="limitCanvas"></canvas></div>
+          <div class="metrics" style="margin-top:12px">
+            <div class="metric"><span>限量反应物</span><b id="limitLim" class="limit-pill-big">待反应</b></div>
+            <div class="metric"><span id="limitProdLabel">生成物（目标）</span><b id="limitProd">—</b></div>
+            <div class="metric"><span>质量 / 气体体积</span><b id="limitMass">—</b></div>
+            <div class="metric"><span>剩余反应物</span><b id="limitLeft" style="font-size:15px">—</b></div>
+          </div>
+          <div class="card soft limit-particles" id="limitParticles">
+            <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">微观粒子示意</h3><span class="pill" id="limitUnit">1 粒 = 0.05 mol</span></div>
+            <div class="limit-pgrid" id="limitBefore" aria-label="反应前投料粒子"></div>
+            <div class="limit-arrow">按化学计量数之比反应：先耗尽的一方决定生成量</div>
+            <div class="limit-pgrid" id="limitAfter" aria-label="反应后剩余与生成粒子"></div>
+          </div>
+          <div class="limit-conclusion" id="limitConclusion">调整投料后点击“开始反应”，系统按化学计量数之比判断限量反应物、生成物与剩余量。</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>限量反应控制台</h2><span class="pill" id="limitState">待反应</span></div>
+          <div id="limitRxChips" aria-label="选择反应"></div>
+          <div class="limit-eq-wrap">
+            <div class="limit-eq" id="limitEq">Fe + CuSO₄ → FeSO₄ + Cu</div>
+            <div class="limit-ratio" id="limitRatio">n(Fe) : n(CuSO₄) = 1 : 1（方程式中化学计量数之比）</div>
+          </div>
+          <div class="limit-slider">
+            <div class="ls-head"><span id="limitALabel">n(Fe)</span><b id="limitAVal">0.25 mol</b></div>
+            <input id="limitA" type="range" min="0.05" max="0.60" step="0.05" value="0.25" aria-label="反应物 A 投料物质的量">
+            <p class="limit-sub" id="limitASub"></p>
+          </div>
+          <div class="limit-slider">
+            <div class="ls-head"><span id="limitBLabel">n(CuSO₄)</span><b id="limitBVal">0.15 mol</b></div>
+            <input id="limitB" type="range" min="0.05" max="0.60" step="0.05" value="0.15" aria-label="反应物 B 投料物质的量">
+            <p class="limit-sub" id="limitBSub"></p>
+          </div>
+          <div class="limit-presets">
+            <button class="btn small" data-preset="exact">恰好完全反应</button>
+            <button class="btn small" data-preset="aExcess">A 过量</button>
+            <button class="btn small" data-preset="bExcess">B 过量</button>
+          </div>
+          <div class="limit-actions">
+            <button class="btn primary" id="limitStart">开始反应</button>
+            <button class="btn" id="limitRecord">记录数据</button>
+            <button class="btn small" id="limitCsv">导出 CSV</button>
+            <button class="btn small" id="limitSave">保存到记录本</button>
+          </div>
+          <button class="btn small" id="limitReset" style="width:100%">重置实验台</button>
+          <p class="note" id="limitHint" style="margin:8px 0 0">先判断谁过量，再点击“开始反应”验证；反应完成后记录数据。</p>
+          <div class="limit-method">
+            <b>判断方法：</b>先算 <code>n(A)/ν(A)</code> 与 <code>n(B)/ν(B)</code>；比值较小者为<b>限量反应物</b>，另一为<b>过量反应物</b>；生成物 <code>n(产物) = ν(产物) × 最小比值</code>。若两比值相等，则恰好完全反应、无剩余。<br>
+            <b>标准流程：</b>读系数比 → 判限量 → 算生成物与剩余 → 看现象与粒子 → 记录并做质量守恒校验。
+          </div>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head"><h2>限量反应记录表</h2><span class="pill" id="limitCount">0 条</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>反应</th><th>投料 n(A)/n(B) mol</th><th>限量反应物</th><th>生成物</th><th>质量 / 体积</th><th>剩余</th><th>现象</th></tr></thead>
+              <tbody id="limitRows"><tr><td colspan="8" class="note">还没有记录；完成反应后点击“记录数据”</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card soft">
+          <div class="card-head"><h2 style="margin:0">高频考点</h2><span class="pill">随反应切换</span></div>
+          <ul class="limit-tips" id="limitTips"></ul>
+          <div class="limit-method" style="margin-top:10px">
+            <b>模型类比（三明治）：</b>每个三明治需要 2 片面包 + 1 片奶酪。若只有 3 片面包和 2 片奶酪，最多做 2 个三明治，剩 1 片面包——面包是“限量物”，奶酪是“过量物”。化学反应同样按系数比“组装”，不能直接比较投料个数。
+          </div>
+        </div>
+      </div>
+      <p class="footer-note">说明：相对原子质量取 H 1、C 12、O 16、Na 23、Al 27、Cl 35.5、Fe 56、Cu 64；摩尔质量 M 单位 g/mol；标准状况下气体摩尔体积 Vm = 22.4 L/mol（仅用于气体 CO₂、H₂）。投料与剩余均以“物质的量”换算，忽略溶液体积变化与溶解热；粒子示意按 1 粒 = 0.05 mol 等比例放大，用于核对计量关系。</p>
+    </div>
   </section>
 </main>
   <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
@@ -332,6 +424,7 @@
 <script src="chem-prep.js"></script>
 <script src="chem-titration.js"></script>
 <script src="chem-balance.js"></script>
+<script src="chem-limit.js"></script>
 
 <script src="experiments-data.js"></script>
 <script src="lab-coach.js"></script>

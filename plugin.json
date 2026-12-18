@@ -1,9 +1,9 @@
 {
   "id": "gaozhong-virtual-lab",
   "name": "高中虚拟实验室",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "type": "offline-web-plugin",
-  "description": "高中物理/化学/生物可交互实验台、11 个分子晶体三维模型、拼分子工坊与 100 个全高中实验卡目录；带器材热区、术语括号注、考点速查、自动演示与实验记录本。",
+  "description": "高中物理/化学/生物可交互实验台（11 个）、11 个分子晶体三维模型、拼分子工坊与 100 个全高中实验卡目录；带器材热区、术语括号注、考点速查、自动演示与实验记录本。",
   "entry": "dist/实验室总台.html",
   "pages": {
     "portal": "dist/实验室总台.html",
@@ -14,8 +14,8 @@
     "models": "dist/模型工具.html"
   },
   "hashRoutes": {
-    "物理实验室.html": ["#incline", "#spring", "#projectile"],
-    "化学实验室.html": ["#bench", "#co2", "#prep", "#titration", "#balance"],
+    "物理实验室.html": ["#incline", "#spring", "#projectile", "#circuit"],
+    "化学实验室.html": ["#bench", "#co2", "#prep", "#titration", "#balance", "#limit"],
     "生物实验室.html": ["#microscope"],
     "模型工具.html": ["#h2o", "#co2", "#ch4", "#nh3", "#c2h4", "#c2h2", "#c6h6", "#so2", "#bf3", "#diamond", "#nacl", "#build", "#build-h2o", "#build-co2", "#build-ch4", "#build-nh3", "#build-c2h4", "#build-c2h2", "#build-c6h6", "#build-so2", "#build-bf3", "#build-nacl"]
   },
@@ -34,7 +34,9 @@
     "molecule-builder",
     "projectile-measure-tape",
     "biology-microscope",
-    "cell-count-calculator"
+    "cell-count-calculator",
+    "physics-circuit-ohm-law",
+    "chemistry-limiting-reagent"
   ],
   "skill": "skills/lab-interactive-builder/SKILL.md",
   "workflow": "工作流-实验室逆向与交互开发.md",
