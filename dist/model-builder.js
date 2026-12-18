@@ -146,19 +146,24 @@
     refresh();
   }
   function setMode(mode){
-    var build=mode==='build';
+    var build=mode==='build', reaction=mode==='reaction';
     $('#modelBuild').style.display=build?'':'none';
-    $('#modelView').style.display=build?'none':'';
+    $('#modelView').style.display=(!build && !reaction)?'':'none';
+    $('#modelReaction').style.display=reaction?'':'none';
     $('#modelTabBuild').classList.toggle('on',build);
-    $('#modelTabView').classList.toggle('on',!build);
+    $('#modelTabView').classList.toggle('on',!build && !reaction);
+    $('#modelTabReaction').classList.toggle('on',reaction);
     $('#modelTabBuild').setAttribute('aria-selected',build?'true':'false');
-    $('#modelTabView').setAttribute('aria-selected',!build?'true':'false');
-    if($('#modelHeadActions')) $('#modelHeadActions').style.display=build?'none':'';
+    $('#modelTabView').setAttribute('aria-selected',(!build&&!reaction)?'true':'false');
+    $('#modelTabReaction').setAttribute('aria-selected',reaction?'true':'false');
+    if($('#modelHeadActions')) $('#modelHeadActions').style.display=(build||reaction)?'none':'';
     if(build){ refresh(); }
+    else if(reaction){ if(window.ModelReaction) window.ModelReaction.onShow(); }
     else{ var on=$('#modelChips .model-chip.on'); if(on) setTimeout(function(){ on.click(); },0); }
   }
   $('#modelTabView').addEventListener('click',function(){ setMode('view'); });
   $('#modelTabBuild').addEventListener('click',function(){ setMode('build'); });
+  $('#modelTabReaction').addEventListener('click',function(){ setMode('reaction'); });
   $('#atomPalette').addEventListener('click',function(e){
     var b=e.target.closest('.atom-btn'); if(b) addAtom(b.dataset.el);
   });
@@ -180,7 +185,7 @@
   });
   $('#buildSave').addEventListener('click',function(){
     var t=currentTarget();
-    window.LabNotebook.add({lab:'模型工具',experiment:'拼分子 · '+t.name,summary:'成功拼出 '+t.formula+'（'+totalAtoms()+' 个原子）；'+t.hint});
+    window.LabNotebook.add({lab:'模型',experiment:'拼分子 · '+t.name,summary:'成功拼出 '+t.formula+'（'+totalAtoms()+' 个原子）；'+t.hint});
   });
   window.addEventListener('resize',function(){ if($('#modelBuild').style.display!=='none') draw(performance.now()); });
   function fromHash(){
@@ -190,6 +195,8 @@
       var key=h.indexOf('build-')===0?h.slice(6):'';
       for(var i=0;i<TARGETS.length;i++) if(TARGETS[i].key===key){ selectTarget(i); break; }
       window.scrollTo(0,0);
+    }else if(h==='reaction'){
+      setMode('reaction');
     }else if(h && !document.querySelector('#modelChips .model-chip[data-key="'+h+'"]')){
       /* 保留默认模型 */
     }else if(h){ setMode('view'); }
@@ -197,5 +204,104 @@
   window.addEventListener('hashchange',fromHash);
   refresh();
   fromHash();
+  var RX=[
+    {key:'h2o',title:'氢气燃烧生成水',en:'Formation of water by hydrogen combustion',type:'化合反应 · 氧化还原',typeEn:'Combination reaction · Redox reaction',equation:'2H₂ + O₂ → 2H₂O',essence:'旧的 H—H、O=O 键断裂，H 与 O 重新形成 O—H 键；反应前后原子种类、数目和质量守恒。',graph:'放热反应（exothermic reaction）：生成物总能量低于反应物；燃烧需先达到着火点，放出的热量维持反应继续进行。',terms:[{zh:'化合反应',en:'combination reaction',note:'由两种或两种以上物质生成一种新物质的反应。'},{zh:'氧化还原反应',en:'redox reaction',note:'有电子转移（化合价升降）的反应，表现为氧化剂被还原、还原剂被氧化。'},{zh:'化学计量数',en:'stoichiometric coefficient',note:'方程式中各物质化学式前的整数，表示粒子个数比。'}],nodes:[
+      {e:'H',r:[-.78,-.35],p:[-.62,-.18]},{e:'H',r:[-.58,-.18],p:[-.28,-.18]},
+      {e:'H',r:[.58,-.18],p:[.28,-.18]},{e:'H',r:[.78,-.35],p:[.62,-.18]},
+      {e:'O',r:[-.18,.25],p:[-.42,.18]},{e:'O',r:[.18,.25],p:[.42,.18]}
+    ],oldBonds:[[0,1],[2,3],[4,5]],newBonds:[[4,0],[4,1],[5,2],[5,3]]},
+    {key:'ch4cl2',title:'甲烷与氯气取代反应',en:'Substitution of methane with chlorine',type:'取代反应',typeEn:'Substitution reaction',equation:'CH₄ + Cl₂ → CH₃Cl + HCl',essence:'C—H 键与 Cl—Cl 键断裂，形成 C—Cl 键和 H—Cl 键；甲烷中的一个 H 被 Cl 取代。',graph:'属于有机取代（substitution）；光照提供反应条件，反应可继续生成 CH₂Cl₂、CHCl₃、CCl₄ 与 HCl。',terms:[{zh:'取代反应',en:'substitution reaction',note:'有机物中的原子或原子团被其他原子或原子团替代的反应。'},{zh:'结构式',en:'structural formula',note:'用短线表示共价键、写出原子连接方式的式子。'}],nodes:[
+      {e:'C',r:[-.55,.1],p:[-.4,.1]},{e:'H',r:[-.8,-.2],p:[-.65,-.15]},{e:'H',r:[-.5,-.35],p:[-.35,-.3]},
+      {e:'H',r:[-.3,.05],p:[-.15,.15]},{e:'H',r:[-.65,.35],p:[-.65,.45]},{e:'Cl',r:[.15,.1],p:[.05,.1]},{e:'Cl',r:[.4,.1],p:[.6,.2]}
+    ],oldBonds:[[0,1],[0,2],[0,3],[0,4],[5,6]],newBonds:[[0,1],[0,2],[0,3],[0,5],[4,6]]},
+    {key:'enzyme',title:'酶催化分解底物',en:'Enzyme-catalyzed breakdown of substrate',type:'酶促反应',typeEn:'Enzyme-catalyzed reaction',equation:'底物 —酶→ 产物',essence:'酶通过活性中心结合底物，降低活化能；反应前后酶的结构和质量不变，底物转化为产物。',graph:'活化能（activation energy）曲线：有酶时反应能垒更低；酶不改变化学平衡，只缩短达到平衡的时间。',generic:true,terms:[{zh:'酶促反应',en:'enzyme-catalyzed reaction',note:'由酶催化完成的化学反应。'},{zh:'活化能',en:'activation energy',note:'反应物分子变为活跃状态所需的最低能量。'},{zh:'专一性',en:'specificity',note:'一种酶通常只催化一种或一类底物。'}]}
+  ];
+  var rxState={rx:0,step:0,timer:null};
+  var rxCv=$('#rxCanvas'), rxCtx=rxCv?rxCv.getContext('2d'):null;
+  function rxNodePos(n,step){
+    var spread=step===1?.14:(step===2?.12:0);
+    var base=step>=2?n.p:n.r;
+    return [base[0]+(base[0]>0?spread:-spread), base[1]+(spread*.35)];
+  }
+  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':'#f2f5f8'; }
+  function drawRx(){
+    if(!rxCv || $('#modelReaction').style.display==='none') return;
+    var size=T.fitCanvas(rxCv), w=size.w, h=size.h, ctx=rxCtx;
+    ctx.clearRect(0,0,w,h);
+    var rx=RX[rxState.rx], step=rxState.step;
+    if(rx.generic){
+      ctx.save();
+      ctx.fillStyle='rgba(139,111,192,.22)'; ctx.beginPath(); ctx.ellipse(w/2,h*0.55,Math.min(w,h)*.32,Math.min(h,h)*.24,-.12,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#8b6fc0'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(w/2,h*0.55,Math.min(w,h)*.32,Math.min(h,h)*.24,-.12,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#e0b84f'; ctx.beginPath(); ctx.arc(w*0.68,h*0.5,13,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#ef6b6b'; ctx.beginPath(); ctx.arc(w*0.78,h*0.42,7,0,Math.PI*2); ctx.arc(w*0.8,h*0.58,7,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#9fb0c4'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('酶蛋白（反应前后不变）',w*0.12,h*0.2);
+      ctx.fillText('底物 → 产物',w*0.62,h*0.78);
+      ctx.restore(); return;
+    }
+    var pts=rx.nodes.map(function(n){ var p=rxNodePos(n,step); return [w/2+p[0]*w*0.36,h/2-p[1]*h*0.32]; });
+    function bond(list,color,width,dash){
+      ctx.strokeStyle=color; ctx.lineWidth=width; if(dash) ctx.setLineDash([5,5]); else ctx.setLineDash([]);
+      list.forEach(function(b){ var a=pts[b[0]],c=pts[b[1]]; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(c[0],c[1]); ctx.stroke(); });
+      ctx.setLineDash([]);
+    }
+    if(step===0) bond(rx.oldBonds,'rgba(190,205,220,.8)',4,false);
+    if(step===1) bond(rx.oldBonds,'rgba(190,205,220,.45)',3,true);
+    if(step===2) bond(rx.newBonds,'rgba(126,231,135,.55)',3,true);
+    if(step===3) bond(rx.newBonds,'rgba(126,231,135,.85)',4,false);
+    rx.nodes.forEach(function(n,i){
+      var p=pts[i], r=15, end=n.e==='H'?'#c9d1d9':'#334155', g=ctx.createRadialGradient(p[0]-5,p[0]-6,2,p[0],p[1],r);
+      g.addColorStop(0,'#fff'); g.addColorStop(.3,rxAtomColor(n.e)); g.addColorStop(1,end);
+      ctx.beginPath(); ctx.arc(p[0],p[1],r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.stroke();
+      ctx.fillStyle=n.e==='H'?'#0d1117':'#fff'; ctx.font='bold 11px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(n.e,p[0],p[1]); ctx.textBaseline='alphabetic';
+    });
+    var labels=['反应物 Reactants','旧键断裂 Bond breaking','新键形成 Bond forming','生成物 Products'];
+    ctx.fillStyle='#9fb0c4'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText(labels[step],w/2,h-18);
+  }
+  function renderRxChips(){
+    $('#rxChips').innerHTML=RX.map(function(r,i){
+      return '<button class="model-chip '+(i===rxState.rx?'on':'')+'" data-rx="'+i+'">'+r.title+'</button>';
+    }).join('');
+  }
+  function syncRx(){
+    var rx=RX[rxState.rx];
+    $('#rxTitle').textContent=rx.title;
+    $('#rxType').textContent=rx.type;
+    $('#rxEssence').textContent=rx.essence;
+    $('#rxGraph').textContent=rx.graph;
+    $('#rxInfo').innerHTML='<span>方程式</span><span>'+rx.equation+'</span><span>英文 / English</span><span>'+rx.en+'</span><span>反应类型</span><span>'+rx.type+'（'+rx.typeEn+'）</span>';
+    $('#rxTerms').innerHTML=rx.terms.map(function(t){
+      return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
+    }).join('');
+    $('#rxLegend').innerHTML='<span>旧键 / 反应物</span><span>新键 / 生成物</span>';
+  }
+  function setRxStep(step){
+    rxState.step=Math.max(0,Math.min(3,step));
+    $('#rxStep').value=String(rxState.step);
+    $('#rxState').textContent=rxState.step===3?'已完成':'阶段 '+rxState.step+' / 3';
+    drawRx();
+  }
+  function selectRx(i){
+    rxState.rx=i; rxState.step=0; renderRxChips(); syncRx(); setRxStep(0);
+  }
+  function rxDemo(){
+    clearInterval(rxState.timer); rxState.step=0; setRxStep(0);
+    rxState.timer=setInterval(function(){
+      if(rxState.step>=3){ clearInterval(rxState.timer); return; }
+      setRxStep(rxState.step+1);
+    },800);
+  }
+  if($('#rxChips')){
+    renderRxChips(); syncRx(); drawRx();
+    $('#rxChips').addEventListener('click',function(e){ var b=e.target.closest('.model-chip'); if(b) selectRx(Number(b.dataset.rx)); });
+    $('#rxDemo').addEventListener('click',rxDemo);
+    $('#rxReset').addEventListener('click',function(){ clearInterval(rxState.timer); selectRx(rxState.rx); });
+    $('#rxStep').addEventListener('input',function(e){ clearInterval(rxState.timer); setRxStep(Number(e.target.value)); });
+  }
+  window.ModelReaction={onShow:function(){ drawRx(); }};
   window.ModelBuilder={addAtom:addAtom, clear:clearTray, setMode:setMode};
 })();

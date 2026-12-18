@@ -1,5 +1,13 @@
-/* ===== 模型工具 · 拼分子工坊 ===== */
+/* ===== 模型 · 拼分子工坊与反应组合 ===== */
 #modelTabs{margin:0 0 14px}
+.model-groups{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;margin:0 0 12px;padding-bottom:2px}
+.model-groups .model-chip{white-space:nowrap}
+.model-en{color:#7fb7ff;font-size:13px;margin:3px 0 8px;font-style:italic}
+.term-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.term-item{border:1px solid var(--line-soft);background:#101720;border-radius:8px;padding:10px;display:grid;gap:4px;min-width:0}
+.term-item b{font-size:13px;color:#e8f5f2}
+.term-item .en{color:#7fb7ff;font-size:12px;font-family:Consolas,monospace}
+.term-item p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 #buildArt{height:340px;min-height:0;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#162435,#0a0e14 72%)}
 #buildCanvas{width:100%;height:100%;display:block}
 .builder-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -16,3 +24,9 @@
 #buildStatus.ok{color:#bff3df;border-color:rgba(78,203,143,.5);background:rgba(78,203,143,.12)}
 #buildStatus.bad{color:#ffc2c2;border-color:rgba(239,107,107,.5);background:rgba(239,107,107,.1)}
 .build-token-count{font-family:Consolas,monospace;color:#ffd79a}
+#rxCanvas{width:100%;height:100%;display:block}
+@media(max-width:720px){
+  .term-grid{grid-template-columns:1fr}
+  .atom-palette{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .builder-readout{grid-template-columns:1fr}
+}

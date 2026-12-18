@@ -823,7 +823,10 @@
       so2:{name:'二氧化硫 SO₂',kind:'共价分子',geometry:'V 形（角形）',polarity:'极性分子',lonePairs:[{atom:0,dir:[0,0.9,0.12]}],domains:{bond:2,lone:1,shape:'平面三角形电子构型'},note:'SO₂ 中心 S 原子有 1 对孤对电子，分子呈 V 形，键角约 119°，为极性分子。',watch:'SO₂ 是极性分子；能使品红褪色，加热后恢复红色；可用 NaOH 溶液吸收尾气。',atoms:[{e:'S',pos:[0,0.18,0]},{e:'O',pos:[-0.98,-0.36,0]},{e:'O',pos:[0.98,-0.36,0]}],bonds:[[0,1,'d'],[0,2,'d']],angle:[1,0,2,'约 119°'],length:'S=O 约 143 pm',legend:['S 黄 · O 红','共价键']},
       bf3:{name:'三氟化硼 BF₃',kind:'共价分子',geometry:'平面三角形',polarity:'非极性分子',lonePairs:[],domains:{bond:3,lone:0,shape:'平面三角形电子构型'},note:'BF₃ 中心 B 原子形成 3 个共价键，无孤对电子，分子为平面三角形，键角 120°。',watch:'BF₃ 为平面三角形非极性分子；中心 B 原子最外层只有 6 个电子，是缺电子分子。',atoms:[{e:'B',pos:[0,0,0]},{e:'F',pos:[1.32,0,0]},{e:'F',pos:[-0.66,1.143,0]},{e:'F',pos:[-0.66,-1.143,0]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c']],angle:[1,0,2,'120°'],length:'B—F 约 130 pm',legend:['B 橙 · F 浅绿','共价键']},
       diamond:{name:'金刚石（结构片段）',kind:'共价晶体',geometry:'空间网状正四面体',polarity:'共价晶体',lonePairs:[],domains:null,note:'金刚石中每个 C 原子与相邻 4 个 C 原子以共价键结合，形成空间网状结构；最小碳环为六元环。',watch:'1 mol 金刚石含 2 mol C—C 键（每个 C 形成 4 条键，每条键由 2 个 C 共用）；硬度大、熔点高。',atoms:[{e:'C',pos:[0,0,0]},{e:'C',pos:[0.78,0.78,0.78]},{e:'C',pos:[0.78,-0.78,-0.78]},{e:'C',pos:[-0.78,0.78,-0.78]},{e:'C',pos:[-0.78,-0.78,0.78]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c'],[0,4,'c']],angle:[1,0,2,'109.5°'],length:'C—C 约 154 pm',bondType:'共价键（空间网状）',legend:['C 灰','共价键']},
-      nacl:{name:'氯化钠晶体 NaCl',kind:'离子晶体',geometry:'立方晶格（配位数 6）',polarity:'离子晶体',lonePairs:[],note:'Na⁺ 与 Cl⁻ 按一定规律交替排列，每个离子周围有 6 个相反电荷的离子；靠离子键结合。',watch:'离子键没有方向性：每个 Na⁺ 周围最近有 6 个 Cl⁻，每个 Cl⁻ 周围最近有 6 个 Na⁺。',atoms:[],bonds:[],lattice:true,length:'Na⁺—Cl⁻ 最近距离约 282 pm',legend:['Na⁺ 紫 · Cl⁻ 绿','离子键（示意虚线）']}
+      nacl:{name:'氯化钠晶体 NaCl',group:'chem',en:'Sodium chloride (NaCl) crystal',kind:'离子晶体',geometry:'立方晶格（配位数 6）',polarity:'离子晶体',lonePairs:[],note:'Na⁺ 与 Cl⁻ 按一定规律交替排列，每个离子周围有 6 个相反电荷的离子；靠离子键结合。',watch:'离子键没有方向性：每个 Na⁺ 周围最近有 6 个 Cl⁻，每个 Cl⁻ 周围最近有 6 个 Na⁺。',atoms:[],bonds:[],lattice:true,length:'Na⁺—Cl⁻ 最近距离约 282 pm',legend:['Na⁺ 紫 · Cl⁻ 绿','离子键（示意虚线）'],terms:[{zh:'离子晶体',en:'ionic crystal',note:'由阴、阳离子通过离子键按一定规则排列形成的晶体。'},{zh:'配位数',en:'coordination number',note:'一个离子周围最近且等距的相反电荷离子数目。'}]},
+      membrane:{name:'细胞膜磷脂双分子层',group:'bio',en:'Phospholipid bilayer of cell membrane',kind:'生物膜结构',geometry:'双层脂膜（镶嵌蛋白）',polarity:'选择透过性膜',note:'磷脂分子亲水头部朝向膜两侧水环境，疏水尾部相对排列在双层内部；蛋白质镶嵌或贯穿，糖链分布在外侧。',watch:'糖链只出现在细胞膜外侧；尾部疏水区决定膜对脂溶性物质的透过性。',custom:'membrane',legend:['头部 · 磷脂亲水端','尾部 · 疏水链 · 蛋白 · 糖链'],terms:[{zh:'磷脂双分子层',en:'phospholipid bilayer',note:'磷脂分子两层相对排列构成的膜基本骨架。'},{zh:'亲水头部',en:'hydrophilic head',note:'磷脂分子中朝向水相、极性较强的一端。'},{zh:'疏水尾部',en:'hydrophobic tail',note:'脂肪酸链构成、避开水相的一端。'},{zh:'镶嵌蛋白',en:'integral protein',note:'嵌入或贯穿磷脂双分子层、承担运输或催化等功能的蛋白质。'}]},
+      dna:{name:'DNA 双螺旋结构',group:'bio',en:'Double helix of DNA',kind:'生物大分子结构',geometry:'反向平行双螺旋',polarity:'携带遗传信息',note:'两条脱氧核苷酸链反向平行盘旋成双螺旋；外侧为脱氧核糖—磷酸骨架，内侧碱基通过氢键互补配对（A—T，G—C）。',watch:'A 与 T 之间形成 2 个氢键，G 与 C 之间形成 3 个氢键；碱基排列顺序储存遗传信息。',custom:'dna',legend:['糖—磷酸骨架','碱基对 · 氢键'],terms:[{zh:'双螺旋',en:'double helix',note:'两条链绕同一轴盘旋形成的螺旋结构。'},{zh:'碱基互补配对',en:'base complementary pairing',note:'A 配 T、G 配 C 的配对规则。'},{zh:'氢键',en:'hydrogen bond',note:'碱基对之间较弱的相互作用，可在复制时断开与重建。'}]},
+      enzyme:{name:'酶—底物复合物',group:'bio',en:'Enzyme–substrate complex',kind:'生物催化结构',geometry:'活性中心与底物结合',polarity:'酶促反应',note:'酶通过活性中心与底物特异性结合，形成酶—底物复合物；酶在反应前后本身不变，作用是降低活化能。',watch:'酶的空间结构决定专一性；底物结合后被转化为产物，再从活性中心解离。',custom:'enzyme',legend:['酶蛋白 · 活性中心','底物 · 产物'],terms:[{zh:'酶',en:'enzyme',note:'活细胞产生、具有催化作用的有机物，绝大多数是蛋白质。'},{zh:'底物',en:'substrate',note:'酶所催化的反应物。'},{zh:'活性中心',en:'active site',note:'酶上与底物结合并催化反应的特定部位。'},{zh:'活化能',en:'activation energy',note:'分子从常态转变为容易发生反应的活跃状态所需能量。'}]}
     };
     /* 构造 3×3×3 NaCl 晶格 */
     (function(){
@@ -839,12 +842,26 @@
         if(Math.abs(d-step)<0.02) models.nacl.bonds.push([i,j,'i']);
       }
     })();
+    var EN={h2o:'Water (H₂O)',co2:'Carbon dioxide (CO₂)',ch4:'Methane (CH₄)',nh3:'Ammonia (NH₃)',c2h4:'Ethene (C₂H₄)',c2h2:'Ethyne (C₂H₂)',c6h6:'Benzene (C₆H₆)',so2:'Sulfur dioxide (SO₂)',bf3:'Boron trifluoride (BF₃)',diamond:'Diamond (covalent network fragment)'};
+    Object.keys(models).forEach(function(k){
+      var m=models[k];
+      if(!m.group) m.group='chem';
+      if(!m.en || m.en===m.name) m.en=EN[k]||m.name;
+      if(!m.terms) m.terms=[];
+      if(m.group==='chem' && !m.terms.length){
+        m.terms=[{zh:m.kind,en:m.kind==='共价分子'?'covalent molecule':(m.kind==='离子晶体'?'ionic crystal':(m.kind==='共价晶体'?'covalent crystal':'chemical species')),note:'按成键方式与粒子种类划分的化学结构类别。'}];
+      }
+    });
     var model={
-      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0
+      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all'
     };
     var mCanvas=$('#modelCanvas'), mCtx=mCanvas.getContext('2d');
+    function visibleModels(){
+      return Object.keys(models).filter(function(k){ return model.group==='all' || models[k].group===model.group; });
+    }
     function renderModelChips(){
-      $('#modelChips').innerHTML=Object.keys(models).map(function(k){
+      var keys=visibleModels();
+      $('#modelChips').innerHTML=keys.map(function(k){
         return '<button class="model-chip '+(k===model.key?'on':'')+'" data-key="'+k+'">'+models[k].name+'</button>';
       }).join('');
     }
@@ -860,9 +877,10 @@
       var m=models[model.key];
       $('#modelTitle').textContent=m.name;
       $('#modelKind').textContent=m.kind;
+      $('#modelEn').textContent=m.en;
       $('#modelNote').textContent=m.note;
       $('#modelWatch').textContent=m.watch;
-      var info=['<span>对象</span><span>'+m.name+'</span>','<span>类型</span><span>'+m.kind+'</span>'];
+      var info=['<span>对象</span><span>'+m.name+'</span>','<span>英文 / English</span><span>'+m.en+'</span>','<span>类型</span><span>'+m.kind+'</span>'];
       if(m.geometry) info.push('<span>几何构型</span><span>'+m.geometry+'</span>');
       if(m.polarity) info.push('<span>极性/类别</span><span>'+m.polarity+'</span>');
       if(m.lonePairs && m.lonePairs.length) info.push('<span>孤对电子</span><span>'+m.lonePairs.length+' 对（位于中心原子上）</span>');
@@ -871,6 +889,9 @@
       if(m.angle) info.push('<span>键角</span><span>'+m.angle[3]+'</span>');
       info.push('<span>键型</span><span>'+(m.bondType||(m.lattice?'离子键':'共价键'))+'</span>');
       $('#modelInfo').innerHTML=info.join('');
+      $('#modelTerms').innerHTML=(m.terms||[]).map(function(t){
+        return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
+      }).join('') || '<p class="note" style="margin:0">通用化学术语见实验速查与术语括号注。</p>';
       $('#modelLegend').innerHTML='<span>'+m.legend[0]+'</span><span>'+m.legend[1]+'</span>'+(m.lonePairs&&m.lonePairs.length?'<span>紫点：孤对电子</span>':'');
       $('#modelAngle').disabled=!(m.angle||m.length);
       $('#modelLone').disabled=!(m.lonePairs&&m.lonePairs.length);
@@ -883,13 +904,89 @@
       var z2=p[1]*sx + z*cx;
       return [x,y,z2];
     }
+    function drawMembrane(ctx,w,h){
+      var left=w*0.12, right=w*0.88, mid=h*0.5, heads=7;
+      ctx.save();
+      for(var i=0;i<heads;i++){
+        var x=left+(right-left)*(i+0.5)/heads;
+        var topY=mid-34, botY=mid+34;
+        ctx.fillStyle='#5b8ef0'; ctx.beginPath(); ctx.arc(x,topY,11,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#5b8ef0'; ctx.beginPath(); ctx.arc(x,botY,11,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#e0b84f'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(x,topY+11); ctx.quadraticCurveTo(x-6,topY+26,x-3,mid-6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x,topY+11); ctx.quadraticCurveTo(x+6,topY+26,x+3,mid-6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x,botY-11); ctx.quadraticCurveTo(x-6,botY-26,x-3,mid+6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x,botY-11); ctx.quadraticCurveTo(x+6,botY-26,x+3,mid+6); ctx.stroke();
+      }
+      var px=w*0.62;
+      ctx.fillStyle='#8b6fc0'; ctx.beginPath();
+      ctx.roundRect(px-16,mid-58,32,116,14); ctx.fill();
+      ctx.fillStyle='#bff3df'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.fillText('镶嵌蛋白',px,mid-70);
+      var gx=w*0.24;
+      ctx.strokeStyle='#4ecb8f'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(gx,mid-46); ctx.lineTo(gx-12,mid-64); ctx.lineTo(gx-4,mid-76); ctx.stroke();
+      ctx.fillStyle='#4ecb8f';
+      ctx.beginPath(); ctx.arc(gx-12,mid-64,4,0,Math.PI*2); ctx.arc(gx-4,mid-76,4,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#9fb0c4'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('外侧：糖链 / 多糖侧链',w*0.12,h*0.12);
+      ctx.fillText('内侧：疏水环境 · 尾部相对',w*0.12,h*0.82);
+      ctx.restore();
+    }
+    function drawDna(ctx,w,h){
+      var cx=w/2, cy=h/2, amp=Math.min(w,h)*0.22, turns=2.1;
+      ctx.save();
+      function strand(off,color){
+        ctx.strokeStyle=color; ctx.lineWidth=3; ctx.beginPath();
+        for(var y=h*0.14;y<=h*0.86;y+=6){
+          var t=(y-h*0.14)/(h*0.72); var x=cx+Math.sin(t*Math.PI*2*turns+off)*amp;
+          y===h*0.14?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+      strand(0,'#5b8ef0'); strand(Math.PI,'#7ee787');
+      for(var i=0;i<10;i++){
+        var y=h*0.18+i*h*0.068; var t=(y-h*0.14)/(h*0.72);
+        var x1=cx+Math.sin(t*Math.PI*2*turns)*amp, x2=cx+Math.sin(t*Math.PI*2*turns+Math.PI)*amp;
+        ctx.strokeStyle='rgba(224,184,79,.85)'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke(); ctx.setLineDash([]);
+        var base=i%2===0?'A—T':'G—C';
+        ctx.fillStyle='#e8e1ff'; ctx.font='11px Consolas,monospace'; ctx.textAlign='center';
+        ctx.fillText(base,cx,y-4);
+      }
+      ctx.fillStyle='#9fb0c4'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('外侧：脱氧核糖—磷酸骨架',w*0.1,h*0.12);
+      ctx.fillText('内侧：碱基互补配对（A=T，G≡C）',w*0.1,h*0.82);
+      ctx.restore();
+    }
+    function drawEnzyme(ctx,w,h){
+      var cx=w/2, cy=h*0.52;
+      ctx.save();
+      ctx.fillStyle='rgba(139,111,192,.22)';
+      ctx.beginPath(); ctx.ellipse(cx,cy,Math.min(w,h)*0.34,Math.min(w,h)*0.26,-0.12,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#8b6fc0'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.ellipse(cx,cy,Math.min(w,h)*0.34,Math.min(w,h)*0.26,-0.12,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='rgba(10,14,20,.9)';
+      ctx.beginPath(); ctx.ellipse(cx+Math.min(w,h)*0.18,cy,Math.min(w,h)*0.09,Math.min(w,h)*0.11,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#e0b84f'; ctx.beginPath(); ctx.arc(cx+Math.min(w,h)*0.2,cy,12,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#ef6b6b'; ctx.beginPath(); ctx.arc(cx+Math.min(w,h)*0.31,cy-16,7,0,Math.PI*2); ctx.arc(cx+Math.min(w,h)*0.34,cy+8,7,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#9fb0c4'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('酶蛋白：反应前后本身不变',w*0.12,h*0.16);
+      ctx.fillText('活性中心：与底物特异性结合',w*0.12,h*0.86);
+      ctx.fillStyle='#e8e1ff'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.fillText('底物 → 产物',cx+Math.min(w,h)*0.26,cy+34);
+      ctx.restore();
+    }
     function drawModel(){
       if(!$('#view-model').classList.contains('on')) return;
       var size=fitCanvas(mCanvas), w=size.w, h=size.h, ctx=mCtx;
       ctx.clearRect(0,0,w,h);
       var m=models[model.key], atoms=m.atoms, bonds=m.bonds;
-      var scale=Math.min(w,h)/4.4*model.zoom;
+      if(m.custom==='membrane'){ drawMembrane(ctx,w,h); return; }
+      if(m.custom==='dna'){ drawDna(ctx,w,h); return; }
+      if(m.custom==='enzyme'){ drawEnzyme(ctx,w,h); return; }
       var cx=w/2, cy=h/2, d=7.5;
+      var scale=Math.min(w,h)/4.4*model.zoom;
       var projected=atoms.map(function(a){
         var r=rotPt(a.pos);
         var f=d/(d-r[2]*0.45);
@@ -974,6 +1071,13 @@
       if(!model.spin) return;
       model.ry+=0.008; drawModel(); model.raf=requestAnimationFrame(spinLoop);
     }
+    $('#modelGroups').addEventListener('click',function(e){
+      var b=e.target.closest('.model-chip'); if(!b) return;
+      model.group=b.dataset.group;
+      $$('#modelGroups .model-chip').forEach(function(x){x.classList.toggle('on',x===b);});
+      var keys=visibleModels();
+      if(keys.indexOf(model.key)<0) setModel(keys[0]); else renderModelChips();
+    });
     $('#modelChips').addEventListener('click',function(e){
       var b=e.target.closest('.model-chip'); if(!b) return; setModel(b.dataset.key);
     });
@@ -1029,7 +1133,7 @@
     window.addEventListener('hashchange',selectModelFromHash);
     if($('#modelSave')) $('#modelSave').addEventListener('click',function(){
       var m=models[model.key];
-      LabNotebook.add({lab:'模型工具',experiment:m.name,summary:m.kind+'；'+(m.geometry||'')+'；'+(m.polarity||'')+'；键角 '+(m.angle?m.angle[3]:'—')+'；'+(m.length||'')});
+      LabNotebook.add({lab:'模型',experiment:m.name,summary:m.kind+'；'+(m.geometry||'')+'；'+(m.polarity||'')+'；键角 '+(m.angle?m.angle[3]:'—')+'；'+(m.length||'')});
     });
   }
 
