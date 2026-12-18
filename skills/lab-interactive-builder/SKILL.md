@@ -18,6 +18,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 3. **第三方只学不改**：逆向参考源码放 `E:\Projects\rea\references\`，不进产品包、不复制图片/音频/题库；开源库如引入必须保留许可声明。
 4. **信息密度**：主屏只留结论与操作；解释放三层——热区悬停（一句）→ 术语括号注（悬停）→ 深读弹层（点击/右键）；考点放抽屉，不堆在页面。
 5. **可验证**：改完必须跑 Playwright（Edge 无头）全链路脚本，`errors=[]` 才可交付；同时截图留证。
+6. **UI 契约**：统一使用 `lab-shell.css` 设计令牌；同心圆角必须按 `内圆角 = 外圆角 − 内层到外层边缘距离（含 padding/border/gap）` 换算，改外圆角时同步换算内圆角，不得目测凑数。
 
 ## 五步流程
 
@@ -26,6 +27,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 - 选 2–4 个同类专业模拟器/开源库（PhET 单文件 HTML、3Dmol.js、ChemCollective、Kekule.js 等）。
 - 用 `Invoke-WebRequest` 下载到 `E:\Projects\rea\references\`；用字符串计数/检索确认关键控件与结构（如 `MeasuringTape`、`pHProbe`、`VSEPR`）。
 - 写 `逆向拆解-*.md`：每个来源记录“文件规模 / 结构证据 / 可借鉴交互 / 已落地 / 待落地”。
+- 新参考源先登记 `references/open-source-registry.md`：来源、URL、本地证据、许可核验状态、可复用能力、落点与状态；公开仓库 `docs/open-source-registry.md` 同步索引，大快照不进 `dist/`。
 
 ### 第 2 步：定义实验（数据先行）
 
@@ -42,6 +44,14 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 - 倾倒动效：`.apparatus.pouring .pour-stream`，按钮点击时加类 900 ms。
 - 工具型实验台（非教材实验，如配平天平、拼分子）：不改 100 条实验卡口径，在页面内新增 subtab/模式切换 + 独立 CSS/JS；在 `实验目录` 顶部加“交互实验台直达”按钮，并在 `plugin.json` 的 `hashRoutes/capabilities` 登记。
 
+### 第 3.5 步：UI 呈现契约
+
+- 布局、按钮、卡片、指标块、输入框、抽屉、弹层优先复用 `lab-shell.css` 令牌：`--r-card/--r-soft/--r-control/--r-chip/--r-canvas`、`--gap`、`--shadow-sm/--shadow`、`--focus`。
+- 外层圆角变化时，内层圆角必须同步换算；嵌套面板、按钮、图标与卡片之间保留统一边距，不出现大小相近但半径不一致的圆角。
+- 所有可聚焦控件必须有 `:focus-visible` 焦点环；输入框/下拉框统一背景、边框、内边距与聚焦态；快捷键触发前过滤 `INPUT/TEXTAREA/SELECT`。
+- 场景层保持“墙面 + 木台面 + 器材投影/玻璃高光”；Canvas 必须 `position:relative;z-index:1`，避免被 `.apparatus::after` 台面遮罩。
+- 响应式与降级：窄屏允许流程条、器材栏、卡片换行；保留 `prefers-reduced-motion` 降级；隐藏子页中的热区/术语不取词。
+
 ### 第 4 步：信息呈现三层法
 
 | 层 | 载体 | 内容 | 触发 |
@@ -56,8 +66,9 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 - 跑 `node --check` 所有 JS；跑既有回归 + 新功能脚本（如 `test-coach.mjs`）。
 - 验证清单：底栏出现、当前实验名正确、热区数量 3–4、术语数 > 0、悬停 tooltip 出现、点击弹层、速查 5 个标签、自动演示达到理论终点（滴定 20.80 mL / 0.1040 mol/L；配制 6/6；CO₂ 5/5；弹簧 4 组；平抛 12 点；斜面 5+ 行；配平天平 2,1,2 且左右 36.0 g；显微镜低倍 0.48 清晰→移像居中→高倍 400× 细调 0.49 完成；电路：串联 0.10 A / 1.00 V / 2.00 V / 30.00 Ω，并联 6.67 Ω / 0.68 A（4.5 V），断路读数为 0 且禁止记录；限量反应：Fe 0.25+CuSO₄ 0.15 → CuSO₄ 限量、Cu 0.15 mol/9.60 g、剩 Fe 0.10 mol，Na₂CO₃+HCl 默认 HCl 限量 CO₂ 3.36 L，H₂+O₂ 默认 O₂ 限量 H₂O 0.20 mol，Al+HCl 默认 Al 限量 H₂ 3.36 L）、无 JS 报错、截图留证。
 - 交互小工具验收：卷尺需验证“移动读数 + 点击锁定”，轨迹对照需验证改变参数再次释放后出现上次虚线；拼分子需验证“错误组成不通过 → 匹配组成成功 → 联动三维模型”；配平需验证“未配平提示元素 → 一键配平 → 最简整数比/约分提示”；显微镜需验证“高倍镜粗准焦被阻止、未居中换高倍进入找不到物像并可换回低倍恢复、单行/充满视野换算正确、操作日志与记录本/CSV 可用”。
-- 更新 `manifest.json` revision、`进度锚点.md`、`说明.md`、`开发方案`、`专题技能留存.md`。
-- 开源打包：`实验室开源包/scripts/pack.mjs` 复制运行时到 `dist/`，生成 zip 并做一次 `dist` 页面冒烟测试。
+- 更新 `plugin.json` 版本、`进度锚点.md`、`说明.md`、`开发方案`、`专题技能留存.md`；参考资产同步到 `docs/open-source-registry.md`。
+- 开源打包：`实验室开源包/scripts/pack.mjs` 复制运行时到 `dist/`，生成 zip 并做一次 `dist` 页面冒烟测试；再把 `dist/`、`docs/`、`plugin.json`、`README.md` 与本 Skill 同步到开源仓库。
+- REA 只承担证据采集、静态分析与逆向参考；它本身不内置聊天模型客户端。模型端点只用于 AgentEnv 截图评审/任务求解，评审模型按 `[model.roles] judge` → `[model] default` → 默认模型选择；本地嵌入模型不能担任评审。接入前必须核验 `LITELLM_BASE_URL/LITELLM_API_KEY` 或 `.agentenv/config.toml`，未接通不得在汇报中声称“可调用本机/其他模型”。
 
 ## 现成代码地图
 
@@ -84,6 +95,8 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `E:\Projects\rea\test-circuit.mjs` | 电路欧姆定律全链路验证（串/并联读数、断路拦截、记录本、自动演示、速查） |
 | `E:\Projects\rea\test-limit.mjs` | 限量反应台全链路验证（4 组反应、恰好/过量预设、粒子前后、CSV/记录本、自动演示） |
 | `E:\Projects\rea\test-highschool.mjs` | 目录、模型、hash 回归验证 |
+| `E:\Projects\rea\references\open-source-registry.md` | 开源项目/专业软件/许可边界/候选落点注册表 |
+| `E:\Projects\rea\REA模型链路核验.md` | REA 安装状态、本机模型扫描、AgentEnv 模型端点与未接通项 |
 
 ## 常见坑
 

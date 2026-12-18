@@ -32,6 +32,8 @@
 | `工作流-实验室逆向与交互开发.md` | 八阶段工作流、闸门与自动演示节奏约定 |
 | `docs/逆向拆解-专业实验室软件.md` | PhET / 3Dmol.js / Kekule.js / ChemCollective 的交互范式拆解与落地映射 |
 | `docs/逆向拆解-开源电路与限量反应参考.md` | PhET Circuit Construction Kit: DC / PhET Reactants Products Leftovers / CircuitJS1 的证据、映射与许可边界 |
+| `docs/open-source-registry.md` / `docs/open-source-registry.json` | 开源项目、专业软件、本地证据、许可边界、可复用能力与后续候选的集中注册表（Markdown + 机器可读镜像） |
+| `docs/REA模型链路核验.md` | REA 安装状态、本机模型扫描、AgentEnv 模型端点与未接通项核验记录 |
 
 ## 教练层：把“实验台、流程、考点”压进同一屏
 
@@ -62,7 +64,8 @@
 
 ## 已验证
 
-- Playwright（无头 Edge）三套全链路测试 `errors=[]`：目录/模型/hash、教练层全交互、本轮新增全链路（配平天平 / 平抛卷尺与轨迹对照 / 拼分子）。
+- Playwright（无头 Edge）六组源码回归 `errors=[]`：目录/模型/hash、教练层全交互、配平天平/平抛卷尺与轨迹/拼分子、生物显微镜、电路欧姆定律、限量反应；打包后再跑 `test-dist.mjs` 冒烟，`errors=[]`。
+- v0.6.1 前端收口：统一设计令牌、圆角/焦点环/滚动条/选中态/响应式与降级动效；同心圆角按 `内圆角 = 外圆角 − 内层到外层边缘距离` 同步换算。
 - 自动演示与交互结果：
   - 滴定：`V(HCl)=20.80 mL`，`c(NaOH)=0.1040 mol/L`，自动经“粗滴 → 半滴 → 终点”判定；
   - 配平天平：H₂ + O₂ → H₂O 一键配平为 `2,1,2`，左右盘 `36.0 g` 相等；CH₄ 燃烧配为 `1,2,1,2`；
@@ -86,7 +89,7 @@
 - [Kekule.js](https://partridgejiang.github.io/Kekule.js/)：分子结构编辑交互
 - [ChemCollective Virtual Lab](https://chemcollective.org/vlabs)：试剂架式虚拟实验室布局
 
-详细拆解见 [`docs/逆向拆解-专业实验室软件.md`](docs/逆向拆解-专业实验室软件.md) 与 [`docs/逆向拆解-开源电路与限量反应参考.md`](docs/逆向拆解-开源电路与限量反应参考.md)。
+详细拆解见 [`docs/逆向拆解-专业实验室软件.md`](docs/逆向拆解-专业实验室软件.md)、[`docs/逆向拆解-开源电路与限量反应参考.md`](docs/逆向拆解-开源电路与限量反应参考.md) 与 [`docs/open-source-registry.md`](docs/open-source-registry.md)。
 
 ## 路线图
 
