@@ -1,0 +1,18 @@
+/* ===== 模型工具 · 拼分子工坊 ===== */
+#modelTabs{margin:0 0 14px}
+#buildArt{height:340px;min-height:0;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#162435,#0a0e14 72%)}
+#buildCanvas{width:100%;height:100%;display:block}
+.builder-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.builder-readout .metric b{font-size:20px}
+.atom-palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.atom-btn{border:1px solid var(--line);background:#101720;color:var(--text);border-radius:11px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s}
+.atom-btn:hover{border-color:#5b7590;transform:translateY(-1px)}
+.atom-btn i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Consolas,monospace;font-style:normal;color:#0d1117;box-shadow:inset -3px -4px 6px rgba(0,0,0,.28)}
+.atom-btn b{font-size:12px;font-weight:600}
+.atom-btn small{font-size:10px;color:var(--muted)}
+.atom-btn.picked{border-color:rgba(63,182,168,.65);background:rgba(63,182,168,.1)}
+#buildTarget strong{color:#e8f5f2;font-size:17px}
+#buildTargets .model-chip{font-size:12px;padding:5px 9px}
+#buildStatus.ok{color:#bff3df;border-color:rgba(78,203,143,.5);background:rgba(78,203,143,.12)}
+#buildStatus.bad{color:#ffc2c2;border-color:rgba(239,107,107,.5);background:rgba(239,107,107,.1)}
+.build-token-count{font-family:Consolas,monospace;color:#ffd79a}

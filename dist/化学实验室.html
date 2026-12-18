@@ -6,6 +6,7 @@
 <title>化学实验室 · 溶液与气体制备</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
+<link rel="stylesheet" href="chem-balance.css">
 </head>
 <body>
 <header class="top">
@@ -29,13 +30,14 @@
       <div>
         <div class="kicker">化学实验室 · 溶液、配制、滴定与气体制备</div>
         <h1>化学实验台</h1>
-        <p class="sub">四个标准实验：溶液台（混合与现象）、配制一定物质的量浓度溶液、中和滴定（pH 曲线与计算）、实验室制取 CO₂；另有全高中 40 个化学实验卡入口见「实验目录」。</p>
+        <p class="sub">五个标准实验：溶液台（混合与现象）、配制一定物质的量浓度溶液、中和滴定（pH 曲线与计算）、实验室制取 CO₂、配平天平（化学方程式配平）；另有全高中 40 个化学实验卡入口见「实验目录」。</p>
       </div>
       <div class="subtabs" role="tablist" aria-label="化学实验切换">
         <button class="subtab on" data-chem="bench">溶液台</button>
         <button class="subtab" data-chem="co2">制取 CO₂</button>
         <button class="subtab" data-chem="prep">配制溶液</button>
         <button class="subtab" data-chem="titration">中和滴定</button>
+        <button class="subtab" data-chem="balance">配平天平</button>
       </div>
     </div>
 
@@ -243,6 +245,78 @@
       </div>
       <p class="footer-note">说明：待测 NaOH 实际浓度约 0.1040 mol/L（示例），滴定终点体积约 20.80 mL；忽略滴定过程中体积变化对温度的微小影响，按强酸强碱中和计算。</p>
     </div>
+
+    <div id="chem-balance" style="display:none">
+      <div class="workflow" id="balFlow" aria-label="配平天平实验流程">
+        <span class="flow-step on"><b>1</b>选方程式</span>
+        <span class="flow-step"><b>2</b>配系数</span>
+        <span class="flow-step"><b>3</b>看原子计数与天平</span>
+        <span class="flow-step"><b>4</b>验证守恒·记录</span>
+      </div>
+      <div class="apparatus-bar" aria-label="配平天平实验器材">
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M20 4 L20 18"/><path d="M8 18 L32 18"/><path d="M14 18 L20 22 L26 18"/><path d="M4 10 L12 10 M14 12 L26 12 M28 10 L36 10"/></svg><b>托盘天平</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><circle cx="20" cy="7" r="3"/><circle cx="12" cy="15" r="3"/><circle cx="28" cy="15" r="3"/><path d="M20 10 L12 12 M20 10 L28 12"/></svg><b>分子模型</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="7" y="4" width="26" height="16" rx="2"/><path d="M11 9 L29 9 M11 14 L23 14"/></svg><b>原子计数卡</b></span>
+        <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M8 7 L32 7 M8 17 L32 17"/><path d="M14 7 L14 17 M26 7 L26 17"/></svg><b>方程式卡片</b></span>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="apparatus" id="balArt" aria-label="化学方程式配平天平"><canvas id="balCanvas"></canvas></div>
+          <div class="metrics" style="margin-top:12px">
+            <div class="metric"><span>左盘总质量（相对）</span><b id="balMassL">0.0 g</b></div>
+            <div class="metric"><span>右盘总质量（相对）</span><b id="balMassR">0.0 g</b></div>
+            <div class="metric"><span>原子守恒</span><b id="balConserve" style="font-size:15px">未守恒</b></div>
+            <div class="metric"><span>当前状态</span><b id="balStatus" class="pill" style="font-size:13px;margin-top:3px">待配平</b></div>
+          </div>
+          <div class="card soft" style="margin-top:12px">
+            <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">配平提示</h3><span class="pill" id="balStepTag">步骤 1 / 4</span></div>
+            <p class="note" id="balMsg" style="margin:0">先观察两边原子数，按“先复杂、后简单”的顺序调整系数；改完后点“检查配平”。</p>
+            <p class="note" id="balHint" style="margin:6px 0 0;display:none"></p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>配平操作台</h2><span class="pill" id="balEqName">氢气燃烧</span></div>
+          <div id="balEqChips" aria-label="选择题库"></div>
+          <div class="bal-eq-wrap">
+            <div class="bal-eq" id="balEqDisplay"></div>
+          </div>
+          <div class="card soft" id="balAtomsBox" style="margin:10px 0">
+            <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">原子计数卡</h3><span class="pill">左右逐一对照</span></div>
+            <div class="bal-atoms" id="balAtoms"></div>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <button class="btn primary" id="balCheck">检查配平</button>
+            <button class="btn" id="balAuto">一键配平演示</button>
+            <button class="btn" id="balReset">重置本题</button>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn small" id="balCsv">导出练习 CSV</button>
+            <button class="btn small" id="balSave">保存到记录本</button>
+          </div>
+          <p class="bal-rule"><b>配平底线：</b>只能改化学式前面的系数，不能改右下角的角标；系数必须为正整数且互质。<br><b>常用方法：</b>最小公倍数法（O、H 常见）、奇数配偶法、观察法、化合价升降法（氧化还原）。<br><b>自检顺序：</b>元素种类 → 各元素原子个数 → 系数最简整数比 → 沉淀/气体/条件符号。</p>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head"><h2>配平练习记录</h2><span class="pill" id="balCount">0 条</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>当前方程式</th><th>结果</th><th>提示</th></tr></thead>
+              <tbody id="balRows"><tr><td colspan="4" class="note">还没有检查记录</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card soft">
+          <h3>本台覆盖的题型</h3>
+          <ul class="note" style="margin:0;padding-left:18px">
+            <li>化合反应与燃烧：H₂ + O₂、Fe + O₂、Al + O₂、CH₄ + O₂</li>
+            <li>工业合成与冶炼：N₂ + H₂、Fe₂O₃ + CO</li>
+            <li>高频易错：H₂O 前漏配 2、Fe₃O₄ 的 Fe 与 O 计数、系数约成最简整数比</li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-note">说明：相对原子质量取 H 1、C 12、N 14、O 16、Al 27、Fe 56；天平左右盘质量按各化学式相对质量×系数计算，配平后左右相等即体现质量守恒定律。</p>
+    </div>
   </section>
 </main>
   <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
@@ -256,6 +330,7 @@
 <script src="lab-app.js"></script>
 <script src="chem-prep.js"></script>
 <script src="chem-titration.js"></script>
+<script src="chem-balance.js"></script>
 
 <script src="experiments-data.js"></script>
 <script src="lab-coach.js"></script>

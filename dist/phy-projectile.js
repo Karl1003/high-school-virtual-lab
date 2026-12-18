@@ -3,7 +3,8 @@
   if(!document.getElementById('view-phy') || !document.getElementById('projCanvas')) return;
   var T=window.LabTools, $=T.$, G=9.8;
   var cv=$('#projCanvas'), ctx=cv.getContext('2d');
-  var st={v0:4,h:5,t:0,tf:1.01,finished:false,running:false,raf:0,rows:[]};
+  var st={v0:4,h:5,t:0,tf:1.01,finished:false,running:false,raf:0,rows:[],
+    runId:0,lastRun:null,saved:null,keep:true,measure:false,measurePos:null,measureLocked:false,layout:null};
   function calc(){
     st.tf=Math.sqrt(2*st.h/G);
     st.rows=[];
@@ -14,6 +15,9 @@
     var last=st.rows[st.rows.length-1];
     if(!last || Math.abs(last.t-st.tf)>1e-4) st.rows.push({t:st.tf,x:st.v0*st.tf,y:st.h,vx:st.v0,vy:G*st.tf});
   }
+  function snapshot(){
+    return {id:st.runId,v0:st.v0,h:st.h,tf:st.tf,rows:st.rows.map(function(r){return {t:r.t,x:r.x,y:r.y,vx:r.vx,vy:r.vy};})};
+  }
   function arrow(x1,y1,x2,y2,color,label){
     ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
@@ -22,15 +26,72 @@
     if(label){ ctx.font='11px Consolas,monospace'; ctx.fillText(label,x2+4,y2+3); }
     ctx.restore();
   }
+  function drawSaved(startX,startY,scale,Tp,R,w){
+    if(!st.keep || !st.saved) return;
+    var s=st.saved;
+    ctx.save();
+    ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(167,139,250,.72)'; ctx.lineWidth=1.8;
+    ctx.beginPath();
+    for(var i=0;i<=40;i++){
+      var tt=s.tf*i/40, px=startX+s.v0*tt*scale, py=startY+0.5*G*tt*tt*scale;
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for(var k=0;k<s.rows.length;k++){
+      var r=s.rows[k];
+      ctx.fillStyle='rgba(167,139,250,.72)';
+      ctx.beginPath(); ctx.arc(startX+r.x*scale,startY+r.y*scale,3.2,0,Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle='#c4b5fd'; ctx.font='11px "Microsoft YaHei",sans-serif'; ctx.textAlign='left';
+    ctx.fillText('┄ 上次轨迹：v₀='+s.v0.toFixed(1)+' m/s，h='+s.h.toFixed(1)+' m',startX,Tp+14);
+    ctx.textAlign='left';
+    ctx.restore();
+  }
+  function drawMeasure(startX,startY,scale){
+    if(!st.measure || !st.measurePos) return;
+    var p=st.measurePos;
+    var mx=startX+p.x*scale, my=startY+p.y*scale;
+    ctx.save();
+    ctx.strokeStyle='#ffd166'; ctx.fillStyle='#ffd166'; ctx.lineWidth=1.5;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(startX,my); ctx.lineTo(mx,my); ctx.moveTo(mx,startY); ctx.lineTo(mx,my); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(startX,startY); ctx.lineTo(mx,my); ctx.stroke();
+    /* 卷尺刻度 */
+    var dx=mx-startX, dy=my-startY, len=Math.hypot(dx,dy);
+    if(len>20){
+      var ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
+      for(var d=20;d<len;d+=20){
+        var tx=startX+ux*d, ty=startY+uy*d, tick=d%100===0?8:4;
+        ctx.beginPath(); ctx.moveTo(tx+nx*tick,ty+ny*tick); ctx.lineTo(tx-nx*tick,ty-ny*tick); ctx.stroke();
+      }
+    }
+    ctx.beginPath(); ctx.arc(mx,my,5,0,Math.PI*2); ctx.fillStyle='rgba(255,209,102,.25)'; ctx.fill();
+    ctx.strokeStyle='#ffd166'; ctx.stroke();
+    ctx.font='bold 11px Consolas,monospace'; ctx.textAlign='center';
+    ctx.fillStyle='rgba(10,14,20,.82)';
+    function tag(text,x,y){
+      var tw=ctx.measureText(text).width+10;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x-tw/2,y-12,tw,17,5); else ctx.rect(x-tw/2,y-12,tw,17); ctx.fill();
+      ctx.fillStyle='#ffd166'; ctx.fillText(text,x,y); ctx.fillStyle='rgba(10,14,20,.82)';
+    }
+    tag('x = '+p.x.toFixed(2)+' m',(startX+mx)/2,my-8);
+    ctx.textAlign='left'; tag('y = '+p.y.toFixed(2)+' m',mx+44,(startY+my)/2+4);
+    ctx.textAlign='center'; tag('s = '+Math.hypot(p.x,p.y).toFixed(2)+' m',(startX+mx)/2+10,(startY+my)/2-8);
+    ctx.restore();
+  }
   function draw(){
     if(!$('#phy-projectile') || getComputedStyle($('#phy-projectile')).display==='none') return;
     var size=T.fitCanvas(cv), w=size.w, h=size.h;
     ctx.clearRect(0,0,w,h);
     var L=48, R=18, Tp=28, B=42;
     var plotW=w-L-R, plotH=h-Tp-B;
-    var tf=Math.sqrt(2*st.h/G), maxX=Math.max(st.v0*tf*1.12, 2), maxY=Math.max(st.h*1.12, 2);
+    var tf=Math.sqrt(2*st.h/G), maxX=Math.max(st.v0*tf*1.18, 2), maxY=Math.max(st.h*1.15, 2);
     var scale=Math.min(plotW/maxX, plotH/maxY);
     var groundY=h-B, startX=L+8, startY=groundY-st.h*scale;
+    st.layout={startX:startX,startY:startY,scale:scale,maxX:maxX,maxY:maxY,groundY:groundY};
     /* 网格 */
     ctx.save(); ctx.strokeStyle='rgba(42,54,68,.7)'; ctx.lineWidth=1;
     for(var gx=1;gx*scale<=plotW+1 && gx<=Math.ceil(maxX);gx++){
@@ -53,6 +114,8 @@
     ctx.beginPath(); ctx.moveTo(startX-8,startY); ctx.lineTo(startX,startY); ctx.stroke();
     ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(108,130,154,.7)'; ctx.lineWidth=1.4;
     ctx.beginPath(); ctx.moveTo(startX,startY); ctx.lineTo(startX,groundY); ctx.stroke(); ctx.setLineDash([]);
+    /* 上次轨迹对照 */
+    drawSaved(startX,startY,scale,Tp,R,w);
     /* 轨迹与频闪点 */
     var tNow=st.finished?tf:st.t;
     ctx.strokeStyle='rgba(63,182,168,.85)'; ctx.lineWidth=2.2;
@@ -79,7 +142,9 @@
     grd.addColorStop(0,'#fff'); grd.addColorStop(.35,'#ffb86b'); grd.addColorStop(1,'#a05b16');
     ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(bx,by,8,0,Math.PI*2); ctx.fill();
     if(tNow>0.02){
-      var vx=st.v0, vy=G*tNow, vs=Math.min(20,Math.max(8,scale*1.5));
+      var vx=st.v0, vy=G*tNow;
+      var vs=Math.min(16,(w-R-12-bx)/Math.max(vx,0.1),(h-10-by)/Math.max(vy,0.1));
+      vs=Math.max(1.5,vs);
       arrow(bx,by,bx+vx*vs,by,'#4f9cf9','vx');
       arrow(bx,by,bx,by+vy*vs,'#ef6b6b','vy');
       ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle='rgba(230,237,243,.55)';
@@ -88,6 +153,8 @@
     ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei",sans-serif';
     ctx.fillText('抛出点 O（斜槽末端水平）',startX+10,Math.max(14,startY-8));
     ctx.fillText('竖直分运动对照',startX+8,groundY-8);
+    /* 测量卷尺 */
+    drawMeasure(startX,startY,scale);
   }
   function updateKv(){
     var t=st.finished?st.tf:st.t;
@@ -109,7 +176,6 @@
     $('#projCount').textContent=n+' 个点';
   }
   function setFlowDone(){
-    var steps=document.querySelectorAll('#projFlow .flow-step');
     var active=st.finished?5:2, done=st.finished?5:3;
     T.setFlow('projFlow',active,done);
   }
@@ -120,6 +186,24 @@
     $('#projX').textContent=(st.v0*Math.sqrt(2*st.h/G)).toFixed(2)+' m';
     $('#lblProjV0').textContent=st.v0.toFixed(1)+' m/s';
     $('#lblProjH').textContent=st.h.toFixed(1)+' m';
+  }
+  function setMeasureInfo(){
+    var el=$('#projMeasureInfo'); if(!el) return;
+    if(!st.measure){ el.textContent='测量卷尺已关闭：点击“测量卷尺”后，在图上移动鼠标可读出该点的水平位移 x、下落高度 y 和直线距离 s。'; return; }
+    if(st.measurePos){
+      var p=st.measurePos;
+      el.textContent='卷尺读数：x = '+p.x.toFixed(2)+' m，y下落 = '+p.y.toFixed(2)+' m，直线距离 s = '+Math.hypot(p.x,p.y).toFixed(2)+' m'+(st.measureLocked?'（已锁定，再次点击解锁）':'（移动鼠标继续读数，点击锁定）');
+    }else{
+      el.textContent='测量卷尺已开启：在图上移动鼠标读数，点击锁定/解锁测量点。';
+    }
+  }
+  function syncButtons(){
+    var b=$('#projMeasureBtn'), k=$('#projKeepBtn');
+    if(b){ b.classList.toggle('primary',st.measure); b.textContent='📏 测量卷尺'+(st.measure?'：开':'：关'); }
+    if(k){ k.classList.toggle('primary',st.keep); k.textContent='🕘 保留上次轨迹'+(st.keep?'：开':'：关'); }
+    cv.style.cursor=st.measure?'crosshair':'';
+    var lg=$('#projLegendPrev'); if(lg) lg.style.display=st.keep&&st.saved?'inline':'none';
+    setMeasureInfo();
   }
   function reset(keepInputs){
     cancelAnimationFrame(st.raf);
@@ -132,9 +216,11 @@
   }
   function launch(){
     cancelAnimationFrame(st.raf);
+    if(st.keep && st.lastRun) st.saved=st.lastRun; else if(!st.keep) st.saved=null;
+    st.runId++;
     calc(); st.t=0; st.finished=false; st.running=true;
     $('#projLaunch').disabled=true; $('#projState').textContent='运动中…';
-    setFlowDone(); updateKv(); updateTable(); draw();
+    setFlowDone(); updateKv(); updateTable(); syncButtons(); draw();
     var t0=performance.now(), dur=1500;
     function frame(now){
       var p=Math.min(1,(now-t0)/dur);
@@ -142,18 +228,51 @@
       updateKv(); updateTable(); draw();
       if(p<1){ st.raf=requestAnimationFrame(frame); return; }
       st.t=st.tf; st.finished=true; st.running=false;
+      st.lastRun=snapshot();
       var tf=st.tf, xr=st.v0*tf;
       $('#projState').textContent='已完成';
       $('#projLaunch').disabled=false;
-      $('#projConclusion').textContent='水平方向：相等时间间隔内 Δx=v₀Δt 不变 → 匀速直线运动；竖直方向：相邻相等时间位移差 Δy=gT² → 自由落体运动。飞行时间 t=√(2h/g)='+tf.toFixed(2)+' s，水平射程 x=v₀t='+xr.toFixed(2)+' m；改变 v₀ 只改变射程，不改变飞行时间（同一高度）。';
-      T.setFlow('projFlow',-1,5); updateKv(); updateTable(); draw();
+      $('#projConclusion').textContent='水平方向：相等时间间隔内 Δx=v₀Δt 不变 → 匀速直线运动；竖直方向：相邻相等时间位移差 Δy=gT² → 自由落体运动。飞行时间 t=√(2h/g)='+tf.toFixed(2)+' s，水平射程 x=v₀t='+xr.toFixed(2)+' m；改变 v₀ 只改变射程，不改变飞行时间（同一高度）。'+(st.keep?' 再次改变 v₀ 或 h 后释放，可保留本次轨迹作对照。':'');
+      T.setFlow('projFlow',-1,5); updateKv(); updateTable(); syncButtons(); draw();
     }
     st.raf=requestAnimationFrame(frame);
+  }
+  function pointerPos(e){
+    var L=st.layout; if(!L) return null;
+    var r=cv.getBoundingClientRect();
+    var mx=e.clientX-r.left, my=e.clientY-r.top;
+    var x=(mx-L.startX)/L.scale, y=(my-L.startY)/L.scale;
+    if(x<0) x=0; if(y<0) y=0;
+    x=Math.min(x, L.maxX*1.08); y=Math.min(y, L.maxY*1.08);
+    return {x:x,y:y};
   }
   $('#projV0Input').addEventListener('input',function(){st.v0=parseFloat(this.value);reset()});
   $('#projHInput').addEventListener('input',function(){st.h=parseFloat(this.value);reset()});
   $('#projLaunch').addEventListener('click',launch);
   $('#projReset').addEventListener('click',function(){reset()});
+  if($('#projMeasureBtn')) $('#projMeasureBtn').addEventListener('click',function(){
+    st.measure=!st.measure; if(!st.measure){ st.measurePos=null; st.measureLocked=false; }
+    syncButtons(); draw();
+  });
+  if($('#projKeepBtn')) $('#projKeepBtn').addEventListener('click',function(){
+    st.keep=!st.keep;
+    if(!st.keep){ st.saved=null; st.measureLocked=false; }
+    else if(st.lastRun && !st.finished){ st.saved=st.lastRun; }
+    syncButtons(); draw();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!st.measure || st.measureLocked) return;
+    st.measurePos=pointerPos(e); setMeasureInfo(); draw();
+  });
+  cv.addEventListener('pointerleave',function(){
+    if(!st.measure || st.measureLocked) return;
+    st.measurePos=null; setMeasureInfo(); draw();
+  });
+  cv.addEventListener('click',function(e){
+    if(!st.measure) return;
+    var p=pointerPos(e); if(!p) return;
+    st.measurePos=p; st.measureLocked=!st.measureLocked; setMeasureInfo(); draw();
+  });
   $('#projCsv').addEventListener('click',function(){
     if(!st.rows.length) calc();
     var lines=['t/s,x/m,y下落/m,vx/(m·s^-1),vy/(m·s^-1)'];
@@ -171,6 +290,6 @@
   }
   window.addEventListener('hashchange',activateFromHash);
   window.PhyProjectile={draw:draw,reset:function(){reset()}};
-  reset();
+  reset(); syncButtons();
   activateFromHash();
 })();

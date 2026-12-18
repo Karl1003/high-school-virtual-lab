@@ -37,9 +37,10 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 
 - 场景层：`lab-scene.css` 给 `.apparatus` 加“墙面 + 木台面 + 玻璃投影”；物理画布加底部台面渐变。
 - 结构：在对应实验室 HTML 加 `<section class="view" id="...">` 子页 + 子页按钮 `data-phy/data-chem`，`lab-app.js` 的 subtab 切换显示并调用脚本 `draw()`。
-- 脚本：每个实验独立 `*.js`（如 `phy-projectile.js`、`chem-titration.js`），导出 `window.Xxx.draw/reset` 供切换钩子调用；不要塞进 `lab-app.js`。
+- 脚本：每个实验独立 `*.js`（如 `phy-projectile.js`、`chem-titration.js`、`chem-balance.js`、`model-builder.js`），导出 `window.Xxx.draw/reset/onShow` 供切换钩子调用；不要塞进 `lab-app.js`。
 - 细节：`lab-coach.js` 统一提供底部教练栏、器材热区、术语括号注、深读弹层、实验速查抽屉、自动演示、快捷键。
 - 倾倒动效：`.apparatus.pouring .pour-stream`，按钮点击时加类 900 ms。
+- 工具型实验台（非教材实验，如配平天平、拼分子）：不改 100 条实验卡口径，在页面内新增 subtab/模式切换 + 独立 CSS/JS；在 `实验目录` 顶部加“交互实验台直达”按钮，并在 `plugin.json` 的 `hashRoutes/capabilities` 登记。
 
 ### 第 4 步：信息呈现三层法
 
@@ -53,7 +54,8 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 ### 第 5 步：验证与打包
 
 - 跑 `node --check` 所有 JS；跑既有回归 + 新功能脚本（如 `test-coach.mjs`）。
-- 验证清单：底栏出现、当前实验名正确、热区数量 3–4、术语数 > 0、悬停 tooltip 出现、点击弹层、速查 5 个标签、自动演示达到理论终点（滴定 20.80 mL / 0.1040 mol/L；配制 6/6；CO₂ 5/5；弹簧 4 组；平抛 12 点；斜面 5+ 行）、无 JS 报错、截图留证。
+- 验证清单：底栏出现、当前实验名正确、热区数量 3–4、术语数 > 0、悬停 tooltip 出现、点击弹层、速查 5 个标签、自动演示达到理论终点（滴定 20.80 mL / 0.1040 mol/L；配制 6/6；CO₂ 5/5；弹簧 4 组；平抛 12 点；斜面 5+ 行；配平天平 2,1,2 且左右 36.0 g）、无 JS 报错、截图留证。
+- 交互小工具验收：卷尺需验证“移动读数 + 点击锁定”，轨迹对照需验证改变参数再次释放后出现上次虚线；拼分子需验证“错误组成不通过 → 匹配组成成功 → 联动三维模型”；配平需验证“未配平提示元素 → 一键配平 → 最简整数比/约分提示”。
 - 更新 `manifest.json` revision、`进度锚点.md`、`说明.md`、`开发方案`、`专题技能留存.md`。
 - 开源打包：`实验室开源包/scripts/pack.mjs` 复制运行时到 `dist/`，生成 zip 并做一次 `dist` 页面冒烟测试。
 
@@ -65,13 +67,17 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `实验室原型/lab-scene.css` | 实验室场景、热区、术语注、教练栏、速查抽屉、弹层 |
 | `实验室原型/lab-app.js` | LabTools / LabNotebook / 物理斜面与弹簧、化学溶液台与 CO₂、模型工具 |
 | `实验室原型/lab-coach.js` | 教练栏、热区、术语、速查、自动演示、快捷键、倾倒动效 |
-| `实验室原型/phy-projectile.js` | 平抛运动多维实验台 |
+| `实验室原型/phy-projectile.js` | 平抛运动多维实验台（卷尺 + 上次轨迹对照） |
 | `实验室原型/chem-prep.js` | 配制一定物质的量浓度溶液（6 步） |
 | `实验室原型/chem-titration.js` | 中和滴定（pH 曲线、终点、误差） |
+| `实验室原型/chem-balance.js` + `chem-balance.css` | 配平天平（天平倾斜/原子计数/6 方程式/练习记录） |
+| `实验室原型/model-builder.js` + `model-builder.css` | 拼分子工坊（原子托盘/10 目标/联动三维模型） |
 | `实验室原型/experiments-data.js` | 100 个全高中实验卡数据（`window.LAB_CATALOG`） |
 | `实验室原型/实验目录.html` + `catalog.js` | 目录、筛选、实验卡抽屉、器材药品库 |
 | `E:\Projects\rea\build-catalog.mjs` | 教材实验 + 旧 43 卡 → 生成 `experiments-data.js` |
-| `E:\Projects\rea\test-coach.mjs` | 本轮实验室教练层全链路验证 |
+| `E:\Projects\rea\test-coach.mjs` | 教练层全链路验证 |
+| `E:\Projects\rea\test-round2.mjs` | 配平天平 / 平抛卷尺与轨迹 / 拼分子全链路验证 |
+| `E:\Projects\rea\test-highschool.mjs` | 目录、模型、hash 回归验证 |
 
 ## 常见坑
 

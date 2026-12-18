@@ -784,7 +784,9 @@
         $('#chem-co2').style.display=which==='co2'?'':'none';
         if($('#chem-prep')) $('#chem-prep').style.display=which==='prep'?'':'none';
         if($('#chem-titration')) $('#chem-titration').style.display=which==='titration'?'':'none';
+        if($('#chem-balance')) $('#chem-balance').style.display=which==='balance'?'':'none';
         if(which==='titration' && window.ChemTitration) window.ChemTitration.draw();
+        if(which==='balance' && window.ChemBalance) window.ChemBalance.onShow();
       });
     });
     renderChem();

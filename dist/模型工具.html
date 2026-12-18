@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>模型工具 · 11 个分子与晶体模型</title>
 <link rel="stylesheet" href="lab-shell.css">
+<link rel="stylesheet" href="model-builder.css">
 </head>
 <body>
 <header class="top">
@@ -28,10 +29,15 @@
       <div>
         <div class="kicker">模型工具 · 结构化学</div>
         <h1>分子、离子与晶体三维模型（11 个）</h1>
-        <p class="sub">11 个模型：H₂O · CO₂ · CH₄ · NH₃ · NaCl · C₂H₄ · C₂H₂ · C₆H₆ · SO₂ · BF₃ · 金刚石。拖动旋转、滚轮缩放；切换球棍/比例模型，查看键角、键长、键型与电子域。纯 Canvas 三维投影，离线可用。</p>
+        <p class="sub">11 个模型：H₂O · CO₂ · CH₄ · NH₃ · NaCl · C₂H₄ · C₂H₂ · C₆H₆ · SO₂ · BF₃ · 金刚石。支持“看模型”和“拼分子”两种模式：拖动旋转、滚轮缩放、切换球棍/比例模型、查看键角键长与电子域；拼分子模式从原子托盘拼出目标物质并联动三维模型。</p>
       </div>
-      <div class="row"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
+      <div class="row" id="modelHeadActions"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
     </div>
+    <div class="subtabs" id="modelTabs" role="tablist" aria-label="模型工具模式">
+      <button class="subtab on" id="modelTabView" role="tab">看模型</button>
+      <button class="subtab" id="modelTabBuild" role="tab">拼分子</button>
+    </div>
+    <div id="modelView">
     <div class="grid g2">
       <div class="card">
         <div class="model-bar" id="modelChips"></div>
@@ -64,6 +70,48 @@
         </div>
       </div>
     </div>
+    </div>
+
+    <div id="modelBuild" style="display:none">
+      <div class="workflow" id="buildFlow" aria-label="拼分子流程">
+        <span class="flow-step on"><b>1</b>选目标物质</span>
+        <span class="flow-step"><b>2</b>从托盘加原子</span>
+        <span class="flow-step"><b>3</b>匹配化学式组成</span>
+        <span class="flow-step"><b>4</b>查看三维模型</span>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="card-head"><h2>分子拼装瓶</h2><span class="pill" id="buildStatus">拼装中</span></div>
+          <div class="apparatus" id="buildArt"><canvas id="buildCanvas"></canvas></div>
+          <div class="builder-readout">
+            <div class="metric"><span>当前组成</span><b id="buildFormula">—</b></div>
+            <div class="metric"><span>原子总数</span><b id="buildTotal">0</b></div>
+            <div class="metric"><span>目标物质</span><b id="buildTargetShort" style="font-size:15px">—</b></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn small" id="buildUndo">撤销上一个</button>
+            <button class="btn small" id="buildClear">清空托盘</button>
+            <button class="btn small" id="buildSave" disabled>保存到记录本</button>
+            <button class="btn primary" id="buildView3D" disabled>查看三维模型 →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>原子托盘</h2><span class="pill">点击原子加入</span></div>
+          <div class="atom-palette" id="atomPalette"></div>
+          <div class="card soft" style="margin-top:12px">
+            <h3>当前目标</h3>
+            <p id="buildTarget" style="margin:0"></p>
+            <p class="note" id="buildHint" style="margin:6px 0 0"></p>
+            <div id="buildTargets" class="model-bar" style="margin-top:10px"></div>
+          </div>
+          <div class="card soft" style="margin-top:12px">
+            <h3>拼分子规则</h3>
+            <p class="note" style="margin:0">从原子托盘选择元素，按目标物质的化学式组成拼出物质；原子种类和个数全部正确即匹配成功，可一键跳转到该物质的三维模型。先练“组成”，再看“空间构型”——注意化学式下标表示每个分子中的原子个数，NaCl 则表示离子个数比 1:1。</p>
+          </div>
+        </div>
+      </div>
+      <p class="footer-note">说明：拼分子工坊覆盖 10 种高中高频物质（不含金刚石共价晶体）；匹配成功后可跳转“看模型”观察键角、键长、孤对电子与极性。</p>
+    </div>
   </section>
 </main>
   <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
@@ -75,6 +123,7 @@
     <div class="row" style="margin-top:10px"><button class="btn small" id="nbExport">导出记录本 CSV</button><button class="btn small" id="nbClear">清空记录本</button></div>
   </aside>
 <script src="lab-app.js"></script>
+<script src="model-builder.js"></script>
 
 </body>
 </html>
