@@ -474,7 +474,7 @@
     $$('.subtab[data-phy]').forEach(function(b){
       b.addEventListener('click',function(){
         var which=b.dataset.phy;
-        $$('.subtab[data-phy]').forEach(function(x){x.classList.toggle('on',x===b)});
+        $$('.subtab[data-phy]').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('role','tab');x.setAttribute('aria-selected',x===b?'true':'false')});
         $('#phy-incline').style.display=which==='incline'?'':'none';
         $('#phy-spring').style.display=which==='spring'?'':'none';
         if($('#phy-projectile')) $('#phy-projectile').style.display=which==='projectile'?'':'none';
@@ -781,7 +781,7 @@
     $$('.subtab[data-chem]').forEach(function(b){
       b.addEventListener('click',function(){
         var which=b.dataset.chem;
-        $$('.subtab[data-chem]').forEach(function(x){x.classList.toggle('on',x===b)});
+        $$('.subtab[data-chem]').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('role','tab');x.setAttribute('aria-selected',x===b?'true':'false')});
         $('#chem-bench').style.display=which==='bench'?'':'none';
         $('#chem-co2').style.display=which==='co2'?'':'none';
         if($('#chem-prep')) $('#chem-prep').style.display=which==='prep'?'':'none';

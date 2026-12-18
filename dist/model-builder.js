@@ -151,6 +151,8 @@
     $('#modelView').style.display=build?'none':'';
     $('#modelTabBuild').classList.toggle('on',build);
     $('#modelTabView').classList.toggle('on',!build);
+    $('#modelTabBuild').setAttribute('aria-selected',build?'true':'false');
+    $('#modelTabView').setAttribute('aria-selected',!build?'true':'false');
     if($('#modelHeadActions')) $('#modelHeadActions').style.display=build?'none':'';
     if(build){ refresh(); }
     else{ var on=$('#modelChips .model-chip.on'); if(on) setTimeout(function(){ on.click(); },0); }

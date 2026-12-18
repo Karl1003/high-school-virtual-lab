@@ -156,6 +156,24 @@ a.tab{display:inline-block}
 .workflow{background:rgba(16,23,32,.5);border:1px solid var(--line-soft);border-radius:var(--r-soft);padding:9px 11px}
 .apparatus-bar{background:rgba(16,23,32,.72);border:1px solid var(--line-soft);border-radius:var(--r-soft);padding:10px 12px}
 
+/* 可用性收口：信息层级、 sticky 操作区与窄屏 */
+.page-head{gap:18px;align-items:end}
+.page-head .sub{max-width:760px}
+.tabs{overflow-x:auto;scrollbar-width:thin}
+.tab{white-space:nowrap}
+.subtabs{position:sticky;top:74px;z-index:18;gap:4px;background:var(--bg-2);border:1px solid var(--line-soft);padding:6px;box-shadow:var(--shadow-sm)}
+.subtab{border-radius:6px}
+.view > .grid.g2:first-of-type > .card:last-child{position:sticky;top:126px;align-self:start;max-height:calc(100vh - 170px);overflow:auto}
+.control{margin-bottom:12px}
+.control label{gap:10px}
+.control input[type=range]{accent-color:var(--teal)}
+.metric{min-width:0}
+.apparatus-chip{min-width:0}
+@media(max-width:860px){
+  .subtabs{position:static}
+  .view > .grid.g2:first-of-type > .card:last-child{position:static;max-height:none;overflow:visible}
+}
+
 /* 滚动条 */
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-thumb{background:#2a3644;border-radius:999px;border:2px solid #0d1117}

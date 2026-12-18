@@ -11,6 +11,7 @@
 .cat-stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 .cat-stat span{color:var(--muted);font-size:12px}
 .cat-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.cat-toolbar.filter{position:sticky;top:74px;z-index:17;background:var(--bg);padding:8px 0;margin-top:-4px}
 .cat-search{flex:1;min-width:200px;max-width:420px;background:#101720;border:1px solid var(--line);border-radius:var(--r-control);padding:8px 11px;color:var(--text);outline:none}
 .cat-search:focus{border-color:rgba(63,182,168,.6);box-shadow:var(--focus)}
 .cat-select{background:#101720;border:1px solid var(--line);border-radius:var(--r-control);padding:8px 10px;color:var(--text)}
@@ -86,7 +87,7 @@
     <a class="btn small" href="物理实验室.html#projectile">平抛 · 卷尺与轨迹对照</a>
     <a class="btn small" href="生物实验室.html#microscope">高倍显微镜实验台</a>
   </div>
-  <div class="cat-toolbar">
+  <div class="cat-toolbar filter">
     <input class="cat-search" id="catSearch" placeholder="搜索实验名、仪器、药品、考点…">
     <select class="cat-select" id="catVol" aria-label="按册次筛选"></select>
     <select class="cat-select" id="catType" aria-label="按类型筛选"></select>
