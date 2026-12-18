@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  if(!document.getElementById('view-phy') && !document.getElementById('view-chem')) return;
+  if(!document.getElementById('view-phy') && !document.getElementById('view-chem') && !document.getElementById('view-bio')) return;
   if(document.getElementById('coachDock')) return;
 
   var catalog=(window.LAB_CATALOG&&window.LAB_CATALOG.labs)||[];
@@ -81,6 +81,15 @@
         {x:82,y:56,side:'left',title:'右盘 · 生成物',text:'只能改化学式前面的系数，绝不能改右下角的角标。改完角标等于换了一种物质，方程式就错了。',tags:['系数与角标','生成物']},
         {x:50,y:88,side:'left',title:'原子计数卡 · 自检',text:'检查顺序：每种元素左右原子数逐一相等 → 系数化为最简整数比（互质） → 补沉淀↓、气体↑和反应条件。',tags:['原子守恒','最简整数比']}
       ]
+    },
+    'bio:microscope':{
+      name:'高倍显微镜观察 · 洋葱表皮细胞', custom:'microscope', host:'#microArt',
+      hots:[
+        {x:22,y:24,side:'right',title:'目镜 10×',text:'目镜没有螺纹，越长放大倍数越小。放大倍数 = 目镜 × 物镜；本台 10× 目镜配 10× 物镜为 100×，换 40× 物镜为 400×。',tags:['目镜','放大倍数']},
+        {x:22,y:54,side:'right',title:'物镜与转换器',text:'物镜有螺纹，越长放大倍数越大；转动转换器听到“咔”声表示镜头到位。换高倍镜前必须先在低倍镜下把目标移到视野中央。',tags:['物镜','转换器']},
+        {x:22,y:76,side:'right',title:'反光镜与光圈',text:'对光：低倍物镜对准通光孔，遮光器选较大光圈，左眼注视目镜并转动反光镜看到明亮圆形视野。高倍镜视野较暗，可换大光圈或凹面镜。',tags:['对光','光圈']},
+        {x:89,y:30,side:'left',title:'视野与倒像',text:'显微镜成倒像（上下左右均颠倒）：物像偏哪，装片向哪移。高倍镜下细胞大、数目少、视野暗；单行细胞数目 ÷ 倍数，充满视野 ÷ 倍数²。',tags:['倒像','高倍镜']}
+      ]
     }
   };
 
@@ -114,6 +123,16 @@
       equip:['托盘天平','砝码盒','分子模型','原子计数卡','方程式卡片','记录表'],
       materials:['H₂','O₂','Fe','Al','N₂','CH₄','Fe₂O₃','CO'],
       see:'系数配平后，天平横梁回到水平，左右盘相对总质量相等，原子计数卡各元素左右数字一致。'
+    },
+    microscope:{
+      title:'用高倍显微镜观察多种细胞', book:'生物 · 必修1 分子与细胞', ch:'细胞是生命活动的基本单位 · 显微观察', type:'探究·实践',
+      points:['放大倍数 = 目镜 × 物镜；目镜越长倍数越小，物镜越长倍数越大','显微镜成倒像：物像偏哪，装片向哪移；换高倍镜前先低倍镜把目标移到视野中央','低倍镜用粗准焦+细准焦；高倍镜只能用细准焦螺旋','高倍镜下细胞大、数目少、视野变暗；可换大光圈/凹面镜','细胞单行数目 ÷ 倍数；充满视野数目 ÷ 倍数²'],
+      traps:['高倍镜下使用粗准焦螺旋（易压碎装片/损坏镜头）','未在低倍镜下把目标移到视野中央就换高倍镜，导致找不到物像','把“放大倍数”理解成面积或体积（实际指长度/宽度）','把“物像偏左”误判成装片向右移（应为偏哪移哪）','单行细胞除倍数，充满视野也除倍数（应除倍数平方）'],
+      why:'显微镜的物镜成倒立放大的实像，经目镜再放大成倒立放大的虚像，最终看到的是上下左右均颠倒的倒像。放大倍数越大，视野范围越小，看到的细胞数目越少、视野越暗。',
+      steps:['转动转换器使低倍物镜对准通光孔，调光圈与反光镜对光','把洋葱鳞片叶表皮装片放到载物台，目标正对通光孔中心','低倍镜下先用粗准焦螺旋再用细准焦螺旋找到清晰物像','移动装片，把要观察的目标细胞移到视野中央','转动转换器换成高倍镜（40×）','只用细准焦螺旋调焦清晰，必要时换大光圈/凹面镜','记录观察结果并整理显微镜'],
+      equip:['光学显微镜','目镜 10×','物镜 10×/40×','截玻片与盖玻片','滴管','吸水纸','擦镜纸','纱布'],
+      materials:['洋葱鳞片叶表皮','碘液（或甲紫溶液）','清水'],
+      see:'低倍镜下细胞小、数目多、视野亮；换高倍镜后目标细胞变大、数目变少、视野变暗；调亮光圈后清晰可见细胞壁、细胞质与细胞核。'
     }
   };
 
@@ -143,7 +162,13 @@
     '配平':{tip:'调整化学式前的系数，使反应前后各元素原子个数相等。',detail:'配平依据是质量守恒定律。只能改系数不能改角标；一般顺序：先配原子种类多、个数复杂的物质，再配单质，最后检查 H、O；系数必须化为最简整数比。常见方法：最小公倍数法、奇数配偶法、观察法、化合价升降法。',tags:['化学方程式','质量守恒']},
     '质量守恒定律':{tip:'反应前后元素的种类、质量不变，原子的种类、数目、质量都不变。',detail:'质量守恒的微观解释：化学变化只是原子重新组合，原子本身不变。所以方程式左右两边每种元素原子数必须相等；溶液中的离子方程式还要满足电荷守恒。',tags:['守恒','微观本质']},
     '奇数配偶法':{tip:'先给含奇数个原子的元素前面配系数，使其变为偶数，再依次配平。',detail:'如 CH₄ + O₂ → CO₂ + H₂O：H₂O 中 H 为奇数个，先配 2H₂O 使 H 成为 4；再根据 H 配 CH₄ 为 1，由 O 总数 4 配 2O₂。',tags:['配平方法','CH₄ 燃烧']},
-    '最小公倍数法':{tip:'找两边出现次数少且原子数不同的元素，用最小公倍数确定系数。',detail:'如 Al + O₂ → Al₂O₃：O 在左边 2 个、右边 3 个，最小公倍数 6，故 3O₂ 与 2Al₂O₃，再配 4Al。适用于两种元素原子数不同的反应。',tags:['配平方法','Al₂O₃']}
+    '最小公倍数法':{tip:'找两边出现次数少且原子数不同的元素，用最小公倍数确定系数。',detail:'如 Al + O₂ → Al₂O₃：O 在左边 2 个、右边 3 个，最小公倍数 6，故 3O₂ 与 2Al₂O₃，再配 4Al。适用于两种元素原子数不同的反应。',tags:['配平方法','Al₂O₃']},
+    '目镜':{tip:'显微镜上端靠近眼睛的镜头，没有螺纹，越长放大倍数越小。',detail:'目镜越长，放大倍数越小（与物镜相反）。总放大倍数 = 目镜放大倍数 × 物镜放大倍数；放大倍数指长度或宽度的放大倍数，不是面积。',tags:['显微镜','放大倍数']},
+    '物镜':{tip:'显微镜下端靠近装片的镜头，有螺纹，越长放大倍数越大。',detail:'物镜有螺纹，长度越长放大倍数越大；低倍物镜短、视野大、细胞小且数目多；高倍物镜长、视野小、细胞大且数目少、视野暗。换物镜要转动转换器，不能掰物镜。',tags:['显微镜','高倍镜']},
+    '转换器':{tip:'显微镜上用来调换物镜的圆盘结构。',detail:'转动转换器时听到“咔”一声表示物镜到位。换高倍镜前必须先在低倍镜下把目标移到视野中央，换高倍镜后只能用细准焦螺旋调焦。',tags:['显微镜','高倍镜操作']},
+    '细准焦螺旋':{tip:'显微镜上使镜筒微小升降、用于精细调焦的螺旋。',detail:'低倍镜：先用粗准焦螺旋找到物像，再用细准焦螺旋调清晰；高倍镜：只能用细准焦螺旋，严禁用粗准焦螺旋，防止压碎装片或碰坏镜头。',tags:['显微镜','调焦']},
+    '倒像':{tip:'显微镜所成的像上下、左右均颠倒。',detail:'显微镜成倒像：物像偏哪，装片就向哪移（偏左向左移、偏上向上移）。例如物像在视野左上方，应将装片向左上方移动，物像才能移到中央。',tags:['显微镜','移像口诀']},
+    '放大倍数':{tip:'目镜放大倍数与物镜放大倍数的乘积，指长度或宽度的放大倍数。',detail:'放大倍数 = 目镜 × 物镜。若目镜 10×、物镜由 10× 换 40×，放大倍数由 100× 变为 400×（增大 4 倍）：单行细胞数目除以 4，充满视野的细胞数目除以 4²=16。',tags:['显微镜','细胞计数']}
   };
   var TERM_KEYS=Object.keys(TERMS).sort(function(a,b){return b.length-a.length});
 
@@ -269,7 +294,7 @@
 
   /* ================= 术语括号注与深读 ================= */
   function decorateTerms(){
-    var roots=qa('#view-phy .note, #view-phy .formula, #view-phy .footer-note, #view-chem .note, #view-chem .formula, #view-chem .footer-note, #view-chem .m-sec p');
+    var roots=qa('#view-phy .note, #view-phy .formula, #view-phy .footer-note, #view-chem .note, #view-chem .formula, #view-chem .footer-note, #view-chem .m-sec p, #view-bio .note, #view-bio .footer-note, #view-bio .card.soft li');
     roots.forEach(function(root){
       if(root.dataset.termDone) return; root.dataset.termDone='1';
       var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
@@ -326,6 +351,7 @@
     if(document.getElementById('view-chem')){
       var c=q('.subtab[data-chem].on'); if(c) return 'chem:'+c.dataset.chem;
     }
+    if(document.getElementById('view-bio')) return 'bio:microscope';
     return null;
   }
   function refresh(){
@@ -349,6 +375,7 @@
     else if(key==='chem:prep') click('#prepReset');
     else if(key==='chem:titration') click('#titReset');
     else if(key==='chem:balance') click('#balReset');
+    else if(key==='bio:microscope') click('#microReset');
     toast('已重置当前实验');
   }
   function demoActive(){
@@ -384,6 +411,9 @@
     }else if(key==='chem:balance'){
       click('#balReset');
       later(function(){ if(window.ChemBalance) window.ChemBalance.demo(); else click('#balAuto'); toast('自动演示：按系数逐步配平，天平回到水平（原子守恒）'); },200);
+    }else if(key==='bio:microscope'){
+      if(window.BioMicroscope){ window.BioMicroscope.demo(); toast('自动演示：对光 → 放片 → 低倍调焦 → 移像居中 → 高倍镜 → 细准焦 → 清晰观察'); }
+      else { click('#microReset'); }
     }else{ toast('当前页面暂无可演示的实验'); }
   }
 
