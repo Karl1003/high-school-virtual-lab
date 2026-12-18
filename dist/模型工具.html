@@ -43,7 +43,7 @@
       <div class="card">
         <div class="model-bar" id="modelChips"></div>
         <div class="canvas-wrap">
-          <canvas id="modelCanvas"></canvas>
+          <canvas id="modelCanvas" aria-label="分子或晶体三维模型"></canvas>
           <div class="legend" id="modelLegend"></div>
         </div>
         <div class="model-bar" style="margin-top:12px">
@@ -53,7 +53,7 @@
           <button class="btn small" id="modelSpin">自动旋转</button>
           <span class="spacer"></span>
           <label class="note" style="display:flex;align-items:center;gap:7px">缩放
-            <input type="range" id="modelZoom" min="0.55" max="1.9" value="1" step="0.01" style="width:110px">
+            <input type="range" id="modelZoom" min="0.55" max="1.9" value="1" step="0.01" aria-label="模型缩放比例" style="width:110px">
           </label>
         </div>
       </div>
@@ -83,7 +83,7 @@
       <div class="grid g2">
         <div class="card">
           <div class="card-head"><h2>分子拼装瓶</h2><span class="pill" id="buildStatus">拼装中</span></div>
-          <div class="apparatus" id="buildArt"><canvas id="buildCanvas"></canvas></div>
+          <div class="apparatus" id="buildArt"><canvas id="buildCanvas" aria-label="拼分子工作台"></canvas></div>
           <div class="builder-readout">
             <div class="metric"><span>当前组成</span><b id="buildFormula">—</b></div>
             <div class="metric"><span>原子总数</span><b id="buildTotal">0</b></div>

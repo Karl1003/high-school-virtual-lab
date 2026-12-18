@@ -53,7 +53,7 @@
   </div>
   <div class="grid g2">
     <div class="card">
-      <div class="apparatus" id="microArt" aria-label="光学显微镜与视野"><canvas id="microCanvas"></canvas></div>
+      <div class="apparatus" id="microArt" aria-label="光学显微镜与视野"><canvas id="microCanvas" aria-label="显微镜圆形视野"></canvas></div>
       <div class="metrics" style="margin-top:12px">
         <div class="metric"><span>放大倍数</span><b id="microMag" style="font-size:16px">10× × 10× = 100×</b></div>
         <div class="metric"><span>当前物镜</span><b id="microObj" style="font-size:15px">10× 低倍镜</b></div>
@@ -112,10 +112,10 @@
         <h3>细胞数目换算（100× → 400×）</h3>
         <div class="micro-calc">
           <label class="note">视野情形
-            <select id="calcMode"><option value="row">一行相连（单行）</option><option value="full">充满整个视野</option></select>
+            <select id="calcMode" aria-label="细胞数目换算情形"><option value="row">一行相连（单行）</option><option value="full">充满整个视野</option></select>
           </label>
           <label class="note">100× 下看到细胞数
-            <input id="calcN" type="number" min="0" max="10000" value="16">
+            <input id="calcN" type="number" min="0" max="10000" value="16" aria-label="100 倍镜视野细胞数">
           </label>
         </div>
         <p style="margin:8px 0 2px">换算结果：<span class="calc-result" id="calcResult">4 个</span></p>

@@ -84,7 +84,7 @@
           <div class="reagent-grid" id="benchReagents"></div>
           <div class="control" style="margin-top:12px">
             <label><span>加入体积</span><b id="lblBenchVol">10 mL</b></label>
-            <input type="range" id="benchVolInput" min="1" max="20" value="10" step="1">
+            <input type="range" id="benchVolInput" min="1" max="20" value="10" step="1" aria-label="加入试剂体积">
           </div>
           <div class="row">
             <button class="btn primary" id="benchAdd">加入烧杯</button>
@@ -212,7 +212,7 @@
           </div>
           <div class="card soft" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">滴定曲线与操作提示</h3><span class="pill" id="titStep">步骤 1 / 5</span></div>
-            <div class="canvas-wrap" style="margin-bottom:8px"><canvas id="titCurve" style="height:170px"></canvas></div>
+            <div class="canvas-wrap" style="margin-bottom:8px"><canvas id="titCurve" aria-label="中和滴定 pH 曲线" style="height:170px"></canvas></div>
             <p class="note" id="titMsg" style="margin:0">酸式滴定管用 0.1000 mol/L HCl 润洗 2～3 次，装液、赶气泡、调液面至 0 刻度以上。</p>
           </div>
         </div>
@@ -264,7 +264,7 @@
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="apparatus" id="balArt" aria-label="化学方程式配平天平"><canvas id="balCanvas"></canvas></div>
+          <div class="apparatus" id="balArt" aria-label="化学方程式配平天平"><canvas id="balCanvas" aria-label="配平天平示意图"></canvas></div>
           <div class="metrics" style="margin-top:12px">
             <div class="metric"><span>左盘总质量（相对）</span><b id="balMassL">0.0 g</b></div>
             <div class="metric"><span>右盘总质量（相对）</span><b id="balMassR">0.0 g</b></div>
@@ -339,7 +339,7 @@
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="apparatus" id="limitArt" aria-label="限量反应实验台"><canvas id="limitCanvas"></canvas></div>
+          <div class="apparatus" id="limitArt" aria-label="限量反应实验台"><canvas id="limitCanvas" aria-label="限量反应前后粒子示意"></canvas></div>
           <div class="metrics" style="margin-top:12px">
             <div class="metric"><span>限量反应物</span><b id="limitLim" class="limit-pill-big">待反应</b></div>
             <div class="metric"><span id="limitProdLabel">生成物（目标）</span><b id="limitProd">—</b></div>

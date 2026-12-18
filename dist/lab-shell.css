@@ -159,7 +159,8 @@ a.tab{display:inline-block}
 /* 可用性收口：信息层级、 sticky 操作区与窄屏 */
 .page-head{gap:18px;align-items:end}
 .page-head .sub{max-width:760px}
-.tabs{overflow-x:auto;scrollbar-width:thin}
+.page-head .row{width:100%;justify-content:flex-end}
+.tabs{overflow-x:auto;scrollbar-width:thin;flex-wrap:nowrap}
 .tab{white-space:nowrap}
 .subtabs{position:sticky;top:74px;z-index:18;gap:4px;background:var(--bg-2);border:1px solid var(--line-soft);padding:6px;box-shadow:var(--shadow-sm)}
 .subtab{border-radius:6px}
@@ -168,10 +169,18 @@ a.tab{display:inline-block}
 .control label{gap:10px}
 .control input[type=range]{accent-color:var(--teal)}
 .metric{min-width:0}
-.apparatus-chip{min-width:0}
+.apparatus-chip{min-width:0;flex:1 1 auto}
+.workflow{gap:6px}
+.flow-step{flex:1 1 auto}
+.apparatus-bar{gap:6px}
 @media(max-width:860px){
   .subtabs{position:static}
   .view > .grid.g2:first-of-type > .card:last-child{position:static;max-height:none;overflow:visible}
+}
+@media(max-width:480px){
+  .metrics{grid-template-columns:1fr}
+  .portal-grid{grid-template-columns:1fr}
+  .page-head .row{justify-content:flex-start}
 }
 
 /* 滚动条 */

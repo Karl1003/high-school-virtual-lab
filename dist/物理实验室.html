@@ -60,7 +60,7 @@
       <div class="grid g2">
         <div class="card">
           <div class="canvas-wrap">
-            <canvas id="phyCanvas"></canvas>
+            <canvas id="phyCanvas" aria-label="斜面小车实验装置"></canvas>
             <div class="legend">
               <span><i class="dot" style="background:#4f9cf9"></i>重力</span>
               <span><i class="dot" style="background:#4ecb8f"></i>支持力</span>
@@ -76,7 +76,7 @@
           </div>
           <div class="card soft" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">打点计时器纸带（每 0.1 s 打一点）</h3><span class="pill" id="phyTapeInfo">纸带未开始</span></div>
-            <canvas id="phyTape" style="height:78px;background:#0a0e14;border:1px solid var(--line);border-radius:11px"></canvas>
+            <canvas id="phyTape" aria-label="打点计时器纸带" style="height:78px;background:#0a0e14;border:1px solid var(--line);border-radius:11px"></canvas>
           </div>
           <p class="formula" id="phyFormula" style="margin-top:12px">a = g(sinθ − μcosθ)</p>
         </div>
@@ -84,15 +84,15 @@
           <div class="card-head"><h2>实验条件</h2><span class="pill">g = 9.8 m/s²</span></div>
           <div class="control">
             <label><span>斜面倾角 θ</span><b id="lbl-angle">25°</b></label>
-            <input type="range" id="angle" min="5" max="55" value="25" step="1">
+            <input type="range" id="angle" min="5" max="55" value="25" step="1" aria-label="斜面倾角 θ">
           </div>
           <div class="control">
             <label><span>动摩擦因数 μ</span><b id="lbl-mu">0.15</b></label>
-            <input type="range" id="mu" min="0" max="0.8" value="0.15" step="0.01">
+            <input type="range" id="mu" min="0" max="0.8" value="0.15" step="0.01" aria-label="动摩擦因数 μ">
           </div>
           <div class="control">
             <label><span>质量 m (kg)</span><b id="lbl-mass">1.0</b></label>
-            <input type="range" id="mass" min="0.2" max="3" value="1" step="0.1">
+            <input type="range" id="mass" min="0.2" max="3" value="1" step="0.1" aria-label="小车质量 m">
           </div>
           <div class="badge-row">
             <span class="pill" id="phyState">待开始</span>
@@ -117,7 +117,7 @@
           </div>
           <div class="card soft" style="margin-top:12px">
             <div class="card-head"><h3 style="margin:0">v-t 图像与拟合</h3><button class="btn small" id="phyCsv">导出 CSV</button><button class="btn small" id="phySave">保存到记录本</button></div>
-            <canvas id="phyGraph" style="height:180px;background:#0a0e14;border:1px solid var(--line);border-radius:11px;margin-top:10px"></canvas>
+            <canvas id="phyGraph" aria-label="斜面小车速度时间图像" style="height:180px;background:#0a0e14;border:1px solid var(--line);border-radius:11px;margin-top:10px"></canvas>
             <p class="note" id="phyFit" style="margin:10px 0 0">至少记录 2 个点后显示线性拟合结果。</p>
           </div>
           <div class="card soft" style="margin-top:12px">
@@ -147,7 +147,7 @@
       <div class="grid g2">
         <div class="card">
           <div class="canvas-wrap">
-            <canvas id="springCanvas" style="height:430px"></canvas>
+            <canvas id="springCanvas" aria-label="弹簧与钩码装置" style="height:430px"></canvas>
             <div class="legend"><span>铁架台</span><span>弹簧</span><span>指针与刻度尺</span><span>钩码</span></div>
           </div>
           <div class="metrics" style="margin-top:12px">
@@ -162,7 +162,7 @@
           <div class="card-head"><h2>实验操作</h2><span class="pill" id="sp-state">待校零</span></div>
           <div class="control">
             <label><span>弹簧规格</span><b id="lbl-sp-spring">A · 较软</b></label>
-            <input type="range" id="sp-spring" min="0" max="1" value="0" step="1">
+            <input type="range" id="sp-spring" min="0" max="1" value="0" step="1" aria-label="弹簧规格选择">
           </div>
           <div class="row" style="margin-bottom:10px">
             <button class="btn" id="spZero">校零</button>
@@ -182,7 +182,7 @@
           </div>
           <div class="card soft" style="margin-top:12px">
             <div class="card-head"><h3 style="margin:0">F-x 图像与拟合</h3><button class="btn small" id="spCsv">导出 CSV</button><button class="btn small" id="spSave">保存到记录本</button></div>
-            <canvas id="spGraph" style="height:170px;background:#0a0e14;border:1px solid var(--line);border-radius:11px;margin-top:10px"></canvas>
+            <canvas id="spGraph" aria-label="弹簧弹力伸长量图像" style="height:170px;background:#0a0e14;border:1px solid var(--line);border-radius:11px;margin-top:10px"></canvas>
             <p class="note" id="spFit" style="margin:10px 0 0">记录至少 2 组数据后显示拟合结果。</p>
           </div>
         </div>
@@ -207,7 +207,7 @@
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="canvas-wrap"><canvas id="projCanvas" style="height:360px"></canvas><div class="legend"><span>● 频闪点 0.1 s</span><span style="color:#4f9cf9">→ vx 水平</span><span style="color:#ef6b6b">↑ vy 竖直</span><span id="projLegendPrev" style="display:none;color:#c4b5fd">┄ 上次轨迹</span></div></div>
+          <div class="canvas-wrap"><canvas id="projCanvas" aria-label="平抛运动轨迹" style="height:360px"></canvas><div class="legend"><span>● 频闪点 0.1 s</span><span style="color:#4f9cf9">→ vx 水平</span><span style="color:#ef6b6b">↑ vy 竖直</span><span id="projLegendPrev" style="display:none;color:#c4b5fd">┄ 上次轨迹</span></div></div>
           <div class="metrics" style="margin-top:12px">
             <div class="metric"><span>初速度 v₀</span><b id="projV0">4.0 m/s</b></div>
             <div class="metric"><span>抛出高度 h</span><b id="projH">5.0 m</b></div>
@@ -225,8 +225,8 @@
         </div>
         <div class="card">
           <div class="card-head"><h2>实验条件</h2><span class="pill" id="projState">待释放</span></div>
-          <div class="control"><label><span>初速度 v₀（斜槽释放高度决定）</span><b id="lblProjV0">4.0 m/s</b></label><input type="range" id="projV0Input" min="1" max="8" step="0.5" value="4"></div>
-          <div class="control"><label><span>抛出点高度 h</span><b id="lblProjH">5.0 m</b></label><input type="range" id="projHInput" min="1" max="10" step="0.5" value="5"></div>
+          <div class="control"><label><span>初速度 v₀（斜槽释放高度决定）</span><b id="lblProjV0">4.0 m/s</b></label><input type="range" id="projV0Input" min="1" max="8" step="0.5" value="4" aria-label="平抛初速度 v₀"></div>
+          <div class="control"><label><span>抛出点高度 h</span><b id="lblProjH">5.0 m</b></label><input type="range" id="projHInput" min="1" max="10" step="0.5" value="5" aria-label="抛出点高度 h"></div>
           <p class="note" id="projMeasureInfo" style="margin:0 0 8px">测量卷尺已关闭：点击“测量卷尺”后，在图上移动鼠标可读出该点的水平位移 x、下落高度 y 和直线距离 s。</p>
           <div class="card soft" style="margin-top:6px">
             <h3>末状态速度分解</h3>
@@ -266,7 +266,7 @@
       </div>
       <div class="grid g2">
         <div class="card">
-          <div class="apparatus" id="circArt" aria-label="电路实验板"><canvas id="circCanvas"></canvas></div>
+          <div class="apparatus" id="circArt" aria-label="电路实验板"><canvas id="circCanvas" aria-label="串联并联电路示意图"></canvas></div>
           <div class="metrics" style="margin-top:12px">
             <div class="metric"><span>干路电流 I</span><b id="circI">0.00 A</b></div>
             <div class="metric"><span>电压表 U</span><b id="circV">0.00 V</b></div>
@@ -281,11 +281,11 @@
             <button class="btn primary" id="circSeries">串联电路</button>
             <button class="btn" id="circParallel">并联电路</button>
           </div>
-          <div class="control"><label><span>电源电压 U源</span><b id="circUVal">3.0 V</b></label><input type="range" id="circUInput" min="1.5" max="6" step="0.5" value="3"></div>
-          <div class="control"><label><span>电阻 R₁</span><b id="circR1Val">10 Ω</b></label><input type="range" id="circR1Input" min="5" max="30" step="1" value="10"></div>
-          <div class="control"><label><span>电阻 R₂</span><b id="circR2Val">20 Ω</b></label><input type="range" id="circR2Input" min="5" max="30" step="1" value="20"></div>
+          <div class="control"><label><span>电源电压 U源</span><b id="circUVal">3.0 V</b></label><input type="range" id="circUInput" min="1.5" max="6" step="0.5" value="3" aria-label="电源电压 U源"></div>
+          <div class="control"><label><span>电阻 R₁</span><b id="circR1Val">10 Ω</b></label><input type="range" id="circR1Input" min="5" max="30" step="1" value="10" aria-label="电阻 R₁"></div>
+          <div class="control"><label><span>电阻 R₂</span><b id="circR2Val">20 Ω</b></label><input type="range" id="circR2Input" min="5" max="30" step="1" value="20" aria-label="电阻 R₂"></div>
           <div class="control"><label><span>电压表并联在</span><b id="circVLabel">U₁（R₁ 两端）</b></label>
-            <select id="circTarget" style="width:100%;background:#0a1018;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px"><option value="R1">R₁ 两端（U₁）</option><option value="R2">R₂ 两端（U₂）</option></select>
+            <select id="circTarget" aria-label="电压表测量对象" style="width:100%;background:#0a1018;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px"><option value="R1">R₁ 两端（U₁）</option><option value="R2">R₂ 两端（U₂）</option></select>
           </div>
           <div class="circ-actions">
             <button class="btn primary" id="circSwitch">闭合开关</button>

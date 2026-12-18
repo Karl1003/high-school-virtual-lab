@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="lab-shell.css">
 <style>
 .cat-stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.cat-stat{background:#101720;border:1px solid var(--line);border-radius:var(--r-soft);padding:8px 12px;min-width:96px}
+.cat-stat{background:#101720;border:1px solid var(--line);border-radius:var(--r-soft);padding:8px 12px;min-width:96px;flex:1 1 120px}
 .cat-stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 .cat-stat span{color:var(--muted);font-size:12px}
 .cat-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -88,7 +88,7 @@
     <a class="btn small" href="生物实验室.html#microscope">高倍显微镜实验台</a>
   </div>
   <div class="cat-toolbar filter">
-    <input class="cat-search" id="catSearch" placeholder="搜索实验名、仪器、药品、考点…">
+    <input class="cat-search" id="catSearch" aria-label="搜索实验、仪器、药品或考点" placeholder="搜索实验名、仪器、药品、考点…">
     <select class="cat-select" id="catVol" aria-label="按册次筛选"></select>
     <select class="cat-select" id="catType" aria-label="按类型筛选"></select>
     <button class="cat-fbtn" id="catVisual">仅看 3D/交互</button>
