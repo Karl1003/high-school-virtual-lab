@@ -210,6 +210,10 @@
       {e:'H',r:[.58,-.18],p:[.28,-.18]},{e:'H',r:[.78,-.35],p:[.62,-.18]},
       {e:'O',r:[-.18,.25],p:[-.42,.18]},{e:'O',r:[.18,.25],p:[.42,.18]}
     ],oldBonds:[[0,1],[2,3],[4,5]],newBonds:[[4,0],[4,1],[5,2],[5,3]]},
+      {key:'neutral',title:'盐酸与氢氧化钠中和反应',en:'Neutralization of hydrochloric acid with sodium hydroxide',type:'中和反应 · 复分解反应',typeEn:'Neutralization · Double-displacement reaction',equation:'HCl + NaOH → NaCl + H₂O',essence:'H⁺ 与 OH⁻ 结合生成 H₂O，Na⁺ 与 Cl⁻ 留在溶液中；反应前后原子种类、数目不变。',graph:'放热反应，pH 由酸性/碱性趋近 7。属于酸与碱的复分解反应，离子本质为 H⁺ + OH⁻ → H₂O。',terms:[{zh:'中和反应',en:'neutralization reaction',note:'酸与碱反应生成盐和水的反应。'},{zh:'复分解反应',en:'double-displacement reaction',note:'两种化合物互相交换成分，生成另外两种化合物的反应。'},{zh:'离子方程式',en:'ionic equation',note:'用实际参加反应的离子符号表示反应的式子。'}],nodes:[
+      {e:'H',r:[-.82,-.2],p:[-.5,-.2]},{e:'Cl',r:[-.55,.12],p:[.82,.12]},
+      {e:'Na',r:[.55,.12],p:[.55,.12]},{e:'O',r:[.82,-.2],p:[-.18,.12]},{e:'H',r:[.98,.18],p:[.18,-.2]}
+    ],oldBonds:[[0,1],[2,3]],newBonds:[[3,0],[3,4],[2,1]]},
     {key:'ch4cl2',title:'甲烷与氯气取代反应',en:'Substitution of methane with chlorine',type:'取代反应',typeEn:'Substitution reaction',equation:'CH₄ + Cl₂ → CH₃Cl + HCl',essence:'C—H 键与 Cl—Cl 键断裂，形成 C—Cl 键和 H—Cl 键；甲烷中的一个 H 被 Cl 取代。',graph:'属于有机取代（substitution）；光照提供反应条件，反应可继续生成 CH₂Cl₂、CHCl₃、CCl₄ 与 HCl。',terms:[{zh:'取代反应',en:'substitution reaction',note:'有机物中的原子或原子团被其他原子或原子团替代的反应。'},{zh:'结构式',en:'structural formula',note:'用短线表示共价键、写出原子连接方式的式子。'}],nodes:[
       {e:'C',r:[-.55,.1],p:[-.4,.1]},{e:'H',r:[-.8,-.2],p:[-.65,-.15]},{e:'H',r:[-.5,-.35],p:[-.35,-.3]},
       {e:'H',r:[-.3,.05],p:[-.15,.15]},{e:'H',r:[-.65,.35],p:[-.65,.45]},{e:'Cl',r:[.15,.1],p:[.05,.1]},{e:'Cl',r:[.4,.1],p:[.6,.2]}
@@ -223,7 +227,7 @@
     var base=step>=2?n.p:n.r;
     return [base[0]+(base[0]>0?spread:-spread), base[1]+(spread*.35)];
   }
-  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':'#f2f5f8'; }
+  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':e==='Na'?'#a78bfa':'#f2f5f8'; }
   function drawRx(){
     if(!rxCv || $('#modelReaction').style.display==='none') return;
     var size=T.fitCanvas(rxCv), w=size.w, h=size.h, ctx=rxCtx;
