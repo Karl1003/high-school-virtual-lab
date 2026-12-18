@@ -1,0 +1,157 @@
+/* 实验室场景层 · 真实实验台观感 + 交互热区 + 速查抽屉 */
+:root{--scene-warm:#e0a84f;--scene-glass:#9fd8ff;--scene-bench:#3a2a20}
+body{padding-bottom:86px}
+
+/* ---------- 场景化实验台 ---------- */
+.apparatus{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 4%,rgba(255,232,196,.12),transparent 46%),
+    linear-gradient(180deg,#162433 0%,#1c2d3e 52%,#2a2019 52.2%,#3b2b21 70%,#221812 100%);
+  box-shadow:inset 0 0 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.apparatus::before{
+  content:'';position:absolute;inset:0 0 48% 0;pointer-events:none;
+  background-image:linear-gradient(rgba(159,216,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(159,216,255,.055) 1px,transparent 1px);
+  background-size:46px 46px;opacity:.55;
+}
+.apparatus::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:48%;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.14) 0,rgba(255,255,255,.14) 2px,transparent 2px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 2px,transparent 2px 86px),
+    linear-gradient(180deg,#3e2e23 0%,#2d2119 48%,#1d1510 100%);
+  border-top:1px solid rgba(226,184,132,.34);
+  box-shadow:inset 0 8px 18px rgba(0,0,0,.35);
+}
+.apparatus svg{position:relative;z-index:1;filter:drop-shadow(0 14px 12px rgba(0,0,0,.46))}
+#phy-incline .canvas-wrap,#phy-spring .canvas-wrap,#phy-projectile .canvas-wrap{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,232,196,.09),transparent 45%),
+    linear-gradient(180deg,#14212f 0%,#1a2a3b 74%,#2b2019 74.2%,#1d1510 100%);
+}
+#phy-incline .canvas-wrap canvas,#phy-spring .canvas-wrap canvas,#phy-projectile .canvas-wrap canvas{position:relative;z-index:1}
+
+/* 倾倒液流动画 */
+.pour-stream{
+  display:none;position:absolute;z-index:2;left:46%;top:16%;width:3px;height:42%;
+  background:linear-gradient(180deg,rgba(159,216,255,.05),rgba(159,216,255,.75) 30%,rgba(120,190,245,.95));
+  border-radius:3px;transform-origin:top;filter:drop-shadow(0 0 6px rgba(120,190,245,.6));
+}
+.apparatus.pouring .pour-stream{display:block;animation:pourFall .55s linear infinite}
+.apparatus.pouring svg{filter:drop-shadow(0 14px 12px rgba(0,0,0,.46)) drop-shadow(0 0 10px rgba(120,190,245,.25))}
+@keyframes pourFall{0%{transform:scaleY(.25);opacity:.35}50%{opacity:.95}100%{transform:scaleY(1);opacity:.2}}
+
+/* ---------- 器材热区 ---------- */
+.hot-layer{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hot{
+  position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;
+  border:1px solid rgba(255,205,130,.92);background:rgba(224,168,79,.22);color:#ffe8bf;
+  font-size:11px;font-weight:700;display:grid;place-items:center;pointer-events:auto;cursor:pointer;
+  box-shadow:0 0 0 4px rgba(224,168,79,.13),0 2px 8px rgba(0,0,0,.4);backdrop-filter:blur(3px);
+  transition:transform .16s,background .16s;padding:0;
+}
+.hot:hover,.hot:focus-visible{transform:translate(-50%,-50%) scale(1.14);background:rgba(224,168,79,.42);outline:none}
+.hot .hot-tip{
+  position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%) translateY(4px);
+  width:max-content;max-width:230px;padding:8px 10px;border-radius:10px;border:1px solid #3a4a5d;
+  background:rgba(12,18,26,.96);color:#dfe9f3;font-size:12px;font-weight:400;line-height:1.55;text-align:left;
+  opacity:0;visibility:hidden;transition:.16s;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.5);white-space:normal;z-index:5;
+}
+.hot .hot-tip b{display:block;color:#ffe8bf;font-size:12px;margin-bottom:2px}
+.hot:hover .hot-tip,.hot:focus-visible .hot-tip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.hot.left .hot-tip{left:0;transform:translateX(0) translateY(4px)}
+.hot.left:hover .hot-tip,.hot.left:focus-visible .hot-tip{transform:translateX(0) translateY(0)}
+.hot.right .hot-tip{left:auto;right:0;transform:translateX(0) translateY(4px)}
+.hot.right:hover .hot-tip,.hot.right:focus-visible .hot-tip{transform:translateX(0) translateY(0)}
+
+/* ---------- 学术术语：悬停括号注 / 点击深读 ---------- */
+.term{
+  color:#f3d39a;border-bottom:1px dashed rgba(224,168,79,.65);cursor:help;padding:0 1px;
+}
+.term:hover{background:rgba(224,168,79,.12);border-bottom-style:solid}
+.term-tip{
+  position:fixed;z-index:80;max-width:320px;padding:9px 11px;border-radius:11px;border:1px solid #3a4a5d;
+  background:rgba(12,18,26,.97);color:#e6edf3;font-size:12.5px;line-height:1.6;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:translateY(4px);transition:.14s;
+}
+.term-tip.show{opacity:1;transform:none}
+.term-tip b{display:block;color:#f3d39a;margin-bottom:2px;font-size:13px}
+.term-tip small{display:block;color:#8b9bb0;margin-top:4px;font-size:11.5px}
+
+/* ---------- 底部教练栏 ---------- */
+.coach-dock{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:55;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  padding:8px 12px;border-radius:18px;border:1px solid rgba(63,182,168,.28);
+  background:rgba(13,19,27,.93);backdrop-filter:blur(14px);
+  box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03) inset;
+  max-width:calc(100vw - 24px);
+}
+.coach-dock .cd-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(63,182,168,.15);flex:none}
+.coach-dock .cd-name{font-size:12px;color:#9fb0c4;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
+.cd-btn{
+  border:1px solid #2a3644;background:#18222e;color:#dbe6f1;border-radius:10px;padding:6px 11px;font-size:12px;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap;
+}
+.cd-btn:hover{border-color:#4a5e75;background:#213042}
+.cd-btn.primary{border-color:rgba(63,182,168,.55);background:rgba(63,182,168,.16);color:#dcfbf5}
+.cd-btn.pulse{animation:cdPulse 1.8s ease-in-out infinite}
+@keyframes cdPulse{0%,100%{box-shadow:0 0 0 0 rgba(63,182,168,.0)}50%{box-shadow:0 0 0 5px rgba(63,182,168,.12)}}
+.cd-sep{width:1px;height:18px;background:#2a3644}
+
+.coach-toast{
+  position:fixed;left:50%;bottom:76px;transform:translateX(-50%) translateY(6px);z-index:70;
+  background:rgba(12,18,26,.96);border:1px solid rgba(63,182,168,.4);color:#dcfbf5;
+  padding:8px 14px;border-radius:12px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);
+}
+.coach-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 实验速查抽屉 ---------- */
+.exam-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(470px,100vw);z-index:75;
+  background:linear-gradient(180deg,#111a25,#0d141d);border-left:1px solid #2a3644;
+  box-shadow:-18px 0 48px rgba(0,0,0,.55);transform:translateX(104%);transition:transform .24s ease;
+  display:flex;flex-direction:column;
+}
+.exam-drawer.open{transform:none}
+.exam-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 16px 10px;border-bottom:1px solid #223041}
+.exam-head .kicker{margin-bottom:2px}
+.exam-head h2{margin:0;font-size:18px;line-height:1.35}
+.exam-head small{display:block;color:#8b9bb0;font-size:12px;margin-top:3px}
+.exam-tabs{display:flex;gap:6px;padding:10px 16px 0;flex-wrap:wrap}
+.exam-tab{border:1px solid #2a3644;background:#121b26;color:#8b9bb0;border-radius:999px;padding:5px 11px;font-size:12px}
+.exam-tab.on{border-color:rgba(63,182,168,.55);background:rgba(63,182,168,.14);color:#dcfbf5}
+.exam-body{flex:1;overflow:auto;padding:14px 16px 24px}
+.exam-block{margin-bottom:14px}
+.exam-block h3{font-size:13px;color:#9fd8ff;margin:0 0 6px;letter-spacing:.02em}
+.exam-block ul,.exam-block ol{margin:0;padding-left:19px;color:#c9d6e4;font-size:13px;line-height:1.75}
+.exam-block li{margin-bottom:4px}
+.exam-block p{margin:0;color:#c9d6e4;font-size:13px;line-height:1.75}
+.exam-chips{display:flex;flex-wrap:wrap;gap:6px}
+.exam-chips span{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #2a3644;color:#b9c7d6;background:#111a25}
+.exam-drawer .exam-close{border:1px solid #2a3644;background:#18222e;color:#c9d6e4;border-radius:9px;padding:5px 10px;font-size:12px;flex:none}
+
+/* ---------- 深读弹层 ---------- */
+.coach-modal{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(3,6,10,.62);backdrop-filter:blur(4px);padding:18px}
+.coach-modal.open{display:grid}
+.cm-card{width:min(560px,100%);max-height:82vh;overflow:auto;background:linear-gradient(180deg,#131e2a,#0e161f);border:1px solid #33465c;border-radius:18px;padding:18px 20px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.cm-card .cm-kicker{color:var(--amber);font-size:12px;letter-spacing:.1em;margin-bottom:4px}
+.cm-card h2{margin:0 0 10px;font-size:20px}
+.cm-card p{margin:0 0 10px;color:#c9d6e4;font-size:13.5px;line-height:1.8}
+.cm-card .cm-tag{display:inline-block;font-size:12px;color:#bff3df;background:rgba(78,203,143,.1);border:1px solid rgba(78,203,143,.35);border-radius:999px;padding:2px 9px;margin:0 6px 6px 0}
+.cm-foot{display:flex;justify-content:flex-end;margin-top:8px}
+
+/* 快捷键弹层 */
+.coach-help{position:fixed;right:18px;bottom:78px;z-index:76;width:min(330px,calc(100vw - 36px));background:#111a25;border:1px solid #33465c;border-radius:14px;padding:12px 14px;box-shadow:0 18px 46px rgba(0,0,0,.55);display:none}
+.coach-help.open{display:block}
+.coach-help h3{margin:0 0 8px;font-size:13px;color:#9fd8ff}
+.coach-help div{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#b9c7d6;padding:3px 0}
+.coach-help kbd{background:#1b2838;border:1px solid #33465c;border-radius:5px;padding:1px 6px;font:11px Consolas,monospace;color:#e6edf3}
+
+@media(max-width:720px){
+  .coach-dock{bottom:10px;padding:7px 8px;gap:6px}
+  .coach-dock .cd-name{display:none}
+  .cd-btn{padding:6px 9px;font-size:11.5px}
+  body{padding-bottom:96px}
+}

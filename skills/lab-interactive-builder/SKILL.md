@@ -1,0 +1,82 @@
+---
+name: lab-interactive-builder
+description: 把高中物理/化学/生物实验做成可交互的虚拟实验台：先逆向专业模拟软件提炼交互模式，再按“真实场景 + 器材热区 + 术语括号注 + 考点速查 + 自动演示 + 闭环测试”落地。用于新增/改造实验室页面、实验台、模型工具或将其打包为开源插件时。
+---
+
+# 虚拟实验台构建 Skill（lab-interactive-builder）
+
+## 何时使用
+
+- 要给 `学业工作台` 新增一个可交互实验台（物理/化学/生物）或改造现有实验台的观感、易用性、信息呈现。
+- 要把实验台从“数据面板”升级为“有实验台感、可演示、可查考点、可记录”的页面。
+- 要把实验室原型打包成可开源插件/技能包。
+
+## 硬约束
+
+1. **离线优先**：单页静态资源，本地 `file://` 可直接打开；不依赖外网 CDN、不自动线上部署。
+2. **不碰主线文件**：分线只改 `收件箱\<日期-主题>\` 与 `E:\Projects\rea\`；`应用/`、`content/`、`本地AGENTS/` 由主线接入。
+3. **第三方只学不改**：逆向参考源码放 `E:\Projects\rea\references\`，不进产品包、不复制图片/音频/题库；开源库如引入必须保留许可声明。
+4. **信息密度**：主屏只留结论与操作；解释放三层——热区悬停（一句）→ 术语括号注（悬停）→ 深读弹层（点击/右键）；考点放抽屉，不堆在页面。
+5. **可验证**：改完必须跑 Playwright（Edge 无头）全链路脚本，`errors=[]` 才可交付；同时截图留证。
+
+## 五步流程
+
+### 第 1 步：逆向参考（10–20 分钟）
+
+- 选 2–4 个同类专业模拟器/开源库（PhET 单文件 HTML、3Dmol.js、ChemCollective、Kekule.js 等）。
+- 用 `Invoke-WebRequest` 下载到 `E:\Projects\rea\references\`；用字符串计数/检索确认关键控件与结构（如 `MeasuringTape`、`pHProbe`、`VSEPR`）。
+- 写 `逆向拆解-*.md`：每个来源记录“文件规模 / 结构证据 / 可借鉴交互 / 已落地 / 待落地”。
+
+### 第 2 步：定义实验（数据先行）
+
+- 实验卡进统一目录（`experiments-data.js` 的 `LAB_CATALOG`，字段：`id,s,book,ch,title,type,equip,materials,steps,see,why,points,traps,visual,dims`）。
+- 可交互实验加 `visual:{type:'bench'|'model',key,label}`；页面通过 hash（`#titration`、`#prep`、`#projectile`）直达。
+- 一个实验台必须齐：**5 步左右流程条、5–6 项器材栏、3–4 个器材热区、实时数值/图像、结论与易错、CSV/记录本**。
+
+### 第 3 步：场景与交互实现
+
+- 场景层：`lab-scene.css` 给 `.apparatus` 加“墙面 + 木台面 + 玻璃投影”；物理画布加底部台面渐变。
+- 结构：在对应实验室 HTML 加 `<section class="view" id="...">` 子页 + 子页按钮 `data-phy/data-chem`，`lab-app.js` 的 subtab 切换显示并调用脚本 `draw()`。
+- 脚本：每个实验独立 `*.js`（如 `phy-projectile.js`、`chem-titration.js`），导出 `window.Xxx.draw/reset` 供切换钩子调用；不要塞进 `lab-app.js`。
+- 细节：`lab-coach.js` 统一提供底部教练栏、器材热区、术语括号注、深读弹层、实验速查抽屉、自动演示、快捷键。
+- 倾倒动效：`.apparatus.pouring .pour-stream`，按钮点击时加类 900 ms。
+
+### 第 4 步：信息呈现三层法
+
+| 层 | 载体 | 内容 | 触发 |
+| --- | --- | --- | --- |
+| L1 速览 | 器材热区 `i` | 一句话结论 + 2–3 个标签 | 悬停 |
+| L2 术语 | `.term` 黄虚线 | 定义 + 括号注 | 悬停 / 聚焦 |
+| L3 深读 | `#coachModal` | 定义、本质、考点、易错、数据 | 点击 / 右键 |
+| 速查 | `#examDrawer` | 考点 / 易错 / 原理 / 流程 / 器材药品 | 底栏或 `E` |
+
+### 第 5 步：验证与打包
+
+- 跑 `node --check` 所有 JS；跑既有回归 + 新功能脚本（如 `test-coach.mjs`）。
+- 验证清单：底栏出现、当前实验名正确、热区数量 3–4、术语数 > 0、悬停 tooltip 出现、点击弹层、速查 5 个标签、自动演示达到理论终点（滴定 20.80 mL / 0.1040 mol/L；配制 6/6；CO₂ 5/5；弹簧 4 组；平抛 12 点；斜面 5+ 行）、无 JS 报错、截图留证。
+- 更新 `manifest.json` revision、`进度锚点.md`、`说明.md`、`开发方案`、`专题技能留存.md`。
+- 开源打包：`实验室开源包/scripts/pack.mjs` 复制运行时到 `dist/`，生成 zip 并做一次 `dist` 页面冒烟测试。
+
+## 现成代码地图
+
+| 文件 | 职责 |
+| --- | --- |
+| `实验室原型/lab-shell.css` | 基础布局/组件样式 |
+| `实验室原型/lab-scene.css` | 实验室场景、热区、术语注、教练栏、速查抽屉、弹层 |
+| `实验室原型/lab-app.js` | LabTools / LabNotebook / 物理斜面与弹簧、化学溶液台与 CO₂、模型工具 |
+| `实验室原型/lab-coach.js` | 教练栏、热区、术语、速查、自动演示、快捷键、倾倒动效 |
+| `实验室原型/phy-projectile.js` | 平抛运动多维实验台 |
+| `实验室原型/chem-prep.js` | 配制一定物质的量浓度溶液（6 步） |
+| `实验室原型/chem-titration.js` | 中和滴定（pH 曲线、终点、误差） |
+| `实验室原型/experiments-data.js` | 100 个全高中实验卡数据（`window.LAB_CATALOG`） |
+| `实验室原型/实验目录.html` + `catalog.js` | 目录、筛选、实验卡抽屉、器材药品库 |
+| `E:\Projects\rea\build-catalog.mjs` | 教材实验 + 旧 43 卡 → 生成 `experiments-data.js` |
+| `E:\Projects\rea\test-coach.mjs` | 本轮实验室教练层全链路验证 |
+
+## 常见坑
+
+- `pathToFileURL` 会把 `#hash` 转义成 `%23`：先拼 `pathToFileURL(file).href + '#' + hash`。
+- `lab-coach.js` 依赖 `experiments-data.js`：物理/化学页面必须在 `lab-coach.js` 之前引入 `experiments-data.js`。
+- `.apparatus` 的 `innerHTML` 会被渲染函数整体替换：热区层用 `MutationObserver` 重新注入，不要只插一次。
+- 隐藏子页里的 `.term` 不可见：Playwright 取词应限定在当前激活面板内（如 `#chem-titration .term`）。
+- 菜单/抽屉打开时 `Esc` 要能关闭；输入框聚焦时不要触发快捷键（`INPUT/TEXTAREA/SELECT` 过滤）。

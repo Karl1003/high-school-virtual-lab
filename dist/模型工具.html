@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型工具 · 11 个分子与晶体模型</title>
+<link rel="stylesheet" href="lab-shell.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><i></i><span>高中虚拟实验室</span></div>
+    <nav class="tabs" aria-label="实验室导航">
+      <a class="tab" href="实验室总台.html">总台</a>
+      <a class="tab" href="物理实验室.html">物理实验室</a>
+      <a class="tab" href="化学实验室.html">化学实验室</a>
+      <a class="tab on" href="模型工具.html">模型工具</a>
+      <a class="tab" href="实验目录.html">实验目录</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn small" id="nbToggle">实验记录本 <span id="nbCount">0</span></button>
+  </div>
+</header>
+<main>
+<!-- ===== 视图：模型工具 ===== -->
+  <section class="view on" id="view-model">
+    <div class="page-head">
+      <div>
+        <div class="kicker">模型工具 · 结构化学</div>
+        <h1>分子、离子与晶体三维模型（11 个）</h1>
+        <p class="sub">11 个模型：H₂O · CO₂ · CH₄ · NH₃ · NaCl · C₂H₄ · C₂H₂ · C₆H₆ · SO₂ · BF₃ · 金刚石。拖动旋转、滚轮缩放；切换球棍/比例模型，查看键角、键长、键型与电子域。纯 Canvas 三维投影，离线可用。</p>
+      </div>
+      <div class="row"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="model-bar" id="modelChips"></div>
+        <div class="canvas-wrap">
+          <canvas id="modelCanvas"></canvas>
+          <div class="legend" id="modelLegend"></div>
+        </div>
+        <div class="model-bar" style="margin-top:12px">
+          <button class="btn small primary" id="modelMode">球棍模型</button>
+          <button class="btn small" id="modelAngle">显示键角/键长</button>
+          <button class="btn small" id="modelLone">显示孤对电子</button>
+          <button class="btn small" id="modelSpin">自动旋转</button>
+          <span class="spacer"></span>
+          <label class="note" style="display:flex;align-items:center;gap:7px">缩放
+            <input type="range" id="modelZoom" min="0.55" max="1.9" value="1" step="0.01" style="width:110px">
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 id="modelTitle">水分子 H₂O</h2><span class="pill" id="modelKind">共价分子</span></div>
+        <p class="note" id="modelNote"></p>
+        <div class="kv" id="modelInfo"></div>
+        <div class="card soft" style="margin-top:14px">
+          <h3>观察要点</h3>
+          <p class="note" id="modelWatch" style="margin:0"></p>
+        </div>
+        <div class="card soft" style="margin-top:12px">
+          <h3>键型图例</h3>
+          <p class="note" style="margin:0"><i class="dot" style="background:#8b9bb0"></i>共价键（原子间共用电子对）&nbsp;&nbsp;<i class="dot" style="background:#e0a84f"></i>离子键（阴阳离子间静电作用，示意为虚线感）</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+  <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
+    <div class="card-head"><h2 style="margin:0">实验记录本</h2><button class="btn small" id="nbClose">关闭</button></div>
+    <p class="note" style="margin-top:0">记录保存在本机浏览器；可导出 CSV，不自动写入工作台台账。</p>
+    <div class="table-wrap" style="max-height:280px">
+      <table><thead><tr><th>时间</th><th>实验室</th><th>实验</th><th>记录摘要</th></tr></thead><tbody id="nbList"><tr><td colspan="4" class="note">还没有保存的实验记录</td></tr></tbody></table>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn small" id="nbExport">导出记录本 CSV</button><button class="btn small" id="nbClear">清空记录本</button></div>
+  </aside>
+<script src="lab-app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1033 @@
+(function(){
+  'use strict';
+  (function(){
+    'use strict';
+    var $=function(s,r){return (r||document).querySelector(s)};
+    var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+    function downloadCsv(name, lines){
+      var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    }
+    function setFlow(id, active, doneCount){
+      $$('#'+id+' .flow-step').forEach(function(el,i){
+        el.classList.toggle('done', i<doneCount);
+        el.classList.toggle('on', i===active);
+      });
+    }
+  
+    function fitCanvas(cv){
+      var r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+      cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr));
+      var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+      return {w:r.width,h:r.height};
+    }
+    window.LabTools={$,$$,downloadCsv,fitCanvas,setFlow};
+    var LabNotebook=(function(){
+      var KEY='wb-lab-notebook-v1';
+      function read(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):[]}catch(e){return[]}}
+      function write(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+      function render(){
+        var n=read();
+        if($('#nbCount')) $('#nbCount').textContent=String(n.length);
+        if($('#nbList')) $('#nbList').innerHTML=n.length?n.map(function(r){
+          return '<tr><td>'+r.time+'</td><td>'+r.lab+'</td><td>'+r.experiment+'</td><td>'+r.summary+'</td></tr>';
+        }).join(''):'<tr><td colspan="4" class="note">还没有保存的实验记录</td></tr>';
+      }
+      function add(entry){
+        var a=read();
+        a.unshift({time:new Date().toLocaleString('zh-CN'),lab:entry.lab||'',experiment:entry.experiment||'',summary:entry.summary||''});
+        if(a.length>100) a.length=100;
+        write(a); render(); return a.length;
+      }
+      function clear(){ write([]); render(); }
+      function exportCsv(){
+        var a=read(); if(!a.length) return false;
+        var lines=['时间,实验室,实验,记录摘要'];
+        a.forEach(function(r){ lines.push([r.time,r.lab,r.experiment,r.summary].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')); });
+        downloadCsv('实验记录本.csv', lines); return true;
+      }
+      function init(){
+        if($('#nbToggle')) $('#nbToggle').addEventListener('click',function(){ $('#nbDrawer').classList.toggle('open'); render(); });
+        if($('#nbClose')) $('#nbClose').addEventListener('click',function(){ $('#nbDrawer').classList.remove('open'); });
+        if($('#nbClear')) $('#nbClear').addEventListener('click',function(){ clear(); });
+        if($('#nbExport')) $('#nbExport').addEventListener('click',function(){ exportCsv(); });
+        render();
+      }
+      return {add:add,clear:clear,exportCsv:exportCsv,list:read,render:render,init:init};
+    })();
+    window.LabNotebook=LabNotebook;
+
+  if(document.getElementById('view-phy')){
+  /* ================= 物理实验室：斜面小车 ================= */
+    var G=9.8, L=3.2;
+    var phy={
+      theta:25, mu:0.15, mass:1, t:0, x:0, v:0, running:false, finished:false,
+      last:0, nextRecord:0, rows:[]
+    };
+    var phyCanvas=$('#phyCanvas'), phyCtx=phyCanvas.getContext('2d');
+    function phyAccel(){
+      var th=phy.theta*Math.PI/180;
+      var drive=G*Math.sin(th), friction=phy.mu*G*Math.cos(th);
+      return drive>friction ? drive-friction : 0;
+    }
+    function phyStuck(){ return phyAccel()<=0 && phy.v<=0; }
+    function updatePhyUI(){
+      $('#lbl-angle').textContent=phy.theta+'°';
+      $('#lbl-mu').textContent=phy.mu.toFixed(2);
+      $('#lbl-mass').textContent=phy.mass.toFixed(1);
+      var a=phyAccel(), th=phy.theta*Math.PI/180;
+      $('#m-a').textContent=a.toFixed(2);
+      $('#m-v').textContent=phy.v.toFixed(2);
+      $('#m-x').textContent=phy.x.toFixed(2);
+      $('#m-t').textContent=phy.t.toFixed(2);
+      $('#phyFormula').textContent='a = g(sinθ − μcosθ) = 9.8 × (sin'+phy.theta+'° − '+phy.mu.toFixed(2)+' × cos'+phy.theta+'°) = '+a.toFixed(2)+' m/s²';
+      var stuck=phyStuck();
+      $('#phyState').textContent=phy.finished?'已到终点':(phy.running?'运动中':(stuck?'静止（静摩擦平衡）':'待开始'));
+      $('#phyFric').textContent=stuck?'静摩擦力平衡重力沿斜面分量':'滑动摩擦力 f = μmg cosθ = '+(phy.mu*phy.mass*G*Math.cos(th)).toFixed(2)+' N';
+      $('#phyStart').textContent=phy.running?'暂停':(phy.finished?'重新开始':'开始');
+      var html=phy.rows.length?phy.rows.map(function(r){return '<tr><td>'+r.t.toFixed(2)+'</td><td>'+r.v.toFixed(2)+'</td><td>'+r.x.toFixed(2)+'</td></tr>'}).join(''):'<tr><td colspan="3" class="note">点击“开始”后自动记录</td></tr>';
+      $('#phyRows').innerHTML=html;
+      updatePhyFlow();
+      drawPhyTape();
+      drawPhyGraph();
+    }
+    function updatePhyFlow(){
+      var active=phy.rows.length>=2?4:(phy.running||phy.rows.length?3:1);
+      setFlow('phyFlow', active, active);
+    }
+    function drawPhyTape(){
+      if(!$('#view-phy').classList.contains('on')) return;
+      var cv=$('#phyTape'); if(!cv) return;
+      var size=fitCanvas(cv); if(!size.w||!size.h) return;
+      var w=size.w,h=size.h,ctx=cv.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      var a=phyAccel(), x0=30, tapeW=w-60, cy=h/2+4;
+      ctx.fillStyle='#131c27'; ctx.strokeStyle='#2a3644'; ctx.lineWidth=1;
+      roundRect(ctx,x0-10,cy-18,tapeW+20,36,6); ctx.fill(); ctx.stroke();
+      if(phy.t<=0 || a<=0){
+        ctx.fillStyle='#4a5e75'; ctx.fillRect(x0,cy-1,tapeW,2);
+        ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
+        ctx.fillText(a<=0?'tanθ ≤ μ：小车不会下滑，纸带上不会产生点迹':'点击“开始”释放小车，打点计时器将每 0.1 s 打一点',x0,cy+30);
+        $('#phyTapeInfo').textContent='纸带未开始';
+        return;
+      }
+      var n=Math.min(46,Math.floor(phy.t/0.1)+1);
+      var tmax=Math.max(0.5,phy.t);
+      var xmax=0.5*a*tmax*tmax;
+      var scale=tapeW/Math.max(xmax,0.02);
+      ctx.fillStyle='#4a5e75'; ctx.fillRect(x0,cy-1,tapeW,2);
+      for(var i=0;i<n;i++){
+        var t=i*0.1, px=x0+0.5*a*t*t*scale;
+        if(px>w-26) break;
+        ctx.fillStyle=i===n-1?'#e0a84f':'#9fd8ff';
+        ctx.beginPath(); ctx.arc(px,cy,2.2,0,Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei"';
+      ctx.fillText('起点',x0-8,cy+28);
+      $('#phyTapeInfo').textContent='已打点 '+n+' 个 · 相邻点距逐渐增大';
+    }
+    function phyFit(){
+      var n=phy.rows.length;
+      if(n<2) return null;
+      var sx=0,sy=0,sxx=0,sxy=0,syy=0;
+      phy.rows.forEach(function(r){sx+=r.t;sy+=r.v;sxx+=r.t*r.t;sxy+=r.t*r.v;syy+=r.v*r.v});
+      var den=n*sxx-sx*sx;
+      if(Math.abs(den)<1e-9) return null;
+      var a=(n*sxy-sx*sy)/den, b=(sy-a*sx)/n;
+      var ssTot=0,ssRes=0;
+      phy.rows.forEach(function(r){var m=sy/n, f=a*r.t+b; ssTot+=(r.v-m)*(r.v-m); ssRes+=(r.v-f)*(r.v-f)});
+      return {a:a,b:b,r2:ssTot>1e-12?1-ssRes/ssTot:1};
+    }
+    function drawPhyGraph(){
+      if(!$('#view-phy').classList.contains('on')) return;
+      var cv=$('#phyGraph'), size=fitCanvas(cv);
+      if(!size.w || !size.h) return;
+      var w=size.w,h=size.h,ctx=cv.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      var pl=42,pr=14,pt=14,pb=28, gw=w-pl-pr, gh=h-pt-pb;
+      var fit=phyFit();
+      var tmax=phy.rows.length?Math.max(1,phy.rows[phy.rows.length-1].t*1.08):1;
+      var vmax=phy.rows.length?Math.max(0.5,Math.max.apply(null,phy.rows.map(function(r){return r.v}))*1.15):1;
+      ctx.strokeStyle='rgba(139,155,176,.18)'; ctx.lineWidth=1;
+      for(var i=0;i<=4;i++){
+        var gy=pt+gh*i/4;
+        ctx.beginPath(); ctx.moveTo(pl,gy); ctx.lineTo(w-pr,gy); ctx.stroke();
+        ctx.fillStyle='#8b9bb0'; ctx.font='11px Consolas,monospace';
+        ctx.fillText((vmax*(4-i)/4).toFixed(2), 6, gy+4);
+      }
+      ctx.strokeStyle='#3a4d64'; ctx.strokeRect(pl,pt,gw,gh);
+      ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei"';
+      ctx.fillText('v / (m·s⁻¹)', pl, 10);
+      ctx.fillText('t / s', w-pr-30, h-8);
+      if(!phy.rows.length){
+        ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
+        ctx.fillText('点击“开始”后自动绘制 v-t 图像', pl+14, pt+gh/2);
+        $('#phyFit').textContent='至少记录 2 个点后显示线性拟合结果。';
+        return;
+      }
+      function X(t){return pl+t/tmax*gw}
+      function Y(v){return pt+gh-v/vmax*gh}
+      ctx.strokeStyle='#4f9cf9'; ctx.lineWidth=1.8; ctx.beginPath();
+      phy.rows.forEach(function(r,i){if(i===0) ctx.moveTo(X(r.t),Y(r.v)); else ctx.lineTo(X(r.t),Y(r.v));});
+      ctx.stroke();
+      ctx.fillStyle='#4f9cf9';
+      phy.rows.forEach(function(r){ctx.beginPath();ctx.arc(X(r.t),Y(r.v),2.6,0,Math.PI*2);ctx.fill();});
+      if(fit){
+        ctx.strokeStyle='rgba(224,168,79,.85)'; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(X(phy.rows[0].t),Y(fit.a*phy.rows[0].t+fit.b));
+        var last=phy.rows[phy.rows.length-1];
+        ctx.lineTo(X(last.t),Y(fit.a*last.t+fit.b)); ctx.stroke(); ctx.setLineDash([]);
+        $('#phyFit').textContent='拟合：v = '+fit.a.toFixed(2)+' t + '+fit.b.toFixed(2)+'，a ≈ '+fit.a.toFixed(2)+' m/s²；理论 a = '+phyAccel().toFixed(2)+' m/s²；R² = '+fit.r2.toFixed(4)+'。';
+        var thc=phy.theta*Math.PI/180, ath=phyAccel();
+        var fnet=phy.mass*G*(Math.sin(thc)-phy.mu*Math.cos(thc));
+        var err=ath>0.001?Math.abs(fit.a-ath)/ath*100:0;
+        if(ath>0.001){
+          $('#phyConclusion').textContent='合外力 F合 = mg(sinθ − μcosθ) = '+fnet.toFixed(2)+' N；v-t 图像斜率得 a ≈ '+fit.a.toFixed(2)+' m/s²，与理论值 '+ath.toFixed(2)+' m/s² 的相对偏差为 '+err.toFixed(2)+'%。改变质量 m 时 a 不变，说明 a 由倾角 θ 与动摩擦因数 μ 决定。';
+        } else {
+          $('#phyConclusion').textContent='tanθ ≤ μ，重力沿斜面的分力不超过最大静摩擦力，小车保持静止，纸带上没有点迹；增大倾角或减小动摩擦因数后重试。';
+        }
+      } else {
+        $('#phyFit').textContent='至少记录 2 个点后显示线性拟合结果。';
+        $('#phyConclusion').textContent=phy.rows.length?'继续采集数据：至少记录 2 个点后生成线性拟合与结论。':'开始采集并记录至少 2 个点后生成结论。';
+      }
+    }
+    function drawPhy(){
+      var size=fitCanvas(phyCanvas), w=size.w, h=size.h, ctx=phyCtx;
+      if(!w || !h) return;
+      ctx.clearRect(0,0,w,h);
+      var th=phy.theta*Math.PI/180;
+      var left=54, right=w-42, top=42, bottom=h-46;
+      var baseW=right-left, baseH=bottom-top;
+      var slopeLen=Math.min(baseW, baseH/Math.max(.36,Math.sin(th)));
+      var x0=left+16, y0=bottom-8;
+      var x1=x0+Math.cos(th)*slopeLen, y1=y0-Math.sin(th)*slopeLen;
+      var x2=x0+Math.cos(th)*slopeLen, y2=y0;
+      /* 背景网格 */
+      ctx.strokeStyle='rgba(139,155,176,.08)'; ctx.lineWidth=1;
+      for(var gx=0;gx<w;gx+=36){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}
+      for(var gy=0;gy<h;gy+=36){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
+      /* 斜面 */
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.closePath();
+      var grad=ctx.createLinearGradient(x0,y0,x1,y1);
+      grad.addColorStop(0,'rgba(63,182,168,.18)'); grad.addColorStop(1,'rgba(79,156,249,.09)');
+      ctx.fillStyle=grad; ctx.fill();
+      ctx.strokeStyle='#3a4d64'; ctx.lineWidth=2; ctx.stroke();
+      /* 地面 */
+      ctx.strokeStyle='#2a3644'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(left-10,bottom-8); ctx.lineTo(right+8,bottom-8); ctx.stroke();
+      /* 角度弧 */
+      ctx.strokeStyle='rgba(224,168,79,.8)'; ctx.beginPath(); ctx.arc(x0,y0,46,-th,0); ctx.stroke();
+      ctx.fillStyle='#e0a84f'; ctx.font='12px Consolas,monospace'; ctx.fillText(phy.theta+'°',x0+52,y0-12);
+      /* 滑块位置沿斜面（从顶部往下） */
+      var frac=Math.min(1,phy.x/L);
+      var px=x1+(x0-x1)*frac, py=y1+(y0-y1)*frac;
+      var bw=44,bh=28;
+      var cx=px-Math.sin(th)*bh/2, cy=py-Math.cos(th)*bh/2;
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(-th);
+      ctx.fillStyle='#2a6fb7'; ctx.strokeStyle='#8cc4ff'; ctx.lineWidth=1.6;
+      roundRect(ctx,-bw/2,-bh/2,bw,bh,6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#eaf5ff'; ctx.font='bold 12px Consolas,monospace'; ctx.fillText('m',-4,4);
+      ctx.restore();
+      /* 受力箭头：重力、支持力、摩擦力、速度 */
+      var nx=-Math.sin(th), ny=-Math.cos(th); /* 斜面外法向（左上） */
+      var ux=Math.cos(th), uy=-Math.sin(th);  /* 沿斜面向上 */
+      function arrow(x,y,dx,dy,color,label){
+        var len=Math.hypot(dx,dy); if(len<2) return;
+        ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dx,y+dy); ctx.stroke();
+        var ang=Math.atan2(dy,dx);
+        ctx.beginPath(); ctx.moveTo(x+dx,y+dy); ctx.lineTo(x+dx-9*Math.cos(ang-.5),y+dy-9*Math.sin(ang-.5)); ctx.lineTo(x+dx-9*Math.cos(ang+.5),y+dy-9*Math.sin(ang+.5)); ctx.closePath(); ctx.fill();
+        if(label){ctx.font='12px "Microsoft YaHei"'; ctx.fillText(label,x+dx+5,y+dy+4)}
+      }
+      var scale=Math.min(70,26+phy.mass*14);
+      arrow(cx,cy,0,scale*0.9,'#4f9cf9','G');
+      arrow(cx,cy,nx*scale*0.75,ny*scale*0.55,'#4ecb8f','N');
+      var stuck=phyStuck();
+      if(!stuck) arrow(cx,cy,ux*scale*0.55,uy*scale*0.55,'#e0a84f','f');
+      if(phy.v>0.05) arrow(cx,cy,-ux*Math.min(90,phy.v*22),-uy*Math.min(90,phy.v*22),'#a78bfa','v');
+      /* 终点标尺 */
+      ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
+      ctx.fillText('起点',x1-34,y1-10);
+      ctx.fillText('终点',x0-30,y0+16);
+      ctx.fillStyle='#e6edf3'; ctx.font='13px Consolas,monospace';
+      ctx.fillText('x = '+phy.x.toFixed(2)+' / '+L.toFixed(1)+' m',left+12,30);
+      /* 状态标签 */
+      if(stuck && !phy.finished){
+        ctx.fillStyle='#e0a84f'; ctx.font='13px "Microsoft YaHei"';
+        ctx.fillText('tanθ ≤ μ：静摩擦足以平衡，滑块保持静止',left+12,h-16);
+      }
+    }
+    function roundRect(ctx,x,y,w,h,r){
+      ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+    }
+    function phyStep(ts){
+      if(!phy.running) return;
+      if(!phy.last) phy.last=ts;
+      var dt=Math.min(.05,(ts-phy.last)/1000); phy.last=ts;
+      var a=phyAccel();
+      if(a<=0 && phy.v<=0){ phy.running=false; updatePhyUI(); drawPhy(); return; }
+      phy.v+=a*dt; phy.x+=phy.v*dt; phy.t+=dt;
+      while(phy.t>=phy.nextRecord){
+        phy.rows.push({t:phy.t,v:phy.v,x:Math.min(L,phy.x)});
+        phy.nextRecord+=0.5;
+        if(phy.rows.length>14) phy.rows.shift();
+      }
+      if(phy.x>=L){ phy.x=L; phy.finished=true; phy.running=false; phy.rows.push({t:phy.t,v:phy.v,x:L}); }
+      updatePhyUI(); drawPhy();
+      if(phy.running) requestAnimationFrame(phyStep);
+    }
+    function phyToggle(){
+      if(phy.finished){ phyReset(); return; }
+      if(phy.running){ phy.running=false; updatePhyUI(); return; }
+      if(phyStuck()){ updatePhyUI(); drawPhy(); return; }
+      phy.running=true; phy.last=0; updatePhyUI(); requestAnimationFrame(phyStep);
+    }
+    function phyReset(){
+      phy.t=0; phy.x=0; phy.v=0; phy.running=false; phy.finished=false; phy.nextRecord=0; phy.rows=[]; phy.last=0;
+      updatePhyUI(); drawPhy();
+    }
+    $('#phyStart').addEventListener('click',phyToggle);
+    $('#phyReset').addEventListener('click',phyReset);
+    $('#phyCsv').addEventListener('click',function(){
+      if(!phy.rows.length){ $('#phyFit').textContent='暂无数据：先点击“开始”记录至少一个点。'; return; }
+      var lines=['t/s,v/(m·s^-1),x/m'];
+      phy.rows.forEach(function(r){lines.push(r.t.toFixed(3)+','+r.v.toFixed(3)+','+r.x.toFixed(3))});
+      downloadCsv('斜面小车-v-t数据.csv',lines);
+    });
+    ['angle','mu','mass'].forEach(function(id){
+      var el=$('#'+id);
+      el.addEventListener('input',function(){
+        phy[id]=parseFloat(el.value);
+        phyReset();
+      });
+    });
+    window.addEventListener('resize',function(){
+      if($('#view-phy').classList.contains('on')){ drawPhy(); drawPhyGraph(); drawPhyTape(); drawSpring(); drawSpringGraph(); }
+      if($('#view-model') && $('#view-model').classList.contains('on')) drawModel();
+    });
+  
+    /* ================= 物理实验室：探究弹簧形变 ================= */
+    var springs=[{name:'A · 较软',k:12},{name:'B · 较硬',k:22}];
+    var spring={idx:0,zeroed:false,n:0,rows:[],msg:'先点击“校零”确定弹簧原长，再逐次加挂钩码并记录数据。'};
+    var spCanvas=$('#springCanvas'), spCtx=spCanvas.getContext('2d');
+    function springF(){ return spring.n*0.05*G; }
+    function springXcm(){ return spring.zeroed ? springF()/springs[spring.idx].k*100 : 0; }
+    function updateSpringFlow(){
+      var active=spring.rows.length>=2?4:(spring.rows.length===1?3:(spring.zeroed?2:1));
+      setFlow('springFlow', active, active);
+    }
+    function springFit(){
+      var n=spring.rows.length; if(n<2) return null;
+      var sx=0,sy=0,sxx=0,sxy=0,syy=0;
+      spring.rows.forEach(function(r){sx+=r.x;sy+=r.F;sxx+=r.x*r.x;sxy+=r.x*r.F;syy+=r.F*r.F});
+      var den=n*sxx-sx*sx; if(Math.abs(den)<1e-9) return null;
+      var s=(n*sxy-sx*sy)/den, b=(sy-s*sx)/n;
+      var ssTot=0,ssRes=0;
+      spring.rows.forEach(function(r){var m=sy/n, f=s*r.x+b; ssTot+=(r.F-m)*(r.F-m); ssRes+=(r.F-f)*(r.F-f)});
+      return {s:s,b:b,r2:ssTot>1e-12?1-ssRes/ssTot:1,k:s*100};
+    }
+    function drawSpring(){
+      if(!$('#view-phy').classList.contains('on')) return;
+      if($('#phy-spring').style.display==='none') return;
+      var size=fitCanvas(spCanvas), w=size.w, h=size.h, ctx=spCtx;
+      if(!w||!h) return;
+      ctx.clearRect(0,0,w,h);
+      var tableY=h-34, standX=Math.max(128,w*0.28);
+      ctx.strokeStyle='rgba(139,155,176,.08)'; ctx.lineWidth=1;
+      for(var gx=0;gx<w;gx+=36){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}
+      for(var gy=0;gy<h;gy+=36){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
+      /* 桌面与铁架台 */
+      ctx.strokeStyle='#2a3644'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(24,tableY); ctx.lineTo(w-24,tableY); ctx.stroke();
+      ctx.fillStyle='#2a3644'; roundRect(ctx,standX-52,tableY-10,104,10,3); ctx.fill();
+      ctx.strokeStyle='#8b9bb0'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(standX,tableY-10); ctx.lineTo(standX,44); ctx.stroke();
+      ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(standX,72); ctx.lineTo(standX+22,72); ctx.stroke();
+      ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText('铁架台',standX-44,tableY+20);
+      /* 弹簧 */
+      var natural=86, top=64, stretchPx=springXcm()*9;
+      var sTop=top+16, sBot=sTop+natural+stretchPx;
+      ctx.strokeStyle='#9fd8ff'; ctx.lineWidth=2.4; ctx.beginPath();
+      ctx.moveTo(standX,sTop);
+      var coils=16, stepY=(natural+stretchPx)/coils;
+      for(var i=1;i<=coils;i++){ ctx.lineTo(standX+(i%2?12:-12), sTop+i*stepY-stepY/2); ctx.lineTo(standX, sTop+i*stepY); }
+      ctx.stroke();
+      /* 指针与原长线 */
+      var originY=sTop+natural;
+      ctx.strokeStyle='rgba(224,168,79,.55)'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(standX-34,originY); ctx.lineTo(standX+96,originY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='#e0a84f'; ctx.beginPath(); ctx.moveTo(standX,sBot); ctx.lineTo(standX+12,sBot-5); ctx.lineTo(standX+12,sBot+5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei"';
+      ctx.fillText('原长位置 x=0',standX+16,originY-6);
+      /* 刻度尺 */
+      var rulerX=standX+102, rulerTop=originY-22, rulerH=244;
+      ctx.fillStyle='rgba(16,23,32,.9)'; ctx.strokeStyle='#9fd8ff'; ctx.lineWidth=1.4;
+      roundRect(ctx,rulerX,rulerTop,30,rulerH,4); ctx.fill(); ctx.stroke();
+      ctx.font='10px Consolas,monospace';
+      for(var cm=0;cm<=25;cm++){
+        var yy=originY+cm*9; if(yy>rulerTop+rulerH-4) break;
+        var major=cm%5===0;
+        ctx.strokeStyle='#9fd8ff'; ctx.lineWidth=major?1.4:1;
+        ctx.beginPath(); ctx.moveTo(rulerX,yy); ctx.lineTo(rulerX+(major?14:8),yy); ctx.stroke();
+        if(major){ ctx.fillStyle='#8b9bb0'; ctx.fillText(String(cm),rulerX+16,yy+3.5); }
+      }
+      /* 钩码 */
+      var hx=standX, hangTop=sBot;
+      ctx.strokeStyle='#c3d2e2'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(hx,hangTop); ctx.lineTo(hx,hangTop+12); ctx.stroke();
+      for(var k=0;k<spring.n;k++){
+        var wy=hangTop+12+k*17;
+        ctx.fillStyle='#3a4b60'; ctx.strokeStyle='#e0a84f'; ctx.lineWidth=1.4;
+        roundRect(ctx,hx-24,wy,48,14,3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='#f5d7a5'; ctx.font='10px Consolas,monospace'; ctx.fillText('50 g',hx-13,wy+10.5);
+      }
+      if(spring.n===0){
+        ctx.fillStyle='#4a5e75'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText('未挂钩码',hx-26,hangTop+30);
+      }
+      /* 顶部状态文字 */
+      ctx.fillStyle='#e6edf3'; ctx.font='13px "Microsoft YaHei"';
+      ctx.fillText('探究弹簧伸长与弹力关系 · '+springs[spring.idx].name,24,26);
+      ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
+      ctx.fillText(spring.zeroed?('当前伸长 x = '+springXcm().toFixed(1)+' cm'):'尚未校零',24,46);
+    }
+    function drawSpringGraph(){
+      if(!$('#view-phy').classList.contains('on')) return;
+      if($('#phy-spring').style.display==='none') return;
+      var cv=$('#spGraph'), size=fitCanvas(cv);
+      if(!size.w||!size.h) return;
+      var w=size.w,h=size.h,ctx=cv.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      var pl=42,pr=14,pt=14,pb=28,gw=w-pl-pr,gh=h-pt-pb,fit=springFit();
+      var xmax=spring.rows.length?Math.max(1,Math.max.apply(null,spring.rows.map(function(r){return r.x}))*1.25):20;
+      var fmax=spring.rows.length?Math.max(0.2,Math.max.apply(null,spring.rows.map(function(r){return r.F}))*1.25):2;
+      ctx.strokeStyle='rgba(139,155,176,.18)'; ctx.lineWidth=1;
+      for(var i=0;i<=4;i++){
+        var gy=pt+gh*i/4;
+        ctx.beginPath(); ctx.moveTo(pl,gy); ctx.lineTo(w-pr,gy); ctx.stroke();
+        ctx.fillStyle='#8b9bb0'; ctx.font='11px Consolas,monospace';
+        ctx.fillText((fmax*(4-i)/4).toFixed(2),6,gy+4);
+      }
+      ctx.strokeStyle='#3a4d64'; ctx.strokeRect(pl,pt,gw,gh);
+      ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei"';
+      ctx.fillText('F / N',pl,10); ctx.fillText('x / cm',w-pr-32,h-8);
+      if(!spring.rows.length){
+        ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
+        ctx.fillText('记录至少 1 组数据后绘制 F-x 图像',pl+12,pt+gh/2);
+        $('#spFit').textContent='记录至少 2 组数据后显示拟合结果。';
+        return;
+      }
+      function X(x){return pl+x/xmax*gw}
+      function Y(f){return pt+gh-f/fmax*gh}
+      ctx.fillStyle='#4ecb8f';
+      spring.rows.forEach(function(r){ctx.beginPath();ctx.arc(X(r.x),Y(r.F),3.2,0,Math.PI*2);ctx.fill();});
+      if(fit){
+        ctx.strokeStyle='rgba(224,168,79,.9)'; ctx.lineWidth=1.4; ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(X(0),Y(fit.b)); ctx.lineTo(X(xmax),Y(fit.s*xmax+fit.b)); ctx.stroke(); ctx.setLineDash([]);
+        $('#spFit').textContent='拟合：F = '+fit.s.toFixed(3)+' x + '+fit.b.toFixed(3)+'（x 以 cm 计），劲度系数 k ≈ '+fit.k.toFixed(1)+' N/m；R² = '+fit.r2.toFixed(4)+'。';
+      } else {
+        $('#spFit').textContent='继续增加不同钩码数并记录至少 2 组数据，才能拟合劲度系数 k。';
+      }
+    }
+    function renderSpring(){
+      var sp=springs[spring.idx], F=springF(), x=springXcm(), fit=springFit();
+      $('#lbl-sp-spring').textContent=sp.name;
+      $('#sp-m').textContent=(spring.n*50)+' g';
+      $('#sp-f').textContent=F.toFixed(2)+' N';
+      $('#sp-x').textContent=x.toFixed(1)+' cm';
+      $('#sp-k').textContent=fit?fit.k.toFixed(1)+' N/m':'—';
+      $('#sp-state').textContent=!spring.zeroed?'待校零':(spring.rows.length>=2?'数据可拟合':(spring.n>0?'钩码已挂':(spring.rows.length?'已记录 1 组':'已校零')));
+      $('#sp-formula').textContent='F = mg = '+F.toFixed(2)+' N；x = '+x.toFixed(1)+' cm（k = '+sp.k+' N/m 的模型弹簧）';
+      $('#spHint').textContent=spring.msg;
+      $('#spRows').innerHTML=spring.rows.length?spring.rows.map(function(r){
+        return '<tr><td>'+r.n+'</td><td>'+r.m+'</td><td>'+r.F.toFixed(2)+'</td><td>'+r.x.toFixed(1)+'</td></tr>';
+      }).join(''):'<tr><td colspan="4" class="note">校零后加挂钩码并点击“记录数据”</td></tr>';
+      updateSpringFlow(); drawSpring(); drawSpringGraph();
+    }
+    $('#spZero').addEventListener('click',function(){
+      spring.zeroed=true; spring.n=0; spring.msg='已校零：此时指针位置记为 x=0；逐次加挂 50 g 钩码并记录指针位置。'; renderSpring();
+    });
+    $('#spAdd').addEventListener('click',function(){
+      if(!spring.zeroed){ spring.msg='请先点击“校零”确定弹簧原长，再挂钩码。'; renderSpring(); return; }
+      if(spring.n>=4){ spring.msg='已挂 4 个钩码（200 g），达到本原型设定的弹性限度，不再增加。'; renderSpring(); return; }
+      spring.n++; spring.msg='已加挂 1 个 50 g 钩码：F = '+springF().toFixed(2)+' N，x = '+springXcm().toFixed(1)+' cm；点击“记录数据”写入表格。'; renderSpring();
+    });
+    $('#spRemove').addEventListener('click',function(){
+      spring.n=0; spring.msg='已取下全部钩码，弹簧恢复原长；可重新加挂不同数量钩码继续实验。'; renderSpring();
+    });
+    $('#spRecord').addEventListener('click',function(){
+      if(!spring.zeroed){ spring.msg='请先点击“校零”确定弹簧原长。'; renderSpring(); return; }
+      if(spring.n===0){ spring.msg='还没有挂钩码：先加挂钩码再记录数据。'; renderSpring(); return; }
+      if(spring.rows.some(function(r){return r.m===spring.n*50})){ spring.msg='该钩码数对应的数据已记录，请改变钩码数量后再记录。'; renderSpring(); return; }
+      var m=spring.n*50, F=springF(), x=springXcm();
+      spring.rows.push({n:spring.rows.length+1,m:m,F:F,x:x});
+      spring.msg='已记录第 '+spring.rows.length+' 组数据：m = '+m+' g，F = '+F.toFixed(2)+' N，x = '+x.toFixed(1)+' cm。';
+      renderSpring();
+    });
+    $('#spCsv').addEventListener('click',function(){
+      if(!spring.rows.length){ spring.msg='暂无数据：先校零、加挂钩码并记录数据。'; renderSpring(); return; }
+      var lines=['次数,m/g,F/N,x/cm'];
+      spring.rows.forEach(function(r){lines.push([r.n,r.m,r.F.toFixed(3),r.x.toFixed(2)].join(','))});
+      downloadCsv('弹簧形变-F-x数据.csv',lines);
+    });
+    $('#sp-spring').addEventListener('input',function(e){
+      spring.idx=parseInt(e.target.value,10); spring.zeroed=false; spring.n=0; spring.rows=[];
+      spring.msg='已切换弹簧规格（'+springs[spring.idx].name+'），请重新校零。'; renderSpring();
+    });
+    $$('.subtab[data-phy]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var which=b.dataset.phy;
+        $$('.subtab[data-phy]').forEach(function(x){x.classList.toggle('on',x===b)});
+        $('#phy-incline').style.display=which==='incline'?'':'none';
+        $('#phy-spring').style.display=which==='spring'?'':'none';
+        if($('#phy-projectile')) $('#phy-projectile').style.display=which==='projectile'?'':'none';
+        if(which==='incline'){ drawPhy(); drawPhyGraph(); drawPhyTape(); }
+        else if(which==='spring'){ drawSpring(); drawSpringGraph(); }
+        else if(which==='projectile' && window.PhyProjectile){ window.PhyProjectile.draw(); }
+      });
+    });
+    phyReset();
+    renderSpring();
+    drawPhy(); drawPhyGraph(); drawPhyTape();
+    (function(){
+      function activatePhyHash(){ var k=(location.hash||'').replace(/^#/,''); var b=document.querySelector('.subtab[data-phy="'+k+'"]'); if(b) b.click(); }
+      window.addEventListener('hashchange',activatePhyHash); activatePhyHash();
+    })();
+    if($('#phySave')) $('#phySave').addEventListener('click',function(){
+      var fit=phyFit(); if(!fit){ $('#phyConclusion').textContent='至少记录 2 个点后才能保存实验结论。'; return; }
+      var aTh=phyAccel(), th=phy.theta*Math.PI/180;
+      LabNotebook.add({lab:'物理',experiment:'斜面小车',summary:'θ='+phy.theta+'°，μ='+phy.mu.toFixed(2)+'，m='+phy.mass.toFixed(1)+' kg；拟合 a='+fit.a.toFixed(2)+' m/s²，理论 a='+aTh.toFixed(2)+' m/s²，R²='+fit.r2.toFixed(4)+'；数据 '+phy.rows.length+' 组'});
+    });
+    if($('#spSave')) $('#spSave').addEventListener('click',function(){
+      var fit=springFit(); if(!fit){ $('#spFit').textContent='至少记录 2 组数据后才能保存实验结论。'; return; }
+      LabNotebook.add({lab:'物理',experiment:'探究弹簧形变',summary:springs[spring.idx].name+'；'+spring.rows.length+' 组数据，k≈'+fit.k.toFixed(1)+' N/m，R²='+fit.r2.toFixed(4)});
+    });
+  }
+
+  if(document.getElementById('view-chem')){
+  /* ================= 化学实验室：制取 CO₂ ================= */
+    var chemSteps=[
+      {title:'选择反应试剂',desc:'实验室制取 CO₂ 常用哪组试剂？',options:[
+        {label:'大理石 + 稀盐酸',ok:true,why:'正确：反应速率适中，便于控制；生成 CO₂。'},
+        {label:'大理石 + 稀硫酸',ok:false,why:'错误：生成微溶 CaSO₄ 覆盖在大理石表面，反应很快停止。'},
+        {label:'碳酸钠粉末 + 稀盐酸',ok:false,why:'错误：反应过于剧烈，不便于控制和收集。'}
+      ]},
+      {title:'选择发生装置',desc:'需要便于添加液体且能防止气体逸出。',options:[
+        {label:'锥形瓶 + 长颈漏斗 + 双孔塞',ok:true,why:'正确：固液不加热型；长颈漏斗下端伸入液面下形成液封。'},
+        {label:'试管 + 单孔塞（无漏斗）',ok:false,why:'错误：无法随时添加液体，收集量受限；不算最合适装置。'},
+        {label:'锥形瓶 + 分液漏斗',ok:false,why:'可以制取，但本实验更常用长颈漏斗；原型按“长颈漏斗+液封”判定。'}
+      ]},
+      {title:'选择收集方法',desc:'CO₂ 密度比空气大，能溶于水。',options:[
+        {label:'向上排空气法',ok:true,why:'正确：CO₂ 密度大于空气，且能溶于水，不能用排水法。'},
+        {label:'向下排空气法',ok:false,why:'错误：CO₂ 密度比空气大，会沉在瓶底，向下排空气法收集不到。'},
+        {label:'排水法',ok:false,why:'错误：CO₂ 能溶于水并与水反应，排水法损失大。'}
+      ]},
+      {title:'确定导气管位置',desc:'要尽量排尽集气瓶内空气。',options:[
+        {label:'导管伸到集气瓶底部',ok:true,why:'正确：把瓶内空气从上方排出，收集更满。'},
+        {label:'导管刚过瓶口',ok:false,why:'错误：空气排不干净，收集气体不纯。'}
+      ]},
+      {title:'选择验满方法',desc:'怎样判断集气瓶已收集满 CO₂？',options:[
+        {label:'把燃着的木条放在集气瓶口',ok:true,why:'正确：瓶口木条熄灭，说明瓶口附近已充满 CO₂（不燃烧、不支持燃烧）。'},
+        {label:'把燃着的木条伸入瓶内',ok:false,why:'错误：伸入瓶内木条可能熄灭，但不能判断是否已经收集满。'},
+        {label:'向瓶中滴入澄清石灰水',ok:false,why:'错误：澄清石灰水用于检验 CO₂，不是验满。'}
+      ]}
+    ];
+    var chem={idx:0, correct:0, picked:[], wrong:null, state:'idle'};
+    function renderChemArt(){
+      var done=chem.correct, active=chem.idx;
+      var bubbles=(done>=2)?'<g class="bubble">'+
+        '<circle cx="233" cy="228" r="4" fill="#9fd8ff" opacity=".9"/>'+
+        '<circle cx="247" cy="242" r="3" fill="#9fd8ff" opacity=".8" style="animation-delay:-.7s"/>'+
+        '<circle cx="226" cy="250" r="2.5" fill="#9fd8ff" opacity=".7" style="animation-delay:-1.3s"/>'+
+        '</g>':'';
+      var gasLine=done>=3?'stroke="#4ecb8f" stroke-width="4"':'stroke="#33475c" stroke-width="3"';
+      var liquid=done>=1?'#5bc0eb':'#31495f';
+      var solid=done>=1?'#d8d2c4':'#4d5a68';
+      var full=done>=5;
+      $('#chemArt').innerHTML='<svg viewBox="0 0 460 340" role="img" aria-label="锥形瓶发生装置与向上排空气收集装置">'+
+        '<defs><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff7ff" stop-opacity=".16"/><stop offset="1" stop-color="#9fd8ff" stop-opacity=".05"/></linearGradient></defs>'+
+        /* 桌面 */
+        '<line x1="30" y1="302" x2="430" y2="302" stroke="#33475c" stroke-width="3"/>'+
+        /* 锥形瓶 */
+        '<path d="M210 122 L250 122 L266 286 L194 286 Z" fill="url(#glass)" stroke="#9fd8ff" stroke-opacity=".7" stroke-width="2.5"/>'+
+        '<rect x="210" y="108" width="40" height="18" rx="4" fill="none" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.5"/>'+
+        /* 液体与固体 */
+        '<path d="M200 246 L260 246 L266 286 L194 286 Z" fill="'+liquid+'" opacity=".55"/>'+
+        '<path d="M204 276 Q230 264 256 276 L258 286 L202 286 Z" fill="'+solid+'" opacity=".85"/>'+
+        bubbles+
+        /* 长颈漏斗 */
+        '<path d="M230 62 L230 258" stroke="#9fd8ff" stroke-opacity=".7" stroke-width="16" stroke-linecap="round"/>'+
+        '<path d="M230 62 L230 258" stroke="#0d1117" stroke-width="11" stroke-linecap="round"/>'+
+        '<path d="M214 58 Q230 42 246 58 Z" fill="none" stroke="#9fd8ff" stroke-opacity=".8" stroke-width="2.5"/>'+
+        /* 双孔塞 */
+        '<rect x="207" y="98" width="46" height="14" rx="5" fill="#57677a" stroke="#8b9bb0" stroke-width="1.5"/>'+
+        /* 导管：发生瓶 -> 收集瓶 */
+        '<path d="M244 100 C300 88 320 88 340 128 L340 248" fill="none" '+gasLine+' stroke-linecap="round"/>'+
+        /* 集气瓶 */
+        '<rect x="300" y="150" width="78" height="136" rx="7" fill="url(#glass)" stroke="#9fd8ff" stroke-opacity=".7" stroke-width="2.5"/>'+
+        '<line x1="300" y1="152" x2="378" y2="152" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.5"/>'+
+        /* 瓶内气体 */
+        '<rect x="304" y="'+(full?156:(188-chem.correct*6))+'" width="70" height="'+(full?126:(108+chem.correct*6))+'" rx="5" fill="#9fd8ff" opacity="'+(full?.22:.08+chem.correct*.02)+'"/>'+
+        /* 标签 */
+        '<text x="54" y="82" fill="#e6edf3" font-size="14">发生装置</text>'+
+        '<text x="54" y="104" fill="#8b9bb0" font-size="12">固液不加热型</text>'+
+        '<text x="305" y="138" fill="#e6edf3" font-size="14">收集装置</text>'+
+        '<text x="305" y="320" fill="#8b9bb0" font-size="12">向上排空气法</text>'+
+        (full?'<text x="314" y="224" fill="#bff3df" font-size="13">CO₂ 已满</text>':'')+
+        '</svg>';
+    }
+    function renderChem(){
+      var host=$('#chemSteps');
+      host.innerHTML=chemSteps.map(function(s,i){
+        var cls=i<chem.idx?'done':(i===chem.idx?'on':'');
+        var picked=i<chem.idx?chem.picked[i]:(chem.wrong&&chem.wrong.i===i?chem.wrong.j:null);
+        var choices='';
+        if(i<=chem.idx){
+          choices='<div class="choices">'+s.options.map(function(o,j){
+            var c='';
+            if(i<chem.idx && picked===j) c=o.ok?'correct':'wrong';
+            if(i===chem.idx && picked===j) c='wrong';
+            var dis=(i<chem.idx)?'disabled':'';
+            return '<button class="choice '+c+'" data-i="'+i+'" data-j="'+j+'" '+dis+'>'+o.label+'</button>';
+          }).join('')+'</div>';
+        }
+        var why='';
+        if(picked!=null){
+          var po=s.options[picked];
+          why='<small style="color:'+(po.ok?'#bff3df':'#ffc2c2')+'">'+po.why+'</small>';
+        }else if(i===chem.idx){
+          why='<small>'+s.desc+'</small>';
+        }
+        return '<div class="step '+cls+'"><span class="step-n">'+(i<chem.idx?'✓':(i+1))+'</span><div class="step-b"><b>'+s.title+'</b>'+choices+why+'</div></div>';
+      }).join('');
+      $('#chemProgress').textContent='步骤 '+Math.min(chem.idx,chemSteps.length)+' / '+chemSteps.length;
+      $('#chemScore').textContent='正确 '+chem.correct+' / '+chemSteps.length;
+      $('#chemState').textContent=chem.idx>=chemSteps.length?'已完成':(chem.idx===0&&chem.picked[0]==null?'未开始':'进行中');
+      $('#chemResult').style.display=chem.idx>=chemSteps.length?'block':'none';
+      renderChemArt();
+    }
+    $('#chemSteps').addEventListener('click',function(e){
+      var btn=e.target.closest('.choice'); if(!btn) return;
+      var i=+btn.dataset.i, j=+btn.dataset.j;
+      if(i!==chem.idx) return;
+      if(chemSteps[i].options[j].ok){
+        chem.picked[i]=j; chem.correct++; chem.wrong=null; chem.idx++; renderChem(); return;
+      }
+      chem.wrong={i:i,j:j}; renderChem();
+    });
+    $('#chemReset').addEventListener('click',function(){
+      chem={idx:0,correct:0,picked:[],wrong:null,state:'idle'};
+      renderChem();
+    });
+  
+    /* ================= 化学实验室：溶液台 ================= */
+    var benchReagents={
+      hcl:{name:'稀盐酸',formula:'HCl',look:'无色',color:null,ions:'H⁺、Cl⁻'},
+      naoh:{name:'氢氧化钠溶液',formula:'NaOH',look:'无色',color:null,ions:'Na⁺、OH⁻'},
+      na2co3:{name:'碳酸钠溶液',formula:'Na₂CO₃',look:'无色',color:null,ions:'Na⁺、CO₃²⁻'},
+      cuso4:{name:'硫酸铜溶液',formula:'CuSO₄',look:'蓝色',color:'#2f7fd6',ions:'Cu²⁺、SO₄²⁻'},
+      cacl2:{name:'氯化钙溶液',formula:'CaCl₂',look:'无色',color:null,ions:'Ca²⁺、Cl⁻'},
+      nacl:{name:'氯化钠溶液',formula:'NaCl',look:'无色',color:null,ions:'Na⁺、Cl⁻'},
+      h2o:{name:'蒸馏水',formula:'H₂O',look:'无色',color:null,ions:'—'}
+    };
+    var benchReactions={
+      'hcl+na2co3':{eq:'Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑',phen:'产生大量无色气泡，溶液仍为无色（生成 CO₂）',tag:'有气泡',gas:true,ions:'Na⁺、Cl⁻（CO₂ 逸出，H₂O 留在溶液中）'},
+      'cuso4+naoh':{eq:'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄',phen:'产生蓝色絮状沉淀（Cu(OH)₂）',tag:'蓝色沉淀',precip:{color:'#3b8fe6'},look:'蓝色沉淀',liquid:'#86bdf0',ions:'Na⁺、SO₄²⁻（Cu²⁺ 转化为 Cu(OH)₂ 沉淀）'},
+      'hcl+naoh':{eq:'HCl + NaOH → NaCl + H₂O',phen:'无明显现象；溶液温度升高，中和反应放热',tag:'温度升高',heat:5.5,look:'无色溶液（温度升高）',liquid:'#b9d9f2',ions:'Na⁺、Cl⁻（H⁺ 与 OH⁻ 结合为 H₂O）'},
+      'cacl2+na2co3':{eq:'CaCl₂ + Na₂CO₃ → CaCO₃↓ + 2NaCl',phen:'产生白色沉淀（CaCO₃），溶液仍为无色',tag:'白色沉淀',precip:{color:'#eef4fb'},look:'白色沉淀',liquid:'#c8d9e8',ions:'Na⁺、Cl⁻（Ca²⁺ 转化为 CaCO₃ 沉淀）'}
+    };
+    var bench={pick:'hcl',vol:10,total:0,temp:25,look:'空',liquid:null,precip:null,gas:false,heat:false,contents:{},rows:[],phen:'从右侧试剂架选择一种试剂，设定体积后加入烧杯。',eq:'',tag:'等待加液',ions:'—'};
+    function benchKey(a,b){return [a,b].sort().join('+')}
+    function renderBenchReagents(){
+      $('#benchReagents').innerHTML=Object.keys(benchReagents).map(function(k){
+        var r=benchReagents[k];
+        return '<button class="reagent '+(k===bench.pick?'on':'')+'" data-r="'+k+'"><b><i style="background:'+(r.color||'#b9c7d6')+'"></i>'+r.name+'</b><small>'+r.formula+' · '+r.look+'</small></button>';
+      }).join('');
+      $('#benchPick').textContent=benchReagents[bench.pick]?benchReagents[bench.pick].name+'（'+benchReagents[bench.pick].formula+'）':'未选择';
+    }
+    function renderBenchHint(){
+      var lines=Object.keys(benchReactions).map(function(k){
+        var p=k.split('+');
+        return benchReagents[p[0]].formula+' + '+benchReagents[p[1]].formula+'：'+benchReactions[k].tag+'（'+benchReactions[k].eq+'）';
+      });
+      lines.push('CuSO₄ + H₂O：蓝色变浅（稀释，不发生化学反应）');
+      $('#benchHint').innerHTML=lines.map(function(s){return '<li>'+s+'</li>'}).join('');
+    }
+    function renderBenchArt(){
+      var level=Math.min(1,bench.total/120), h=Math.round(200*level);
+      var liquid=bench.liquid||'rgba(185,217,242,.35)';
+      var bubbles='';
+      if(bench.gas && h>16){
+        for(var i=0;i<9;i++){
+          var bx=184+(i*17)%92, by=270-((i*31)%Math.max(20,h-26));
+          bubbles+='<circle class="bubble" cx="'+bx+'" cy="'+by+'" r="'+(2.5+(i%3))+'" fill="#bfe8ff" opacity=".85" style="animation-delay:-'+(i*.45).toFixed(2)+'s"/>';
+        }
+      }
+      var precip='';
+      if(bench.precip){
+        precip='<ellipse cx="230" cy="281" rx="62" ry="8" fill="'+bench.precip.color+'" opacity=".95"/>'+
+          '<ellipse cx="212" cy="278" rx="18" ry="4" fill="'+bench.precip.color+'" opacity=".9"/>'+
+          '<ellipse cx="248" cy="279" rx="24" ry="5" fill="'+bench.precip.color+'" opacity=".85"/>';
+      }
+      $('#benchArt').innerHTML='<svg viewBox="30 24 400 316" role="img" aria-label="烧杯与溶液状态">'+
+        '<defs><linearGradient id="bglass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff7ff" stop-opacity=".16"/><stop offset="1" stop-color="#9fd8ff" stop-opacity=".05"/></linearGradient>'+
+        '<clipPath id="bclip"><path d="M154 76 L154 262 Q154 286 178 286 L282 286 Q306 286 306 262 L306 76 Z"/></clipPath></defs>'+
+        '<line x1="40" y1="302" x2="420" y2="302" stroke="#33475c" stroke-width="3"/>'+
+        '<text x="42" y="72" fill="#e6edf3" font-size="14">250 mL 烧杯</text>'+
+        '<text x="42" y="94" fill="#8b9bb0" font-size="12">溶液台 · 定性演示</text>'+
+        '<path d="M146 64 Q146 56 154 56 L306 56 Q314 56 314 64 L314 262 Q314 292 284 292 L176 292 Q146 292 146 262 Z" fill="url(#bglass)" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.5"/>'+
+        (h>0?'<rect x="154" y="'+(286-h)+'" width="152" height="'+h+'" fill="'+liquid+'" clip-path="url(#bclip)"/>':'')+
+        '<line x1="314" y1="96" x2="328" y2="96" stroke="#8b9bb0"/><text x="333" y="100" fill="#8b9bb0" font-size="11">200</text>'+
+        '<line x1="314" y1="146" x2="328" y2="146" stroke="#8b9bb0"/><text x="333" y="150" fill="#8b9bb0" font-size="11">150</text>'+
+        '<line x1="314" y1="196" x2="328" y2="196" stroke="#8b9bb0"/><text x="333" y="200" fill="#8b9bb0" font-size="11">100</text>'+
+        '<line x1="314" y1="246" x2="328" y2="246" stroke="#8b9bb0"/><text x="333" y="250" fill="#8b9bb0" font-size="11">50</text>'+
+        precip+bubbles+
+        '<text x="42" y="262" fill="'+(bench.heat?'#f5d7a5':'#8b9bb0')+'" font-size="13">'+(bench.total?('T = '+bench.temp.toFixed(1)+' °C'):'等待加液')+'</text>'+
+        (bench.total?'<text x="42" y="284" fill="#bfe9e2" font-size="13">'+bench.tag+'</text>':'')+
+        '</svg>';
+    }
+    function updateBenchFlow(){
+      var active=bench.rows.length?2:0;
+      setFlow('benchFlow', active, active);
+    }
+    function renderBenchCylinder(){
+      var v=bench.vol, h=Math.round(62*Math.min(1,v/20));
+      $('#benchCylinder').innerHTML='<svg width="48" height="88" viewBox="0 0 48 88" role="img" aria-label="量筒量取">'+
+        '<path d="M12 10 L36 10 L36 76 Q36 82 30 82 L18 82 Q12 82 12 76 Z" fill="rgba(159,216,255,.06)" stroke="#9fd8ff" stroke-width="1.6"/>'+
+        '<rect x="14" y="'+(80-h)+'" width="20" height="'+h+'" fill="rgba(79,156,249,.45)"/>'+
+        '<path d="M28 10 L36 10" stroke="#9fd8ff" stroke-width="1.6"/>'+
+        '<g stroke="#9fd8ff" stroke-opacity=".7" stroke-width="1"><path d="M28 22 L34 22"/><path d="M30 32 L34 32"/><path d="M28 42 L34 42"/><path d="M30 52 L34 52"/><path d="M28 62 L34 62"/><path d="M30 72 L34 72"/></g>'+
+        '</svg>';
+      $('#benchCylText').textContent=v+' mL';
+    }
+    function renderBench(){
+      renderBenchReagents();
+      renderBenchHint();
+      renderBenchArt();
+      updateBenchFlow();
+      renderBenchCylinder();
+      $('#benchVol').textContent=bench.total+' mL';
+      $('#benchTemp').textContent=bench.temp.toFixed(1)+' °C';
+      $('#benchLook').textContent=bench.look;
+      $('#benchCount').textContent=String(bench.rows.length);
+      $('#benchTag').textContent=bench.tag;
+      $('#benchPhen').textContent=bench.phen;
+      $('#benchIons').textContent='主要微粒：'+bench.ions;
+      var eqEl=$('#benchEq');
+      if(bench.eq){ eqEl.style.display='block'; eqEl.textContent=bench.eq; } else { eqEl.style.display='none'; eqEl.textContent=''; }
+      $('#benchRows').innerHTML=bench.rows.length?bench.rows.map(function(r){
+        return '<tr><td>'+r.n+'</td><td>'+r.reagent+'</td><td>'+r.volume+'</td><td>'+r.phen+'</td><td>'+r.eq+'</td></tr>';
+      }).join(''):'<tr><td colspan="5" class="note">暂无操作记录</td></tr>';
+    }
+    function addToBench(){
+      var id=bench.pick; if(!id) return;
+      var r=benchReagents[id], vol=bench.vol;
+      bench.total+=vol;
+      bench.contents[id]=(bench.contents[id]||0)+vol;
+      var other=Object.keys(bench.contents).filter(function(k){return k!==id && bench.contents[k]>0});
+      var rx=null;
+      for(var i=0;i<other.length;i++){
+        var key=benchKey(id,other[i]);
+        if(benchReactions[key]){ rx=benchReactions[key]; break; }
+      }
+      var phen, eq, tag, ions;
+      if(rx){
+        phen=rx.phen; eq=rx.eq; tag=rx.tag; ions=rx.ions; bench.gas=!!rx.gas; bench.heat=!!rx.heat;
+        if(rx.heat) bench.temp+=rx.heat*(vol/20);
+        if(rx.precip){ bench.precip={color:rx.precip.color}; bench.look=rx.look||bench.look; bench.liquid=rx.liquid||bench.liquid; }
+        else { bench.look=rx.look||bench.look; bench.liquid=rx.liquid||bench.liquid; }
+      } else {
+        var distinct=Object.keys(bench.contents).length;
+        var hasCu=Object.keys(bench.contents).some(function(k){return k==='cuso4'});
+        if(distinct===1){
+          bench.look=r.color?'蓝色溶液':'无色溶液'; bench.liquid=r.color||'rgba(185,217,242,.35)';
+          phen='加入 '+r.name+'，观察其颜色与状态'; eq='—'; tag=r.look+'溶液'; ions=r.ions;
+        } else if(hasCu){
+          bench.look='蓝色溶液';
+          bench.liquid=id==='h2o'?'rgba(80,150,220,.55)':'#2f7fd6';
+          phen=id==='h2o'?'蓝色变浅：加水稀释，无新物质生成':'混合后仍为蓝色溶液，未观察到明显反应现象';
+          eq='—'; tag=id==='h2o'?'稀释':'混合';
+          ions=id==='h2o'?'Cu²⁺、SO₄²⁻（稀释后离子浓度降低）':'Cu²⁺、SO₄²⁻ 等（未发生明显反应）';
+        } else {
+          bench.look='无色溶液'; bench.liquid='rgba(185,217,242,.35)';
+          phen='混合后为无色溶液，未观察到明显现象'; eq='—'; tag='无明显现象';
+          ions=Object.keys(bench.contents).map(function(k){return benchReagents[k].ions}).filter(function(v,i,arr){return v!=='—' && arr.indexOf(v)===i}).join('；')||'—';
+        }
+      }
+      var noEq=eq.indexOf('—')===0;
+      bench.phen=phen; bench.eq=noEq?'':eq; bench.tag=tag; bench.ions=ions||'—';
+      bench.rows.push({n:bench.rows.length+1,reagent:r.formula+' '+r.name,volume:vol,phen:phen,eq:noEq?'—':eq});
+      renderBench();
+    }
+    $('#benchReagents').addEventListener('click',function(e){
+      var b=e.target.closest('.reagent'); if(!b) return;
+      bench.pick=b.dataset.r; renderBenchReagents();
+    });
+    $('#benchVolInput').addEventListener('input',function(e){
+      bench.vol=parseInt(e.target.value,10); $('#lblBenchVol').textContent=bench.vol+' mL'; renderBenchCylinder();
+    });
+    $('#benchAdd').addEventListener('click',addToBench);
+    $('#benchReset').addEventListener('click',function(){
+      bench={pick:bench.pick,vol:bench.vol,total:0,temp:25,look:'空',liquid:null,precip:null,gas:false,heat:false,contents:{},rows:[],phen:'从右侧试剂架选择一种试剂，设定体积后加入烧杯。',eq:'',tag:'等待加液',ions:'—'};
+      renderBench();
+    });
+    $('#benchCsv').addEventListener('click',function(){
+      if(!bench.rows.length){ $('#benchPhen').textContent='暂无数据：先把一种试剂加入烧杯。'; return; }
+      var lines=['步骤,加入试剂,体积/mL,现象,方程式'];
+      bench.rows.forEach(function(r){
+        lines.push([r.n,r.reagent,r.volume,r.phen,r.eq].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(','));
+      });
+      downloadCsv('溶液台-操作记录.csv',lines);
+    });
+    $$('.subtab[data-chem]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var which=b.dataset.chem;
+        $$('.subtab[data-chem]').forEach(function(x){x.classList.toggle('on',x===b)});
+        $('#chem-bench').style.display=which==='bench'?'':'none';
+        $('#chem-co2').style.display=which==='co2'?'':'none';
+        if($('#chem-prep')) $('#chem-prep').style.display=which==='prep'?'':'none';
+        if($('#chem-titration')) $('#chem-titration').style.display=which==='titration'?'':'none';
+        if(which==='titration' && window.ChemTitration) window.ChemTitration.draw();
+      });
+    });
+    renderChem();
+    renderBench();
+    (function(){
+      function activateChemHash(){ var k=(location.hash||'').replace(/^#/,''); var b=document.querySelector('.subtab[data-chem="'+k+'"]'); if(b) b.click(); }
+      window.addEventListener('hashchange',activateChemHash); activateChemHash();
+    })();
+    if($('#benchSave')) $('#benchSave').addEventListener('click',function(){
+      if(!bench.rows.length){ $('#benchPhen').textContent='暂无数据：先加入试剂后再保存。'; return; }
+      var last=bench.rows[bench.rows.length-1];
+      LabNotebook.add({lab:'化学',experiment:'溶液台',summary:bench.rows.length+' 步；总体积 '+bench.total+' mL；温度 '+bench.temp.toFixed(1)+' °C；末步 '+last.reagent+' → '+last.phen+'；'+last.eq});
+    });
+    if($('#co2Save')) $('#co2Save').addEventListener('click',function(){
+      LabNotebook.add({lab:'化学',experiment:'实验室制取 CO₂',summary:'步骤 '+chem.correct+' / '+chemSteps.length+'；'+(chem.idx>=chemSteps.length?'已完成并生成结论':'进行中')});
+    });
+  }
+
+  if(document.getElementById('view-model')){
+  /* ================= 模型工具：三维投影 ================= */
+    var ATOM={H:{c:'#f2f5f8',r:0.34,label:'H',size:.34},C:{c:'#6b7380',r:0.42,label:'C',size:.42},O:{c:'#ef5b5b',r:0.44,label:'O',size:.44},N:{c:'#5b8ef0',r:0.44,label:'N',size:.44},Na:{c:'#a78bfa',r:0.4,label:'Na⁺',size:.4},Cl:{c:'#4ecb8f',r:0.56,label:'Cl⁻',size:.56},S:{c:'#e0b84f',r:0.46,label:'S',size:.46},F:{c:'#7ee787',r:0.32,label:'F',size:.32},B:{c:'#f08a6c',r:0.4,label:'B',size:.4}};
+    var models={
+      h2o:{name:'水分子 H₂O',kind:'共价分子',geometry:'V 形（角形）',polarity:'极性分子',lonePairs:[{atom:0,dir:[-0.42,0.78,0.46]},{atom:0,dir:[0.42,0.78,-0.46]}],domains:{bond:2,lone:2,shape:'四面体电子构型'},note:'O 原子与两个 H 原子形成极性共价键；V 形结构，键角约 104.5°，是极性分子。',watch:'注意孤对电子对成键电子对的排斥，使键角小于 109.5°。',atoms:[{e:'O',pos:[0,.16,0]},{e:'H',pos:[-.759,-.438,0]},{e:'H',pos:[.759,-.438,0]}],bonds:[[0,1,'c'],[0,2,'c']],angle:[1,0,2,'104.5°'],length:'O—H 约 96 pm',legend:['O 红 · H 白','共价键']},
+      co2:{name:'二氧化碳 CO₂',kind:'共价分子',geometry:'直线形',polarity:'非极性分子',lonePairs:[],domains:{bond:2,lone:0,shape:'直线电子构型'},note:'直线形分子，C 与两个 O 之间为双键（O=C=O）；键角 180°，结构对称，为非极性分子。',watch:'虽然每个 C=O 键有极性，但键偶极相互抵消，整体非极性。',atoms:[{e:'O',pos:[-1.16,0,0]},{e:'C',pos:[0,0,0]},{e:'O',pos:[1.16,0,0]}],bonds:[[1,0,'d'],[1,2,'d']],angle:[0,1,2,'180°',true],length:'C=O 约 116 pm',legend:['O 红 · C 灰','双键']},
+      ch4:{name:'甲烷 CH₄',kind:'共价分子',geometry:'正四面体形',polarity:'非极性分子',lonePairs:[],domains:{bond:4,lone:0,shape:'正四面体电子构型'},note:'正四面体形分子，C 位于中心，四个 H 位于顶点；键角 109.5°。',watch:'四个 C—H 键完全等价，空间对称，为非极性分子。',atoms:[{e:'C',pos:[0,0,0]},{e:'H',pos:[.63,.63,.63]},{e:'H',pos:[.63,-.63,-.63]},{e:'H',pos:[-.63,.63,-.63]},{e:'H',pos:[-.63,-.63,.63]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c'],[0,4,'c']],angle:[1,0,2,'109.5°'],length:'C—H 约 109 pm',legend:['C 灰 · H 白','共价键']},
+      nh3:{name:'氨分子 NH₃',kind:'共价分子',geometry:'三角锥形',polarity:'极性分子',lonePairs:[{atom:0,dir:[0,0.92,0.18]}],domains:{bond:3,lone:1,shape:'四面体电子构型'},note:'三角锥形分子，N 上有一对孤对电子；键角约 107°，为极性分子。',watch:'孤对电子压在 N 的一侧，使分子呈三角锥而不是平面三角形。',atoms:[{e:'N',pos:[0,.25,0]},{e:'H',pos:[.82,-.28,0]},{e:'H',pos:[-.41,-.28,.71]},{e:'H',pos:[-.41,-.28,-.71]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c']],angle:[1,0,2,'107°'],length:'N—H 约 101 pm',legend:['N 蓝 · H 白','共价键']},
+      c2h4:{name:'乙烯 C₂H₄',kind:'共价分子',geometry:'平面形',polarity:'非极性分子',lonePairs:[],domains:{bond:3,lone:0,shape:'平面三角形电子构型（以 C 为中心）'},note:'乙烯分子中两个 C 原子以双键相连，6 个原子共平面，键角约 120°；C=C 双键不能自由旋转。',watch:'C=C 双键由一个 σ 键和一个 π 键组成；乙烯能使溴水、酸性 KMnO₄ 溶液褪色，发生加成/氧化反应。',atoms:[{e:'C',pos:[-0.67,0,0]},{e:'C',pos:[0.67,0,0]},{e:'H',pos:[-1.25,0.9,0]},{e:'H',pos:[-1.25,-0.9,0]},{e:'H',pos:[1.25,0.9,0]},{e:'H',pos:[1.25,-0.9,0]}],bonds:[[0,1,'d'],[0,2,'c'],[0,3,'c'],[1,4,'c'],[1,5,'c']],angle:[2,0,3,'约 120°'],length:'C=C 约 133 pm',legend:['C 灰 · H 白','双键 C=C']},
+      c2h2:{name:'乙炔 C₂H₂',kind:'共价分子',geometry:'直线形',polarity:'非极性分子',lonePairs:[],domains:{bond:2,lone:0,shape:'直线形电子构型'},note:'乙炔分子为直线形：H—C≡C—H，四个原子在同一直线上，键角 180°。',watch:'C≡C 三键由一个 σ 键和两个 π 键组成；乙炔燃烧火焰明亮并伴有浓烟。',atoms:[{e:'C',pos:[-0.6,0,0]},{e:'C',pos:[0.6,0,0]},{e:'H',pos:[-1.66,0,0]},{e:'H',pos:[1.66,0,0]}],bonds:[[0,1,'t'],[0,2,'c'],[1,3,'c']],angle:[2,0,1,'180°'],length:'C≡C 约 120 pm',legend:['C 灰 · H 白','三键 C≡C']},
+      c6h6:{name:'苯 C₆H₆',kind:'共价分子',geometry:'平面正六边形',polarity:'非极性分子',lonePairs:[],domains:{bond:3,lone:0,shape:'平面三角形电子构型（以 C 为中心）'},note:'苯环中 6 个 C 原子和 6 个 H 原子共平面，C—C 键长介于单键和双键之间，不是单双键交替。',watch:'苯环上的碳碳键完全相同，键角 120°；苯不能使溴水因加成而褪色（可萃取），但能与液溴在 FeBr₃ 催化下取代。',atoms:[{e:'C',pos:[1.15,0,0]},{e:'C',pos:[0.575,0.996,0]},{e:'C',pos:[-0.575,0.996,0]},{e:'C',pos:[-1.15,0,0]},{e:'C',pos:[-0.575,-0.996,0]},{e:'C',pos:[0.575,-0.996,0]},{e:'H',pos:[2.0,0,0]},{e:'H',pos:[1.0,1.732,0]},{e:'H',pos:[-1.0,1.732,0]},{e:'H',pos:[-2.0,0,0]},{e:'H',pos:[-1.0,-1.732,0]},{e:'H',pos:[1.0,-1.732,0]}],bonds:[[0,1,'d'],[1,2,'c'],[2,3,'d'],[3,4,'c'],[4,5,'d'],[5,0,'c'],[0,6,'c'],[1,7,'c'],[2,8,'c'],[3,9,'c'],[4,10,'c'],[5,11,'c']],angle:[0,1,2,'120°'],length:'C—C 约 140 pm（介于单、双键之间）',legend:['C 灰 · H 白','苯环碳碳键（示意）']},
+      so2:{name:'二氧化硫 SO₂',kind:'共价分子',geometry:'V 形（角形）',polarity:'极性分子',lonePairs:[{atom:0,dir:[0,0.9,0.12]}],domains:{bond:2,lone:1,shape:'平面三角形电子构型'},note:'SO₂ 中心 S 原子有 1 对孤对电子，分子呈 V 形，键角约 119°，为极性分子。',watch:'SO₂ 是极性分子；能使品红褪色，加热后恢复红色；可用 NaOH 溶液吸收尾气。',atoms:[{e:'S',pos:[0,0.18,0]},{e:'O',pos:[-0.98,-0.36,0]},{e:'O',pos:[0.98,-0.36,0]}],bonds:[[0,1,'d'],[0,2,'d']],angle:[1,0,2,'约 119°'],length:'S=O 约 143 pm',legend:['S 黄 · O 红','共价键']},
+      bf3:{name:'三氟化硼 BF₃',kind:'共价分子',geometry:'平面三角形',polarity:'非极性分子',lonePairs:[],domains:{bond:3,lone:0,shape:'平面三角形电子构型'},note:'BF₃ 中心 B 原子形成 3 个共价键，无孤对电子，分子为平面三角形，键角 120°。',watch:'BF₃ 为平面三角形非极性分子；中心 B 原子最外层只有 6 个电子，是缺电子分子。',atoms:[{e:'B',pos:[0,0,0]},{e:'F',pos:[1.32,0,0]},{e:'F',pos:[-0.66,1.143,0]},{e:'F',pos:[-0.66,-1.143,0]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c']],angle:[1,0,2,'120°'],length:'B—F 约 130 pm',legend:['B 橙 · F 浅绿','共价键']},
+      diamond:{name:'金刚石（结构片段）',kind:'共价晶体',geometry:'空间网状正四面体',polarity:'共价晶体',lonePairs:[],domains:null,note:'金刚石中每个 C 原子与相邻 4 个 C 原子以共价键结合，形成空间网状结构；最小碳环为六元环。',watch:'1 mol 金刚石含 2 mol C—C 键（每个 C 形成 4 条键，每条键由 2 个 C 共用）；硬度大、熔点高。',atoms:[{e:'C',pos:[0,0,0]},{e:'C',pos:[0.78,0.78,0.78]},{e:'C',pos:[0.78,-0.78,-0.78]},{e:'C',pos:[-0.78,0.78,-0.78]},{e:'C',pos:[-0.78,-0.78,0.78]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c'],[0,4,'c']],angle:[1,0,2,'109.5°'],length:'C—C 约 154 pm',bondType:'共价键（空间网状）',legend:['C 灰','共价键']},
+      nacl:{name:'氯化钠晶体 NaCl',kind:'离子晶体',geometry:'立方晶格（配位数 6）',polarity:'离子晶体',lonePairs:[],note:'Na⁺ 与 Cl⁻ 按一定规律交替排列，每个离子周围有 6 个相反电荷的离子；靠离子键结合。',watch:'离子键没有方向性：每个 Na⁺ 周围最近有 6 个 Cl⁻，每个 Cl⁻ 周围最近有 6 个 Na⁺。',atoms:[],bonds:[],lattice:true,length:'Na⁺—Cl⁻ 最近距离约 282 pm',legend:['Na⁺ 紫 · Cl⁻ 绿','离子键（示意虚线）']}
+    };
+    /* 构造 3×3×3 NaCl 晶格 */
+    (function(){
+      var step=1.02, base=-step;
+      for(var ix=0;ix<3;ix++)for(var iy=0;iy<3;iy++)for(var iz=0;iz<3;iz++){
+        var idx=models.nacl.atoms.length;
+        var isNa=((ix+iy+iz)%2===0);
+        models.nacl.atoms.push({e:isNa?'Na':'Cl',pos:[base+ix*step,base+iy*step,base+iz*step]});
+      }
+      for(var i=0;i<models.nacl.atoms.length;i++)for(var j=i+1;j<models.nacl.atoms.length;j++){
+        var a=models.nacl.atoms[i].pos,b=models.nacl.atoms[j].pos;
+        var d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+        if(Math.abs(d-step)<0.02) models.nacl.bonds.push([i,j,'i']);
+      }
+    })();
+    var model={
+      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0
+    };
+    var mCanvas=$('#modelCanvas'), mCtx=mCanvas.getContext('2d');
+    function renderModelChips(){
+      $('#modelChips').innerHTML=Object.keys(models).map(function(k){
+        return '<button class="model-chip '+(k===model.key?'on':'')+'" data-key="'+k+'">'+models[k].name+'</button>';
+      }).join('');
+    }
+    function setModel(k){
+      model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.mode='ball'; model.showAngle=false; model.showLone=false;
+      $('#modelZoom').value='1';
+      $('#modelMode').textContent='球棍模型';
+      $('#modelAngle').textContent='显示键角/键长';
+      $('#modelLone').textContent='显示孤对电子';
+      renderModelChips(); syncModelInfo(); drawModel();
+    }
+    function syncModelInfo(){
+      var m=models[model.key];
+      $('#modelTitle').textContent=m.name;
+      $('#modelKind').textContent=m.kind;
+      $('#modelNote').textContent=m.note;
+      $('#modelWatch').textContent=m.watch;
+      var info=['<span>对象</span><span>'+m.name+'</span>','<span>类型</span><span>'+m.kind+'</span>'];
+      if(m.geometry) info.push('<span>几何构型</span><span>'+m.geometry+'</span>');
+      if(m.polarity) info.push('<span>极性/类别</span><span>'+m.polarity+'</span>');
+      if(m.lonePairs && m.lonePairs.length) info.push('<span>孤对电子</span><span>'+m.lonePairs.length+' 对（位于中心原子上）</span>');
+      if(m.domains) info.push('<span>电子域</span><span>'+(m.domains.bond+m.domains.lone)+'（'+m.domains.bond+' 成键 + '+m.domains.lone+' 孤对）· '+m.domains.shape+'</span>');
+      if(m.length) info.push('<span>特征尺度</span><span>'+m.length+'</span>');
+      if(m.angle) info.push('<span>键角</span><span>'+m.angle[3]+'</span>');
+      info.push('<span>键型</span><span>'+(m.bondType||(m.lattice?'离子键':'共价键'))+'</span>');
+      $('#modelInfo').innerHTML=info.join('');
+      $('#modelLegend').innerHTML='<span>'+m.legend[0]+'</span><span>'+m.legend[1]+'</span>'+(m.lonePairs&&m.lonePairs.length?'<span>紫点：孤对电子</span>':'');
+      $('#modelAngle').disabled=!(m.angle||m.length);
+      $('#modelLone').disabled=!(m.lonePairs&&m.lonePairs.length);
+    }
+    function rotPt(p){
+      var cy=Math.cos(model.ry), sy=Math.sin(model.ry), cx=Math.cos(model.rx), sx=Math.sin(model.rx);
+      var x=p[0]*cy + p[2]*sy;
+      var z=-p[0]*sy + p[2]*cy;
+      var y=p[1]*cx - z*sx;
+      var z2=p[1]*sx + z*cx;
+      return [x,y,z2];
+    }
+    function drawModel(){
+      if(!$('#view-model').classList.contains('on')) return;
+      var size=fitCanvas(mCanvas), w=size.w, h=size.h, ctx=mCtx;
+      ctx.clearRect(0,0,w,h);
+      var m=models[model.key], atoms=m.atoms, bonds=m.bonds;
+      var scale=Math.min(w,h)/4.4*model.zoom;
+      var cx=w/2, cy=h/2, d=7.5;
+      var projected=atoms.map(function(a){
+        var r=rotPt(a.pos);
+        var f=d/(d-r[2]*0.45);
+        return {x:cx+r[0]*scale*f, y:cy-r[1]*scale*f, z:r[2], e:a.e, f:f};
+      });
+      /* 键 */
+      bonds.forEach(function(b){
+        var p=projected[b[0]], q=projected[b[1]], type=b[2];
+        var bothSpace=false;
+        if(type==='i'){
+          ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(224,168,79,.75)'; ctx.lineWidth=2.2;
+          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); ctx.restore();
+        }else{
+          ctx.strokeStyle='rgba(190,205,220,.75)'; ctx.lineWidth=Math.max(4,7*model.zoom*((p.f+q.f)/2));
+          if(model.mode==='ball'){ ctx.lineWidth=Math.max(3,4.5*model.zoom*((p.f+q.f)/2)); }
+          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+          if(type==='d'||type==='t'){
+            ctx.strokeStyle='rgba(230,237,243,.9)'; ctx.lineWidth=2;
+            var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1;
+            var gap=type==='t'?5.5:4.5;
+            var ox=-dy/len*gap, oy=dx/len*gap;
+            ctx.beginPath(); ctx.moveTo(p.x+ox,p.y+oy); ctx.lineTo(q.x+ox,q.y+oy);
+            ctx.moveTo(p.x-ox,p.y-oy); ctx.lineTo(q.x-ox,q.y-oy); ctx.stroke();
+          }
+        }
+      });
+      /* 原子：按 z 排序，远处先画 */
+      var order=projected.map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return a.p.z-b.p.z});
+      order.forEach(function(o){
+        var p=o.p, cfg=ATOM[p.e];
+        var rad=(model.mode==='space'?cfg.size*1.35:cfg.r)*scale*0.62*p.f;
+        rad=Math.max(model.mode==='space'?10:7,rad);
+        var g=ctx.createRadialGradient(p.x-rad*.35,p.y-rad*.4,rad*.15,p.x,p.y,rad);
+        g.addColorStop(0,'#ffffff'); g.addColorStop(.25,cfg.c); g.addColorStop(1,shade(cfg.c,-42));
+        ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+        ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1; ctx.stroke();
+        if(model.mode!=='space' || model.key==='nacl'){
+          ctx.fillStyle='rgba(13,17,23,.82)'; ctx.font='bold '+Math.max(9,Math.min(13,rad*.9))+'px Consolas,monospace';
+          ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(cfg.label,p.x,p.y+0.5);
+          ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+        }
+      });
+      /* 孤对电子：示意为紫点电子云 */
+      if(model.showLone && m.lonePairs && m.lonePairs.length){
+        m.lonePairs.forEach(function(lp){
+          var ca=atoms[lp.atom], c=projected[lp.atom];
+          var dir=lp.dir, len=Math.hypot(dir[0],dir[1],dir[2])||1;
+          var q=[ca.pos[0]+dir[0]/len*0.86, ca.pos[1]+dir[1]/len*0.86, ca.pos[2]+dir[2]/len*0.86];
+          var rv=rotPt(q), f=d/(d-rv[2]*0.45);
+          var lx=cx+rv[0]*scale*f, ly=cy-rv[1]*scale*f;
+          var ang=Math.atan2(ly-c.y, lx-c.x);
+          ctx.save(); ctx.translate(lx,ly); ctx.rotate(ang);
+          ctx.fillStyle='rgba(167,139,250,.26)'; ctx.beginPath(); ctx.ellipse(2,0,20,11,0,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle='#d9ccff'; ctx.beginPath(); ctx.arc(-4,-2.2,2.6,0,Math.PI*2); ctx.arc(7,2.2,2.6,0,Math.PI*2); ctx.fill();
+          ctx.restore();
+        });
+      }
+      /* 键角标注 */
+      if(model.showAngle && m.angle){
+        var ia=m.angle[0], ic=m.angle[1], ib=m.angle[2];
+        var A=projected[ia], C=projected[ic], B=projected[ib];
+        ctx.strokeStyle='rgba(167,139,250,.9)'; ctx.lineWidth=2;
+        var r=Math.min(60,Math.max(28,Math.hypot(A.x-C.x,A.y-C.y)*.36));
+        var a1=Math.atan2(A.y-C.y,A.x-C.x), a2=Math.atan2(B.y-C.y,B.x-C.x);
+        var diff=a2-a1; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2;
+        ctx.beginPath(); ctx.arc(C.x,C.y,r,a1,a1+diff,diff<0); ctx.stroke();
+        var mid=a1+diff/2, lx=C.x+Math.cos(mid)*(r+16), ly=C.y+Math.sin(mid)*(r+16);
+        ctx.fillStyle='#e8e1ff'; ctx.font='13px "Microsoft YaHei"'; ctx.textAlign='center';
+        ctx.fillText(m.angle[3],lx,ly); ctx.textAlign='left';
+        if(m.length){ ctx.fillStyle='#bfe9e2'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText(m.length,14,h-16); }
+      }
+      /* 底部提示 */
+      ctx.fillStyle='rgba(139,155,176,.8)'; ctx.font='12px "Microsoft YaHei"';
+      ctx.fillText('拖动旋转 · 滚轮缩放 · 当前：'+m.name,14,20);
+    }
+    function shade(hex,p){
+      var n=parseInt(hex.slice(1),16), r=(n>>16)+p, g=((n>>8)&255)+p, b=(n&255)+p;
+      r=Math.max(0,Math.min(255,r)); g=Math.max(0,Math.min(255,g)); b=Math.max(0,Math.min(255,b));
+      return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+    }
+    function spinLoop(){
+      if(!model.spin) return;
+      model.ry+=0.008; drawModel(); model.raf=requestAnimationFrame(spinLoop);
+    }
+    $('#modelChips').addEventListener('click',function(e){
+      var b=e.target.closest('.model-chip'); if(!b) return; setModel(b.dataset.key);
+    });
+    $('#modelMode').addEventListener('click',function(){
+      model.mode=model.mode==='ball'?'space':'ball';
+      $('#modelMode').textContent=model.mode==='ball'?'球棍模型':'比例模型';
+      drawModel();
+    });
+    $('#modelAngle').addEventListener('click',function(){
+      model.showAngle=!model.showAngle;
+      $('#modelAngle').textContent=model.showAngle?'隐藏键角/键长':'显示键角/键长';
+      drawModel();
+    });
+    $('#modelLone').addEventListener('click',function(){
+      model.showLone=!model.showLone;
+      $('#modelLone').textContent=model.showLone?'隐藏孤对电子':'显示孤对电子';
+      drawModel();
+    });
+    $('#modelSpin').addEventListener('click',function(){
+      model.spin=!model.spin;
+      $('#modelSpin').classList.toggle('primary',model.spin);
+      if(model.spin) spinLoop(); else cancelAnimationFrame(model.raf);
+    });
+    $('#modelZoom').addEventListener('input',function(e){ model.zoom=parseFloat(e.target.value); drawModel(); });
+    $('#modelReset').addEventListener('click',function(){
+      model.rx=-.38; model.ry=.55; model.zoom=1; $('#modelZoom').value='1'; drawModel();
+    });
+    mCanvas.addEventListener('pointerdown',function(e){
+      model.drag=true; model.lx=e.clientX; model.ly=e.clientY; mCanvas.classList.add('drag'); mCanvas.setPointerCapture(e.pointerId);
+    });
+    mCanvas.addEventListener('pointermove',function(e){
+      if(!model.drag) return;
+      model.ry+=(e.clientX-model.lx)*0.009;
+      model.rx+=(e.clientY-model.ly)*0.009;
+      model.rx=Math.max(-1.3,Math.min(1.3,model.rx));
+      model.lx=e.clientX; model.ly=e.clientY; drawModel();
+    });
+    mCanvas.addEventListener('pointerup',function(){ model.drag=false; mCanvas.classList.remove('drag'); });
+    mCanvas.addEventListener('pointercancel',function(){ model.drag=false; mCanvas.classList.remove('drag'); });
+    mCanvas.addEventListener('wheel',function(e){
+      e.preventDefault();
+      model.zoom=Math.max(.55,Math.min(1.9,model.zoom - e.deltaY*0.0012));
+      $('#modelZoom').value=String(model.zoom); drawModel();
+    },{passive:false});
+    renderModelChips();
+    syncModelInfo();
+    drawModel();
+    function selectModelFromHash(){
+      var k=(location.hash||'').replace(/^#/,'');
+      if(k && models[k] && k!==model.key) setModel(k);
+    }
+    selectModelFromHash();
+    window.addEventListener('hashchange',selectModelFromHash);
+    if($('#modelSave')) $('#modelSave').addEventListener('click',function(){
+      var m=models[model.key];
+      LabNotebook.add({lab:'模型工具',experiment:m.name,summary:m.kind+'；'+(m.geometry||'')+'；'+(m.polarity||'')+'；键角 '+(m.angle?m.angle[3]:'—')+'；'+(m.length||'')});
+    });
+  }
+
+  LabNotebook.init();
+  try{ if(window.parent!==window) window.parent.postMessage({type:'lab-prototype-ready',version:'0.2.0'},'*'); }catch(e){}
+})();
+})();
