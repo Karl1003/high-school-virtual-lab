@@ -277,12 +277,13 @@
     $('#rxTerms').innerHTML=rx.terms.map(function(t){
       return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
     }).join('');
-    $('#rxLegend').innerHTML='<span>旧键 / 反应物</span><span>新键 / 生成物</span>';
+    $('#rxLegend').innerHTML='<span><i class="dot" style="background:#becddc"></i>旧键 / 反应物</span><span><i class="dot" style="background:#7ee787"></i>新键 / 生成物</span>';
   }
   function setRxStep(step){
     rxState.step=Math.max(0,Math.min(3,step));
     $('#rxStep').value=String(rxState.step);
     $('#rxState').textContent=rxState.step===3?'已完成':'阶段 '+rxState.step+' / 3';
+    T.setFlow('reactionFlow', rxState.step, rxState.step);
     drawRx();
   }
   function selectRx(i){

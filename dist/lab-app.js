@@ -843,14 +843,24 @@
       }
     })();
     var EN={h2o:'Water (H₂O)',co2:'Carbon dioxide (CO₂)',ch4:'Methane (CH₄)',nh3:'Ammonia (NH₃)',c2h4:'Ethene (C₂H₄)',c2h2:'Ethyne (C₂H₂)',c6h6:'Benzene (C₆H₆)',so2:'Sulfur dioxide (SO₂)',bf3:'Boron trifluoride (BF₃)',diamond:'Diamond (covalent network fragment)'};
+    var CHEM_TERMS={
+      h2o:[{zh:'极性分子',en:'polar molecule',note:'分子中正、负电荷重心不重合，整体显示极性。'},{zh:'V 形分子',en:'bent (V-shaped) molecule',note:'中心原子连两个原子并带孤对电子，分子呈角形。'},{zh:'孤对电子',en:'lone pair',note:'未成键、仍留在中心原子上的一对电子。'}],
+      co2:[{zh:'直线形分子',en:'linear molecule',note:'三个原子共直线，键角 180°。'},{zh:'双键',en:'double bond',note:'两原子间共用两对电子形成的共价键。'},{zh:'非极性分子',en:'nonpolar molecule',note:'结构对称、键偶极相互抵消，整体不显极性。'}],
+      ch4:[{zh:'正四面体形',en:'tetrahedral shape',note:'中心原子居内，四个原子位于正四面体四个顶点。'},{zh:'键角',en:'bond angle',note:'相邻两条共价键在中心原子处所成的夹角。'},{zh:'共价键',en:'covalent bond',note:'原子间通过共用电子对形成的化学键。'}],
+      nh3:[{zh:'三角锥形',en:'trigonal pyramidal',note:'中心原子连三个原子，一侧受孤对电子挤压呈锥状。'},{zh:'孤对电子',en:'lone pair',note:'未成键、仍留在中心原子上的一对电子。'},{zh:'极性分子',en:'polar molecule',note:'正、负电荷重心不重合，整体显示极性。'}],
+      c2h4:[{zh:'平面形分子',en:'planar molecule',note:'分子中各原子共处于同一平面。'},{zh:'σ 键',en:'sigma (σ) bond',note:'沿键轴方向“头碰头”重叠形成、可绕键轴旋转的键。'},{zh:'π 键',en:'pi (π) bond',note:'侧面“肩并肩”重叠形成、不能自由旋转的键，双键含一个 σ 键和一个 π 键。'}],
+      c2h2:[{zh:'直线形分子',en:'linear molecule',note:'四个原子共直线，键角 180°。'},{zh:'三键',en:'triple bond',note:'两原子间共用三对电子，含一个 σ 键和两个 π 键。'}],
+      c6h6:[{zh:'离域大 π 键',en:'delocalized π bond',note:'六个碳原子共同形成、电子在环上离域的 π 键。'},{zh:'芳香烃',en:'aromatic hydrocarbon',note:'含苯环结构、具有芳香性的一类烃。'},{zh:'平面正六边形',en:'planar regular hexagon',note:'六个碳原子共面，碳碳键完全相同，键角 120°。'}],
+      so2:[{zh:'V 形分子',en:'bent (V-shaped) molecule',note:'中心 S 连两个 O 并带孤对电子，分子呈角形。'},{zh:'孤对电子',en:'lone pair',note:'未成键、仍留在中心原子上的一对电子。'},{zh:'极性分子',en:'polar molecule',note:'正、负电荷重心不重合，整体显示极性。'}],
+      bf3:[{zh:'平面三角形',en:'trigonal planar',note:'中心原子连三个原子、无孤对电子，三原子共面成三角形。'},{zh:'缺电子分子',en:'electron-deficient molecule',note:'中心原子最外层电子未达 8 电子稳定结构的分子。'}],
+      diamond:[{zh:'共价晶体',en:'covalent crystal',note:'原子间以共价键形成空间网状结构的晶体。'},{zh:'共价网状结构',en:'covalent network',note:'原子通过共价键连成三维网状，硬度大、熔点高。'}],
+      nacl:[{zh:'离子晶体',en:'ionic crystal',note:'由阴、阳离子通过离子键按一定规则排列形成的晶体。'},{zh:'离子键',en:'ionic bond',note:'阴、阳离子间的静电作用。'},{zh:'配位数',en:'coordination number',note:'一个离子周围最近且等距的相反电荷离子数目。'}]
+    };
     Object.keys(models).forEach(function(k){
       var m=models[k];
       if(!m.group) m.group='chem';
       if(!m.en || m.en===m.name) m.en=EN[k]||m.name;
-      if(!m.terms) m.terms=[];
-      if(m.group==='chem' && !m.terms.length){
-        m.terms=[{zh:m.kind,en:m.kind==='共价分子'?'covalent molecule':(m.kind==='离子晶体'?'ionic crystal':(m.kind==='共价晶体'?'covalent crystal':'chemical species')),note:'按成键方式与粒子种类划分的化学结构类别。'}];
-      }
+      if(m.group==='chem' && (!m.terms || !m.terms.length)) m.terms=CHEM_TERMS[k]||[];
     });
     var model={
       key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all'
