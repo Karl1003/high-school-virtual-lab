@@ -785,7 +785,8 @@
     v=Math.max(0,Math.min(20,v));
     var max=25, yTop=54, yBot=318;
     function Y(val){ return yBot-(val/max)*(yBot-yTop); }
-    var yv=Y(v), yEdge=yv-12, cx=270, xScale=310, eyeX=556, eyeDy=68;
+    var yv=Y(v), yEdge=yv-12, cx=270, xScale=310, eyeX=556;
+    var eyeDy=Math.min(68,Math.max(34,Math.min(yv-yTop-28,336-yv)));
     var svg='<svg viewBox="0 0 640 360" class="ll-svg" role="img" aria-label="量筒凹液面读数放大：平视、仰视、俯视示意">'+
       '<rect width="640" height="360" fill="#0d141d"/>'+
       '<text x="28" y="27" fill="#8b9bb0" font-size="13">量筒读数放大 · 10 mL 量筒分度 0.1 mL · 刻度自下而上增大</text>'+
