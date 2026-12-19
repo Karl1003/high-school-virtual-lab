@@ -756,6 +756,91 @@
       ],
       "landing": "v1.5.0 表示法讲堂采用“突出 / 局限 / 易错”对照与“二维表示不能替代三维表示”说明",
       "status": "已观察并落地（v1.5.0 讲堂）"
+    },
+    {
+      "source": "VESTA",
+      "category": "scientific-visualization-software",
+      "url": "https://www.xray.cz/kryst/Vesta_manual.pdf",
+      "localEvidence": "无本地快照（公开手册、VESTA 第 12 章属性说明、中文教学文章观察）",
+      "license": "免费闭源软件；仅观察公开手册 / 论文 / 教学文章，推断交互与数据流，不复制程序 / 图标 / 晶体文件",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "球棍/空间填充/多面体/线框/棒状/位移椭球显示分类",
+        "键样式：单色/双色圆柱、颜色线、渐变线、点线、虚线",
+        "晶胞 / 超胞重复与半透明晶面",
+        "配位多面体（中心原子邻居凸包）与点击读距离/键角/配位数",
+        "多模型叠加与表面叠加"
+      ],
+      "landing": "v1.6.0 行为推断：分数坐标 + 晶胞矩阵 + 对称操作 → 超胞；邻居搜索 + 距离阈值 → 键/配位；多面体为邻居凸包 + 半透明 + 边高亮；已落地 2D 电子式/结构式与分层绘制，候选落地 NaCl 晶胞框与八面体配位多面体",
+      "status": "已观察并部分落地（v1.5.0 表示法 + v1.6.0 推断）"
+    },
+    {
+      "source": "ChemDraw",
+      "category": "structure-drawing-software",
+      "url": "https://chem.beloit.edu/classes/programs/ChemDraw_21_manual.pdf",
+      "localEvidence": "无本地快照（ChemDraw 21.0 User Guide、J Chem Educ 2019 教学文章、Chemistry LibreTexts Lewis 结构步骤观察）",
+      "license": "商业软件；仅观察公开手册与教学论文，借鉴 Lewis 点式 / 键线式双表示与价态校验思路，不复制模板库 / 界面资源 / 代码",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "Lewis 点式与骨架/键线式作为同一连接图的两种渲染",
+        "价态 / 八隅体校验与结构警告",
+        "模板库与 2D Clean Up 布局",
+        "同一分子多写法练习"
+      ],
+      "landing": "v1.6.0 落地二维电子式（Lewis 点式）与结构式（短线）双样式；不采用自动 Lewis 推断，10 个高频对象使用人工核对本地数据；讲堂说明电子式/结构式/结构简式区别与 2D 局限",
+      "status": "已观察并落地（v1.6.0 二维电子式/结构式）"
+    },
+    {
+      "source": "PyMOL",
+      "category": "molecular-visualization-software",
+      "url": "https://wiki.pymol.org/images/7/77/PymolRef.pdf",
+      "localEvidence": "无本地快照（PyMOL Reference Card、Beginner’s Guide、蛋白表面/静电势文章观察）",
+      "license": "开源/教育许可按版本核对；仅借鉴选择集 + 多表示 + 透明图层 + 静电势配色，不复制代码 / 结构数据",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "按原子选择分别 show/hide sticks/spheres/lines/cartoon/ribbon/surface",
+        "同一结构混合局部原子细节与整体 cartoon",
+        "透明表面与 APBS 静电势配色（负红 / 中性白 / 正蓝）",
+        "click 选择与读数"
+      ],
+      "landing": "v1.5.0 叠层模型采用“半透明体积 + 内部骨架”双绘制通道；v1.6.0 二维电子式按层绘制并继承元素配色；候选官能团高亮 / 其余淡化、静电势表面（高成本暂缓）",
+      "status": "已观察并部分落地（v1.5.0 / v1.6.0）"
+    },
+    {
+      "source": "VMD",
+      "category": "molecular-visualization-software",
+      "url": "https://www.ks.uiuc.edu/Research/vmd/vmd-1.8.7/ug.pdf",
+      "localEvidence": "无本地快照（VMD User’s Guide 1.8.7 观察）",
+      "license": "按版本核对；仅借鉴按选择创建多 representation、材质/透明与着色方式分离，不复制代码 / 数据",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "同一结构多个 representation 并存（lines / tube / licorice / VDW / CPK / QuickSurf）",
+        "按选择独立设置 drawing method、coloring method、material",
+        "透明表面与分层显示"
+      ],
+      "landing": "表示法与元素配色解耦（换表示法不改元素色）；v1.6.0 二维视图分层绘制并继承元素色；候选“选中官能团高亮 + 其余淡化”的选择层",
+      "status": "已观察并部分落地（v1.5.0 / v1.6.0）"
+    },
+    {
+      "source": "OVITO",
+      "category": "scientific-visualization-software",
+      "url": "https://www.ovito.org/docs/current/python/modules/ovito_modifiers.html",
+      "localEvidence": "无本地快照（OVITO Python Reference 3.18、CutoffNeighborFinder、Modifiers 索引观察）",
+      "license": "开源（具体版本许可需核对）；仅借鉴非破坏性 modifier 管线、cutoff 邻居搜索与配位多面体概念，不复制代码",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "非破坏性数据管线（Replicate / Slice / CreateBonds / CoordinationPolyhedra / ConstructSurfaceMesh / PTM / CNA）",
+        "CutoffNeighborFinder 按截断半径找邻居",
+        "配位多面体 = 邻居凸包，可设表面透明与边高亮",
+        "CNA/PTM 晶体结构识别（高中暂不需要）"
+      ],
+      "landing": "NaCl 晶格用固定最近邻距离 d=step 判定离子连接，等价于固定 cutoff 邻居搜索；v1.6.0 延续距离判定；候选配位数/最近邻距离读数、NaCl 八面体配位多面体与晶胞框",
+      "status": "已观察并部分落地（v1.6.0 推断）"
     }
   ],
   "professionalTools": [
@@ -805,7 +890,7 @@
       "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."
     }
   ],
-  "version": "0.8",
+  "version": "0.9",
   "docs": [
     {
       "source": "逆向拆解-v1.0.0-多轨迹对照与交互读数.md",
@@ -824,6 +909,12 @@
       "category": "reverse-engineering-note",
       "localEvidence": "专题2.0/逆向拆解-分子多表征与表示法讲堂-20261219.md",
       "reuse": "NGL / 3Dmol.js / Mol* / Avogadro / CineMol / Jmol 指南 / PhET Build a Molecule / TeachEngineering 的分子多表征观察；v1.5.0 落地四表示法切换与表示法讲堂"
+    },
+    {
+      "source": "逆向拆解-专业科研软件行为推断与二维电子式-20261219.md",
+      "category": "reverse-engineering-note",
+      "localEvidence": "专题2.0/逆向拆解-专业科研软件行为推断与二维电子式-20261219.md",
+      "reuse": "VESTA / ChemDraw / PyMOL / VMD / OVITO 等专业科研软件公开资料观察与 clean-room 行为/实现推断；v1.6.0 落地二维电子式/结构式双样式、离子化合物电子式与讲堂对照表扩展；登记晶胞框/八面体/配位数/官能团高亮候选"
     }
   ]
 }

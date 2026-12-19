@@ -71,6 +71,12 @@
             <button class="btn small rep-btn" data-rep="space" aria-pressed="false" title="比例模型 Space-filling：看原子相对大小与占位（快捷键 2）">比例</button>
             <button class="btn small rep-btn" data-rep="stick" aria-pressed="false" title="棍状模型 Stick：看共价键骨架（快捷键 3）">棍状</button>
             <button class="btn small rep-btn" data-rep="overlay" aria-pressed="false" title="叠层模型 Overlay：半透明比例模型 + 内部球棍（快捷键 4）">叠层</button>
+            <button class="btn small rep-btn" data-rep="lewis" aria-pressed="false" title="电子式 / 结构式（2D）：看最外层电子、共用电子对与孤对（快捷键 5）">电子式</button>
+          </div>
+          <div class="rep-switch lewis-style" id="lewisStyleSwitch" role="group" aria-label="二维表示样式" hidden>
+            <span class="rep-label">二维</span>
+            <button class="btn small primary on" data-lewis="dot" aria-pressed="true" title="电子式（Lewis 点式）：用黄点表示最外层电子">电子式</button>
+            <button class="btn small" data-lewis="line" aria-pressed="false" title="结构式：用短线表示共价键（双键 2 条、三键 3 条）">结构式</button>
           </div>
           <button class="btn small" id="modelAngle">显示键角/键长</button>
           <button class="btn small" id="modelLone">显示孤对电子</button>
@@ -80,7 +86,7 @@
           <label class="note" style="display:flex;align-items:center;gap:7px">缩放
             <input type="range" id="modelZoom" min="0.55" max="1.9" value="1" step="0.01" aria-label="模型缩放比例" style="width:110px">
           </label>
-        <p class="note" id="modelCanvasHint" style="margin:8px 0 0"><b>鼠标移入画布后</b>：滚轮缩放 · 拖动旋转 · 双击复位（鼠标移出画布，滚轮恢复页面滚动）；<b>键盘</b>：方向键旋转 · +/− 缩放 · 空格 自动旋转 · R 复位 · 1–4 切换表示法（球棍/比例/棍状/叠层）；<b>触屏</b>：双指捏合缩放 · 单指拖动旋转；物理 2.5D 电场模型可拖动探针读 E、φ、F、Ep。</p>
+        <p class="note" id="modelCanvasHint" style="margin:8px 0 0"><b>鼠标移入画布后</b>：滚轮缩放 · 拖动旋转 · 双击复位（鼠标移出画布，滚轮恢复页面滚动）；<b>键盘</b>：方向键旋转 · +/− 缩放 · 空格 自动旋转 · R 复位 · 1–5 切换表示法（球棍/比例/棍状/叠层/电子式）；<b>触屏</b>：双指捏合缩放 · 单指拖动旋转；物理 2.5D 电场模型可拖动探针读 E、φ、F、Ep。</p>
         </div>
         <div class="model-params" id="modelParams" hidden></div>
       </div>
@@ -106,6 +112,7 @@
             <div class="rep-row" data-rep="space" role="row"><b>比例 Space-filling</b><span>原子相对大小、占位外形</span><span>遮挡键与键角</span></div>
             <div class="rep-row" data-rep="stick" role="row"><b>棍状 Stick</b><span>共价键骨架、环与支链</span><span>不表示原子体积</span></div>
             <div class="rep-row" data-rep="overlay" role="row"><b>叠层 Overlay</b><span>占位与内部骨架对应</span><span>半透明仅为示意</span></div>
+            <div class="rep-row" data-rep="lewis" role="row"><b>电子式 / 结构式 2D</b><span>最外层电子、共用对/孤对、连接顺序</span><span>不表示键角与空间构型</span></div>
           </div>
           <p class="note rep-more" id="repMore" style="margin:8px 0 0">其他表示：<b>结构式 / 结构简式</b>看连接顺序，<b>电子式</b>看最外层电子与孤对，<b>晶体</b>看晶格重复排列；三维表示法侧重空间构型与原子相对大小，不能互相替代。</p>
         </div>

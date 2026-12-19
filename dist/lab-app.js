@@ -1102,26 +1102,74 @@
       if(m.group==='chem' && (!m.terms || !m.terms.length)) m.terms=CHEM_TERMS[k]||[];
     });
     var model={
-      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, showPolar:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
+      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', lewisStyle:'dot', showAngle:false, showLone:false, showPolar:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
     };
     var REP_INFO={
       ball:{short:'球棍模型',title:'球棍模型 · Ball-and-stick',text:'用小球表示原子、短棍表示共价键（双键画两根棍、三键画三根棍）；原子不按真实半径比例绘制。',focus:'原子间连接顺序、键角与空间构型（V 形、直线形、正四面体形、平面三角形等）。',limit:'小球大小不代表真实原子半径，不能据此比较原子大小或分子体积；多个原子重叠时容易遮挡。'},
       space:{short:'比例模型',title:'比例模型 · Space-filling (CPK)',text:'按范德华半径把每个原子画成彼此重叠的球，球与球的交叠反映原子实际占据的空间范围。',focus:'原子相对大小、分子真实占位与整体外形轮廓；比较 H、C、O 等原子在空间中的占比。',limit:'球互相遮挡，化学键和键角不易看清；球半径来自范德华半径（不是电子云边界），颜色只表示元素种类。'},
       stick:{short:'棍状模型',title:'棍状模型 · Stick / licorice',text:'保留共价键骨架：用粗棍表示键，并按两端元素着色；原子只保留小端点与元素符号。',focus:'共价键骨架、成键方向、键角、环与支链的连接方式；适合看有机物的碳骨架。',limit:'不表示原子体积和真实占位，不能用于比较原子大小；H 原子在很多软件中会被省略，本页保留端点符号。'},
-      overlay:{short:'叠层模型',title:'叠层模型 · Translucent overlay',text:'外层是半透明的比例模型（按范德华半径的球），内部叠加球棍模型（小球 + 短棍），把“占位”和“成键骨架”放在同一视角下对照。',focus:'外层真实占位与内部共价骨架如何对应；理解“同一个分子，两种表示法各看什么”。',limit:'半透明球只是教学示意，不是电子云或真实边界；内外层重叠处需旋转模型才能看清成键方向。'}
+      overlay:{short:'叠层模型',title:'叠层模型 · Translucent overlay',text:'外层是半透明的比例模型（按范德华半径的球），内部叠加球棍模型（小球 + 短棍），把“占位”和“成键骨架”放在同一视角下对照。',focus:'外层真实占位与内部共价骨架如何对应；理解“同一个分子，两种表示法各看什么”。',limit:'半透明球只是教学示意，不是电子云或真实边界；内外层重叠处需旋转模型才能看清成键方向。'},
+      lewis:{short:'电子式',title:'电子式 / 结构式 · Lewis dot & structural formula',text:'二维视图：电子式用元素符号和黄点表示最外层电子——成键两原子之间画共用电子对，未成键的最外层电子画成孤对；结构式用短线代替共用电子对表示共价键。',focus:'最外层电子数、共用电子对与孤对电子；8 电子稳定结构、缺电子分子（BF₃）与离子化合物（NaCl）的电子式书写。',limit:'只表示电子与成键关系，不表示键角、空间构型和原子真实大小；结构式不标孤对，结构简式进一步省略单键，三种写法不要混用。'}
     };
+    var LEWIS={
+      h2o:{atoms:[{e:'O',x:0,y:.18},{e:'H',x:-.82,y:-.38},{e:'H',x:.82,y:-.38}],bonds:[[0,1,1],[0,2,1]],lone:[{a:0,ang:58},{a:0,ang:122}]},
+      co2:{atoms:[{e:'O',x:-1.15,y:0},{e:'C',x:0,y:0},{e:'O',x:1.15,y:0}],bonds:[[0,1,2],[1,2,2]],lone:[{a:0,ang:120},{a:0,ang:240},{a:2,ang:60},{a:2,ang:300}]},
+      ch4:{atoms:[{e:'C',x:0,y:0},{e:'H',x:0,y:.95},{e:'H',x:-.95,y:0},{e:'H',x:.95,y:0},{e:'H',x:0,y:-.95}],bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],lone:[]},
+      nh3:{atoms:[{e:'N',x:0,y:.28},{e:'H',x:-.86,y:-.36},{e:'H',x:.86,y:-.36},{e:'H',x:0,y:-.95}],bonds:[[0,1,1],[0,2,1],[0,3,1]],lone:[{a:0,ang:90}]},
+      c2h4:{atoms:[{e:'C',x:-.55,y:0},{e:'C',x:.55,y:0},{e:'H',x:-1.35,y:.72},{e:'H',x:-1.35,y:-.72},{e:'H',x:1.35,y:.72},{e:'H',x:1.35,y:-.72}],bonds:[[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]],lone:[]},
+      c2h2:{atoms:[{e:'H',x:-1.55,y:0},{e:'C',x:-.55,y:0},{e:'C',x:.55,y:0},{e:'H',x:1.55,y:0}],bonds:[[0,1,1],[1,2,3],[2,3,1]],lone:[]},
+      c6h6:(function(){
+        var atoms=[],bonds=[],i,rad;
+        for(i=0;i<6;i++){ rad=(90-i*60)*Math.PI/180; atoms.push({e:'C',x:Math.cos(rad)*.92,y:Math.sin(rad)*.92}); }
+        for(i=0;i<6;i++){ rad=(90-i*60)*Math.PI/180; atoms.push({e:'H',x:Math.cos(rad)*1.62,y:Math.sin(rad)*1.62}); }
+        for(i=0;i<6;i++) bonds.push([i,(i+1)%6,i%2===0?2:1]);
+        for(i=0;i<6;i++) bonds.push([i,6+i,1]);
+        return {atoms:atoms,bonds:bonds,lone:[]};
+      })(),
+      so2:{atoms:[{e:'S',x:0,y:.2},{e:'O',x:-.95,y:-.34},{e:'O',x:.95,y:-.34}],bonds:[[0,1,2],[0,2,2]],lone:[{a:0,ang:90},{a:1,ang:150},{a:1,ang:270},{a:2,ang:30},{a:2,ang:270}]},
+      bf3:{atoms:[{e:'B',x:0,y:0},{e:'F',x:0,y:1.05},{e:'F',x:-.91,y:-.525},{e:'F',x:.91,y:-.525}],bonds:[[0,1,1],[0,2,1],[0,3,1]],lone:[{a:1,ang:30},{a:1,ang:90},{a:1,ang:150},{a:2,ang:150},{a:2,ang:210},{a:2,ang:270},{a:3,ang:30},{a:3,ang:270},{a:3,ang:330}]},
+      nacl:{ionic:true,cation:'Na⁺',anion:'Cl',anionLone:4}
+    };
+    Object.keys(LEWIS).forEach(function(k){ if(models[k]) models[k].lewis=LEWIS[k]; });
     function syncRepUI(){
-      var m=models[model.key], sw=$('#modelRepSwitch'), card=$('#repExplainCard');
+      var m=models[model.key], sw=$('#modelRepSwitch'), card=$('#repExplainCard'), styleSw=$('#lewisStyleSwitch');
       var molecular=!m.custom;
       if(sw) sw.hidden=!molecular;
       if(card) card.hidden=!molecular;
-      if(!molecular) return;
-      if(!REP_INFO[model.mode]) model.mode='ball';
+      if(!molecular){
+        if(styleSw) styleSw.hidden=true;
+        var hc=$('#modelCanvasHint'); if(hc && hc.dataset.baseHint) hc.innerHTML=hc.dataset.baseHint;
+        var lgc=$('#modelLegend'); if(lgc) lgc.style.display='';
+        return;
+      }
+      if(!REP_INFO[model.mode] || (model.mode==='lewis' && !m.lewis)) model.mode='ball';
       $$('#modelRepSwitch .rep-btn').forEach(function(b){
+        if(b.dataset.rep==='lewis') b.hidden=!m.lewis;
         var on=b.dataset.rep===model.mode;
         b.classList.toggle('on',on); b.classList.toggle('primary',on);
         b.setAttribute('aria-pressed',on?'true':'false');
       });
+      var is2d=model.mode==='lewis';
+      if(styleSw) styleSw.hidden=!(is2d && m.lewis && !m.lewis.ionic);
+      $$('#lewisStyleSwitch .btn[data-lewis]').forEach(function(b){
+        var on=b.dataset.lewis===model.lewisStyle;
+        b.classList.toggle('on',on); b.classList.toggle('primary',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      var angleBtn=$('#modelAngle'), loneBtn=$('#modelLone'), polarBtn=$('#modelPolar'), spinBtn=$('#modelSpin');
+      if(angleBtn) angleBtn.disabled=is2d || !(m.angle||m.length);
+      if(loneBtn) loneBtn.disabled=is2d || !(m.lonePairs&&m.lonePairs.length);
+      if(polarBtn) polarBtn.disabled=is2d;
+      if(spinBtn){
+        spinBtn.disabled=is2d;
+        if(is2d && model.spin){ model.spin=false; spinBtn.classList.remove('primary'); cancelAnimationFrame(model.raf); }
+      }
+      var h=$('#modelCanvasHint');
+      if(h){
+        if(!h.dataset.baseHint) h.dataset.baseHint=h.innerHTML;
+        h.innerHTML=is2d?'<b>当前为 2D 电子式 / 结构式</b>：滚轮缩放、双击复位；切换上方球棍/比例/棍状/叠层可看空间构型与原子相对大小。':h.dataset.baseHint;
+      }
+      var lg=$('#modelLegend'); if(lg) lg.style.display=is2d?'none':'';
       var info=REP_INFO[model.mode];
       if($('#repExplainTitle')) $('#repExplainTitle').textContent=info.title;
       if($('#repExplainText')) $('#repExplainText').textContent=info.text;
@@ -1766,6 +1814,100 @@ function sceneGeom(w,h){
       ctx.fillText('有氧呼吸第三阶段：线粒体内膜', w-12, 38);
       ctx.restore();
     }
+    function drawLewis(ctx,w,h,m,style){
+      var L=m.lewis; if(!L) return;
+      var zoom=model.zoom||1, dotR=Math.max(2.6,Math.min(4.4,3.2*Math.sqrt(zoom)));
+      ctx.save();
+      ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      ctx.font='12px "Microsoft YaHei"';
+      ctx.fillStyle='rgba(155,172,194,.92)';
+      ctx.fillText(style==='line'?'2D 结构式 · 短线 = 共价键（双键 2 条、三键 3 条）':'2D 电子式（Lewis 点式）· 每个黄点 = 1 个最外层电子',14,20);
+      ctx.fillStyle='rgba(139,155,176,.78)';
+      ctx.fillText(style==='line'?'结构式不标孤对电子 · 空间构型请切回球棍模型':'共用电子对在两个原子之间 · 孤对电子只属于一个原子 · 2D 不表示空间构型',14,38);
+      function chip(p,text,color,r){
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2);
+        ctx.fillStyle='rgba(11,17,26,.95)'; ctx.fill();
+        ctx.lineWidth=1.6; ctx.strokeStyle=hexA(color,.45); ctx.stroke();
+        ctx.font='700 '+Math.max(13,Math.min(22,r*1.28))+'px "Microsoft YaHei",Consolas,sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=color;
+        ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=4;
+        ctx.fillText(text,p.x,p.y+.5); ctx.restore();
+      }
+      function dots(list,r){
+        ctx.save(); ctx.fillStyle='#ffd166'; ctx.shadowColor='rgba(255,209,102,.4)'; ctx.shadowBlur=4;
+        list.forEach(function(p){ ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill(); });
+        ctx.restore();
+      }
+      if(L.ionic){
+        var aw=Math.max(200,w-80), ah=Math.max(130,h-60-54), sc=Math.max(40,Math.min(aw/3.3,ah/1.75)*zoom);
+        var iox=w/2+10, ioy=60+ah/2;
+        function IP(x,y){ return {x:iox+x*sc,y:ioy-y*sc}; }
+        var cat=IP(-1.05,.05), an=IP(.25,0), lx=iox-.52*sc, rx=iox+1.05*sc, bh=.78*sc, tick=.14*sc;
+        ctx.save(); ctx.strokeStyle='rgba(159,176,196,.9)'; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(lx+tick,ioy-bh); ctx.lineTo(lx,ioy-bh); ctx.lineTo(lx,ioy+bh); ctx.lineTo(lx+tick,ioy+bh); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rx-tick,ioy-bh); ctx.lineTo(rx,ioy-bh); ctx.lineTo(rx,ioy+bh); ctx.lineTo(rx-tick,ioy+bh); ctx.stroke();
+        ctx.fillStyle='#dbe8fa'; ctx.font='700 '+Math.max(18,Math.min(26,sc*.16))+'px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('−',rx+.18*sc,ioy-bh-.02*sc);
+        var cr=Math.max(20,Math.min(26,sc*.14));
+        chip(cat,L.cation,'#b09afc',cr); chip(an,L.anion,'#4ecb8f',cr);
+        var ip=[];
+        [0,90,180,270].forEach(function(ang){
+          var rad=ang*Math.PI/180, c=IP(.25+Math.cos(rad)*.55,Math.sin(rad)*.55);
+          var tx=-Math.sin(rad), ty=-Math.cos(rad), g=Math.max(5,Math.min(8,.038*sc));
+          ip.push({x:c.x+tx*g,y:c.y+ty*g},{x:c.x-tx*g,y:c.y-ty*g});
+        });
+        dots(ip,dotR); ctx.restore(); return;
+      }
+      var lonePts=[];
+      (L.lone||[]).forEach(function(lp){
+        var a=L.atoms[lp.a], rad=lp.ang*Math.PI/180;
+        lonePts.push({x:a.x+Math.cos(rad)*.58,y:a.y+Math.sin(rad)*.58,ang:lp.ang});
+      });
+      var xs=[], ys=[];
+      L.atoms.forEach(function(a){ xs.push(a.x-.28,a.x+.28); ys.push(a.y-.28,a.y+.28); });
+      if(style!=='line') lonePts.forEach(function(p){ xs.push(p.x-.16,p.x+.16); ys.push(p.y-.16,p.y+.16); });
+      var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs), minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
+      var topPad=64, botPad=50, availW=Math.max(180,w-72), availH=Math.max(120,h-topPad-botPad);
+      var s=Math.max(24,Math.min(availW/Math.max(.2,maxX-minX),availH/Math.max(.2,maxY-minY))*zoom);
+      var bcx=(minX+maxX)/2, bcy=(minY+maxY)/2, ox=w/2, oy=topPad+availH/2;
+      function P(x,y){ return {x:ox+(x-bcx)*s,y:oy-(y-bcy)*s}; }
+      if(style==='line'){
+        ctx.save(); ctx.strokeStyle='#dbe8fa'; ctx.lineWidth=Math.max(2,Math.min(3.2,s*.025)); ctx.lineCap='round'; ctx.lineJoin='round';
+        L.bonds.forEach(function(b){
+          var A=L.atoms[b[0]], B=L.atoms[b[1]], p=P(A.x,A.y), q=P(B.x,B.y);
+          var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len, o=b[2];
+          var offs=o===1?[0]:o===2?[-1,1]:[-1,0,1], sp=o===2?Math.max(8,Math.min(12,.06*s)):Math.max(13,Math.min(18,.09*s));
+          offs.forEach(function(k){
+            var dv=k*sp;
+            ctx.beginPath(); ctx.moveTo(p.x+nx*dv,p.y+ny*dv); ctx.lineTo(q.x+nx*dv,q.y+ny*dv); ctx.stroke();
+          });
+        });
+        ctx.restore();
+      }else{
+        var bp=[];
+        L.bonds.forEach(function(b){
+          var A=L.atoms[b[0]], B=L.atoms[b[1]], p=P(A.x,A.y), q=P(B.x,B.y);
+          var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len, nx=-uy, ny=ux, o=b[2];
+          var offs=o===1?[0]:o===2?[-1,1]:[-1,0,1], sp=o===2?Math.max(8,Math.min(12,.06*s)):Math.max(13,Math.min(18,.09*s)), g=Math.max(5,Math.min(8,.038*s));
+          offs.forEach(function(k){
+            var dv=k*sp, mx=(p.x+q.x)/2+nx*dv, my=(p.y+q.y)/2+ny*dv;
+            bp.push({x:mx+ux*g,y:my+uy*g},{x:mx-ux*g,y:my-uy*g});
+          });
+        });
+        lonePts.forEach(function(lp){
+          var c=P(lp.x,lp.y), rad=lp.ang*Math.PI/180, tx=-Math.sin(rad), ty=-Math.cos(rad), g=Math.max(5,Math.min(8,.038*s));
+          bp.push({x:c.x+tx*g,y:c.y+ty*g},{x:c.x-tx*g,y:c.y-ty*g});
+        });
+        dots(bp,dotR);
+      }
+      var ar=Math.max(13,Math.min(20,s*.16));
+      L.atoms.forEach(function(a){
+        var cfg=ATOM[a.e]||{c:'#9fb0c4'}, color=a.e==='C'?'#c7d0db':cfg.c;
+        chip(P(a.x,a.y),a.e,color,ar);
+      });
+      ctx.restore();
+    }
     function drawModel(){
       if(!$('#view-model').classList.contains('on')) return;
       var size=fitCanvas(mCanvas), w=size.w, h=size.h, ctx=mCtx;
@@ -1782,6 +1924,10 @@ function sceneGeom(w,h){
       if(m.custom==='deflect'){ drawDeflect(ctx,w,h); return; }
       if(m.custom==='mito'){ drawMito(ctx,w,h); return; }
       var mode=REP_INFO[model.mode]?model.mode:'ball';
+      if(mode==='lewis'){
+        if(m.lewis){ drawLewis(ctx,w,h,m,(model.lewisStyle==='line'&&!m.lewis.ionic)?'line':'dot'); return; }
+        mode='ball';
+      }
       var cx=w/2, cy=h/2, d=7.5;
       var scale=Math.min(w,h)/4.4*model.zoom;
       var projected=atoms.map(function(a){
@@ -1955,11 +2101,17 @@ function sceneGeom(w,h){
     });
     $('#modelRepSwitch').addEventListener('click',function(e){
       var b=e.target.closest('.rep-btn'); if(!b) return;
-      var rep=b.dataset.rep;
+      var rep=b.dataset.rep, mk=models[model.key];
       if(!REP_INFO[rep] || rep===model.mode) return;
+      if(rep==='lewis' && !mk.lewis) return;
       model.mode=rep;
       syncRepUI();
       drawModel();
+    });
+    $('#lewisStyleSwitch').addEventListener('click',function(e){
+      var b=e.target.closest('.btn[data-lewis]'); if(!b) return;
+      model.lewisStyle=b.dataset.lewis==='line'?'line':'dot';
+      syncRepUI(); drawModel();
     });
     $('#modelAngle').addEventListener('click',function(){
       model.showAngle=!model.showAngle;
@@ -2003,7 +2155,9 @@ function sceneGeom(w,h){
     });
     mCanvas.addEventListener('dblclick',function(){ resetView(); });
     document.addEventListener('keydown',function(e){
-      if(e.target && /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)) return;
+      var tg=e.target&&e.target.tagName?e.target.tagName:'';
+      if(/INPUT|TEXTAREA|SELECT/.test(tg)) return;
+      if(/BUTTON|A/.test(tg) && !(e.key>='1' && e.key<='5')) return;
       if($('#view-model').style.display==='none' || $('#modelView').style.display==='none') return;
       var mk=models[model.key], step=0.09, handled=true;
       if(e.key==='ArrowLeft'){ if(mk.probe||mk.custom) model.sry-=step; else model.ry-=step; }
@@ -2014,11 +2168,11 @@ function sceneGeom(w,h){
       else if(e.key==='-'||e.key==='_'){ model.zoom=Math.max(.55,model.zoom-0.08); $('#modelZoom').value=String(model.zoom); }
       else if(e.key===' '){ $('#modelSpin').click(); }
       else if(e.key==='r'||e.key==='R'){ resetView(); }
-      else if(e.key>='1' && e.key<='4'){
+      else if(e.key>='1' && e.key<='5'){
         if(!mk.custom){
-          var reps=['ball','space','stick','overlay'];
+          var reps=['ball','space','stick','overlay','lewis'];
           var nextRep=reps[Number(e.key)-1];
-          if(nextRep && nextRep!==model.mode){ model.mode=nextRep; syncRepUI(); }
+          if(nextRep && nextRep!==model.mode && (nextRep!=='lewis' || mk.lewis)){ model.mode=nextRep; syncRepUI(); }
         }
       }
       else { handled=false; }

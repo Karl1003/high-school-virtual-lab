@@ -52,6 +52,9 @@
 #modelCanvas{touch-action:none}
 .rep-switch{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:3px 5px 3px 8px;border:1px solid var(--line-soft);border-radius:13px;background:#101720;max-width:100%}
 .rep-switch[hidden]{display:none}
+.rep-btn[hidden]{display:none}
+.lewis-style{border-color:rgba(255,209,102,.38);background:rgba(255,209,102,.06)}
+.lewis-style .rep-btn.on{border-color:rgba(255,209,102,.65);background:rgba(255,209,102,.16);color:#ffe9b8}
 .rep-label{font-size:11px;color:var(--muted);margin-right:1px;white-space:nowrap}
 .rep-btn{padding:4px 8px!important;font-size:12px!important;border-radius:8px!important;min-height:26px}
 .rep-btn.on{border-color:rgba(63,182,168,.65);background:rgba(63,182,168,.16);color:#d7fff7}
