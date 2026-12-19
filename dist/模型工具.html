@@ -42,6 +42,15 @@
       <button class="subtab" id="modelTabPeriodic" role="tab" aria-selected="false">元素周期表</button>
     </div>
     <div id="modelView">
+    <div class="model-topbar">
+      <div class="model-summary" id="modelSummary" aria-live="polite"></div>
+      <form class="model-lookup" id="modelLookupForm" role="search">
+        <label for="modelLookupInput">直达</label>
+        <input id="modelLookupInput" type="text" placeholder="SMILES / 化学式 / 名称，如 O=C=O、甲烷" title="支持 SMILES、化学式、中英文名；本地结构表收录 11 个化学模型，未命中不猜测结构" autocomplete="off" spellcheck="false" aria-describedby="modelLookupMsg">
+        <button class="btn small" id="modelLookupBtn" type="submit">查结构</button>
+      </form>
+    </div>
+    <p class="note" id="modelLookupMsg" role="status"></p>
     <div class="model-groups" id="modelGroups" role="tablist" aria-label="模型分组">
       <button class="model-chip on" data-group="all">全部</button>
       <button class="model-chip" data-group="chem">化学 · 分子与晶体</button>
@@ -117,6 +126,10 @@
           <div class="card-head"><h2>原子托盘</h2><span class="pill">点击原子加入</span></div>
           <div class="atom-palette" id="atomPalette"></div>
           <div class="card soft" style="margin-top:12px">
+            <h3>价键自检 · Valence check</h3>
+            <p class="note" id="buildValence" style="margin:0" aria-live="polite"></p>
+          </div>
+          <div class="card soft" style="margin-top:12px">
             <h3>当前目标</h3>
             <p id="buildTarget" style="margin:0"></p>
             <p class="note" id="buildHint" style="margin:6px 0 0"></p>
@@ -124,7 +137,7 @@
           </div>
           <div class="card soft" style="margin-top:12px">
             <h3>拼分子规则</h3>
-            <p class="note" style="margin:0">从原子托盘选择元素，按目标物质的化学式组成拼出物质；原子种类和个数全部正确即匹配成功，可一键跳转到该物质的三维模型。先练“组成”，再看“空间构型”——注意化学式下标表示每个分子中的原子个数，NaCl 则表示离子个数比 1:1。</p>
+            <p class="note" style="margin:0">从原子托盘选择元素，按目标物质的化学式组成拼出物质；原子种类和个数全部正确即匹配成功，可一键跳转到该物质的三维模型。托盘上的“价键数”表示该原子通常形成的共价键数（H 1、O 2、N 3、C 4、B 3、F/Cl 1）；超出目标组成或没有成键位的原子会被拒绝，并说明原因与改法。先练“组成”，再看“空间构型”——注意化学式下标表示每个分子中的原子个数，NaCl 则表示离子个数比 1:1。</p>
           </div>
         </div>
       </div>

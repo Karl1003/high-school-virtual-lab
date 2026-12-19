@@ -924,6 +924,71 @@
       diamond:{formula:'C（结构片段）',mw:'12.01 / 每个 C',smiles:''},
       nacl:{formula:'NaCl',mw:'58.44',smiles:'[Na+].[Cl-]'}
     };
+    var MODEL_ALIASES={
+      h2o:['O','H2O','H₂O','[H]O[H]','water','水','水分子'],
+      co2:['O=C=O','CO2','CO₂','carbon dioxide','二氧化碳'],
+      ch4:['C','CH4','CH₄','methane','甲烷'],
+      nh3:['N','NH3','NH₃','ammonia','氨','氨分子'],
+      c2h4:['C=C','C2H4','C₂H₄','ethene','ethylene','乙烯'],
+      c2h2:['C#C','C2H2','C₂H₂','ethyne','acetylene','乙炔'],
+      c6h6:['c1ccccc1','C1=CC=CC=C1','C6H6','C₆H₆','benzene','苯'],
+      so2:['O=S=O','SO2','SO₂','sulfur dioxide','二氧化硫'],
+      bf3:['FB(F)F','B(F)(F)F','BF3','BF₃','boron trifluoride','三氟化硼'],
+      diamond:['diamond','金刚石','金刚石（结构片段）'],
+      nacl:['[Na+].[Cl-]','[Na+][Cl-]','NaCl','nacl','sodium chloride','氯化钠','氯化钠晶体']
+    };
+    function bindSmilesCopy(root){
+      if(!root) return;
+      root.querySelectorAll('.smiles-copy').forEach(function(btn){
+        if(btn.dataset.copyBound) return;
+        btn.dataset.copyBound='1';
+        btn.addEventListener('click',function(){
+          var val=btn.dataset.smiles;
+          function done(){ var old=btn.textContent; btn.textContent='已复制'; setTimeout(function(){ if(btn.isConnected) btn.textContent=old; },1500); }
+          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(val).then(done).catch(function(){ fallback(); }); } else { fallback(); }
+          function fallback(){
+            var ta=document.createElement('textarea'); ta.value=val; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); done(); }catch(err){} ta.remove();
+          }
+        });
+      });
+    }
+    var modelLookupIndex=(function(){
+      var exact={}, lower={};
+      function add(tok,key){ if(tok===undefined||tok===null) return; var s=String(tok).trim(); if(!s) return; exact[s]=key; lower[s.toLowerCase()]=key; }
+      Object.keys(models).forEach(function(k){
+        add(k,k); add(models[k].name,k); add(models[k].en,k);
+        (MODEL_ALIASES[k]||[]).forEach(function(t){ add(t,k); });
+      });
+      return {exact:exact,lower:lower};
+    })();
+    function findModelKey(raw){
+      var s=String(raw||'').trim();
+      if(!s) return null;
+      if(modelLookupIndex.exact[s]) return modelLookupIndex.exact[s];
+      if(modelLookupIndex.lower[s.toLowerCase()]) return modelLookupIndex.lower[s.toLowerCase()];
+      return null;
+    }
+    function handleModelLookup(){
+      var inp=$('#modelLookupInput'), msg=$('#modelLookupMsg');
+      if(!inp||!msg) return;
+      var raw=inp.value.trim();
+      if(!raw){ msg.textContent='请输入 SMILES、化学式或名称（例如 O=C=O、c1ccccc1、甲烷）。'; msg.className='note bad'; return; }
+      var key=findModelKey(raw);
+      if(key){
+        var m=models[key], st=MODEL_STRUCT[key];
+        msg.textContent='已命中：'+raw+' → '+m.name+(st&&st.formula?'（'+st.formula+(st.smiles?' · SMILES '+st.smiles:'')+'）':'')+'；本地结构表直读，未调用外部解析器。';
+        msg.className='note ok';
+        if(window.ModelSelect && window.ModelSelect(key)){ /* 由模型页统一处理分组与渲染 */ }
+        else if(window.ModelLab && window.ModelLab.openModel) window.ModelLab.openModel(key);
+        else { var chip=document.querySelector('#modelChips .model-chip[data-key="'+key+'"]'); if(chip) chip.click(); }
+      }else{
+        msg.textContent='本地模型库未收录「'+raw+'」：不会猜测结构。请核对输入，或复制 SMILES 到 RDKit / ChemDraw 校验后再查。';
+        msg.className='note bad';
+      }
+    }
+    var lookupForm=$('#modelLookupForm');
+    if(lookupForm) lookupForm.addEventListener('submit',function(e){ e.preventDefault(); handleModelLookup(); });
     function syncModelInfo(){
       var m=models[model.key];
       if(m.params) m.params.forEach(function(p){ if(typeof model.params[p.key]==='undefined') model.params[p.key]=p.value; });
@@ -963,17 +1028,22 @@
         if(st.smiles) info.push('<span>结构编码（SMILES）</span><span><code>'+st.smiles+'</code> <button type="button" class="smiles-copy" data-smiles="'+st.smiles+'">复制</button> <span class="note">结构输入，不同于名称；可粘贴到 RDKit / ChemDraw 等工具回读结构</span></span>');
       }
       $('#modelInfo').innerHTML=info.join('');
-      $('#modelInfo').querySelectorAll('.smiles-copy').forEach(function(btn){
-        btn.addEventListener('click',function(){
-          var val=btn.dataset.smiles;
-          function done(){ btn.textContent='已复制'; setTimeout(function(){ if(btn.isConnected) btn.textContent='复制'; },1500); }
-          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(val).then(done).catch(function(){ fallback(); }); } else { fallback(); }
-          function fallback(){
-            var ta=document.createElement('textarea'); ta.value=val; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
-            try{ document.execCommand('copy'); done(); }catch(err){} ta.remove();
-          }
-        });
-      });
+      bindSmilesCopy($('#modelInfo'));
+      var ms=$('#modelSummary');
+      if(ms){
+        var sParts=['<span class="ms-item">'+m.kind+'</span>'];
+        if(st){
+          sParts.push('<span class="ms-item">'+st.formula+'</span>');
+          sParts.push('<span class="ms-item">Mᵣ '+st.mw+'</span>');
+          if(st.smiles) sParts.push('<span class="ms-item"><code>'+st.smiles+'</code> <button type="button" class="smiles-copy" data-smiles="'+st.smiles+'" aria-label="复制 SMILES '+st.smiles+'">复制</button></span>');
+          else sParts.push('<span class="ms-item">结构片段 · 无 SMILES</span>');
+        }else{
+          if(m.geometry) sParts.push('<span class="ms-item">'+m.geometry+'</span>');
+          sParts.push('<span class="ms-item">非分子结构模型</span>');
+        }
+        ms.innerHTML=sParts.join('');
+        bindSmilesCopy(ms);
+      }
       $('#modelTerms').innerHTML=(m.terms||[]).map(function(t){
         return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
       }).join('') || '<p class="note" style="margin:0">通用化学术语见实验速查与术语括号注。</p>';
@@ -1707,8 +1777,23 @@ function sceneGeom(w,h){
     drawModel();
     function selectModelFromHash(){
       var k=(location.hash||'').replace(/^#/,'');
-      if(k && models[k] && k!==model.key) setModel(k);
+      if(!k || !models[k]) return;
+      if(model.group!=='all' && models[k].group!==model.group){
+        model.group='all';
+        $$('#modelGroups .model-chip').forEach(function(x){ x.classList.toggle('on',x.dataset.group==='all'); });
+        renderModelChips();
+      }
+      if(k!==model.key) setModel(k);
     }
+    window.ModelSelect=function(k){
+      if(!models[k]) return false;
+      if(model.group!=='all' && models[k].group!==model.group){
+        model.group='all';
+        $$('#modelGroups .model-chip').forEach(function(x){ x.classList.toggle('on',x.dataset.group==='all'); });
+      }
+      setModel(k);
+      return true;
+    };
     selectModelFromHash();
     window.addEventListener('hashchange',selectModelFromHash);
     if($('#modelInfo')) $('#modelInfo').addEventListener('click',function(e){
