@@ -2,19 +2,25 @@
   'use strict';
   if(!document.getElementById('phy-circuit') || !document.getElementById('circCanvas')) return;
   var T=window.LabTools, $=T.$, cv=$('#circCanvas'), ctx=cv.getContext('2d');
-  var st={E:3,R1:10,R2:20,mode:'series',closed:false,target:'R1',rows:[],phase:0};
+  var st={E:3,R1:10,R2:20,r:0,mode:'series',closed:false,target:'R1',rows:[],phase:0};
   var timer=null;
 
   function calc(){
-    var R1=st.R1, R2=st.R2, E=st.E, Rtot, I=0, U1=0, U2=0, I1=0, I2=0;
+    var R1=st.R1, R2=st.R2, E=st.E, r=st.r||0, Rext, Rtot, I=0, Uterm=0, U1=0, U2=0, I1=0, I2=0;
     if(st.mode==='series'){
-      Rtot=R1+R2;
-      if(st.closed){ I=E/Rtot; U1=I*R1; U2=I*R2; I1=I; I2=I; }
+      Rext=R1+R2;
     }else{
-      Rtot=1/(1/R1+1/R2);
-      if(st.closed){ U1=E; U2=E; I1=E/R1; I2=E/R2; I=E/Rtot; }
+      Rext=1/(1/R1+1/R2);
     }
-    return {Rtot:Rtot,I:I,U1:U1,U2:U2,I1:I1,I2:I2,Uv:st.target==='R1'?U1:U2};
+    Rtot=Rext+r;
+    if(st.closed){
+      I=E/Rtot; Uterm=E-I*r;
+      if(st.mode==='series'){ U1=I*R1; U2=I*R2; I1=I; I2=I; }
+      else { U1=Uterm; U2=Uterm; I1=Uterm/R1; I2=Uterm/R2; }
+    }else{
+      Uterm=E;
+    }
+    return {Rext:Rext,r:r,Rtot:Rtot,I:I,U1:U1,U2:U2,I1:I1,I2:I2,Uv:st.target==='R1'?U1:U2,Uterm:Uterm,E:E};
   }
   function fmt(v,d){ return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
   function modeName(){ return st.mode==='series'?'串联':'并联'; }
@@ -29,11 +35,11 @@
     var body=$('#circRows');
     $('#circCount').textContent=st.rows.length+' 组';
     if(!st.rows.length){
-      body.innerHTML='<tr><td colspan="9" class="note">闭合开关后点击“记录读数”，至少记录 3 组数据（建议覆盖串联与并联）。</td></tr>';
+      body.innerHTML='<tr><td colspan="10" class="note">闭合开关后点击“记录读数”，至少记录 3 组数据（建议覆盖串联与并联）。</td></tr>';
       return;
     }
     body.innerHTML=st.rows.map(function(r){
-      return '<tr><td>'+r.n+'</td><td>'+r.mode+'</td><td>'+fmt(r.E,1)+'</td><td>'+r.R1+'</td><td>'+r.R2+'</td><td>'+fmt(r.Rtot,2)+'</td><td>'+fmt(r.I,3)+'</td><td>'+fmt(r.Uv,2)+'</td><td>'+fmt(r.U1,2)+' / '+fmt(r.U2,2)+'</td></tr>';
+      return '<tr><td>'+r.n+'</td><td>'+r.mode+'</td><td>'+fmt(r.E,1)+'</td><td>'+fmt(r.r||0,1)+'</td><td>'+r.R1+'</td><td>'+r.R2+'</td><td>'+fmt(r.Rtot,2)+'</td><td>'+fmt(r.I,3)+'</td><td>'+fmt(r.Uv,2)+'</td><td>'+fmt(r.U1,2)+' / '+fmt(r.U2,2)+'</td></tr>';
     }).join('');
   }
   function sync(){
@@ -51,6 +57,8 @@
     $('#circSeries').classList.toggle('primary',st.mode==='series');
     $('#circParallel').classList.toggle('primary',st.mode==='parallel');
     $('#circUVal').textContent=fmt(st.E,1)+' V';
+    $('#circRIntVal').textContent=fmt(c.r,1)+' Ω';
+    $('#circTermVal').textContent='U路 '+fmt(c.Uterm,2)+' V';
     $('#circR1Val').textContent=st.R1+' Ω';
     $('#circR2Val').textContent=st.R2+' Ω';
     var uKey=st.target==='R1'?'U₁（R₁ 两端）':'U₂（R₂ 两端）';
@@ -59,9 +67,17 @@
     if(!st.closed){
       concl='开关断开：电路断路，电流表示数为 0，电压表也无示数；闭合开关后再读数。注意：连接电路时开关必须断开。';
     }else if(st.mode==='series'){
-      concl='串联电路：I = I₁ = I₂ = '+fmt(c.I,2)+' A；U = U₁ + U₂ = '+fmt(st.E,1)+' V；U₁ : U₂ = R₁ : R₂ = '+fmt(c.U1,2)+' : '+fmt(c.U2,2)+'；R总 = R₁ + R₂ = '+fmt(c.Rtot,2)+' Ω。';
+      if(c.r>0){
+        concl='串联电路（含内阻 r = '+fmt(c.r,1)+' Ω）：R外 = R₁ + R₂ = '+fmt(c.Rext,2)+' Ω，R总 = R外 + r = '+fmt(c.Rtot,2)+' Ω；I = E / (R外 + r) = '+fmt(c.I,2)+' A；路端电压 U路 = E − I·r = '+fmt(c.Uterm,2)+' V；U₁ + U₂ = U路 = '+fmt(c.Uterm,2)+' V；U₁ : U₂ = R₁ : R₂ = '+fmt(c.U1,2)+' : '+fmt(c.U2,2)+'。';
+      }else{
+        concl='串联电路：I = I₁ = I₂ = '+fmt(c.I,2)+' A；U = U₁ + U₂ = '+fmt(st.E,1)+' V；U₁ : U₂ = R₁ : R₂ = '+fmt(c.U1,2)+' : '+fmt(c.U2,2)+'；R总 = R₁ + R₂ = '+fmt(c.Rtot,2)+' Ω。';
+      }
     }else{
-      concl='并联电路：U = U₁ = U₂ = '+fmt(st.E,1)+' V；I = I₁ + I₂ = '+fmt(c.I,2)+' A；I₁ : I₂ = R₂ : R₁ = '+fmt(c.I1,2)+' : '+fmt(c.I2,2)+'；1/R总 = 1/R₁ + 1/R₂ → R总 = '+fmt(c.Rtot,2)+' Ω。';
+      if(c.r>0){
+        concl='并联电路（含内阻 r = '+fmt(c.r,1)+' Ω）：R外 = '+fmt(c.Rext,2)+' Ω，R总 = R外 + r = '+fmt(c.Rtot,2)+' Ω；I = E / (R外 + r) = '+fmt(c.I,2)+' A；路端电压 U路 = E − I·r = '+fmt(c.Uterm,2)+' V；U = U₁ = U₂ = U路；I₁ : I₂ = R₂ : R₁ = '+fmt(c.I1,2)+' : '+fmt(c.I2,2)+'。';
+      }else{
+        concl='并联电路：U = U₁ = U₂ = '+fmt(st.E,1)+' V；I = I₁ + I₂ = '+fmt(c.I,2)+' A；I₁ : I₂ = R₂ : R₁ = '+fmt(c.I1,2)+' : '+fmt(c.I2,2)+'；1/R总 = 1/R₁ + 1/R₂ → R总 = '+fmt(c.Rtot,2)+' Ω。';
+      }
     }
     $('#circConclusion').textContent=concl;
     draw();
@@ -113,7 +129,7 @@
     ctx.textAlign='left'; ctx.fillStyle='rgba(159,216,255,.65)'; ctx.font='11px "Microsoft YaHei"';
     ctx.fillText('电路实验板 · '+modeName()+(st.closed?' · 开关闭合':' · 开关断开'),20,24);
     ctx.textAlign='right'; ctx.fillStyle='rgba(139,155,176,.8)'; ctx.font='10px Consolas,monospace';
-    ctx.fillText('I = U / R',w-22,24);
+    ctx.fillText(c.r>0?'I = E / (R + r)':'I = U / R',w-22,24);
     ctx.restore();
 
     /* 导线基础路径 */
@@ -180,6 +196,10 @@
     ctx.fillText('+',L+21,battY-4); ctx.fillText('−',L+21,battY+16);
     ctx.fillStyle='#dbe8f4'; ctx.font='bold 12px Consolas,monospace';
     ctx.fillText('E = '+fmt(st.E,1)+' V',L+22,battY+4);
+    if(c.r>0){
+      ctx.fillStyle='#ffd79a'; ctx.font='10px Consolas,monospace';
+      ctx.fillText('r = '+fmt(c.r,1)+' Ω',L+22,battY+20);
+    }
     ctx.restore();
 
     /* 开关 S */
@@ -253,7 +273,7 @@
     ctx.save();
     ctx.textAlign='center'; ctx.font='10px "Microsoft YaHei"';
     ctx.fillStyle=st.closed?'rgba(169,240,205,.85)':'rgba(255,215,154,.85)';
-    ctx.fillText(st.closed?'电流方向：电源正极 → 外电路 → 电源负极（光点表示常规电流方向）':'开关断开：电路断路，电流表示数为 0',w/2,h-18);
+    ctx.fillText(st.closed?(c.r>0?'电流方向：正极 → 外电路 → 负极 · U路 = '+fmt(c.Uterm,2)+' V':'电流方向：电源正极 → 外电路 → 电源负极（光点表示常规电流方向）'):'开关断开：电路断路，电流表示数为 0',w/2,h-18);
     ctx.restore();
   }
 
@@ -268,9 +288,9 @@
     },80);
   }
   function reset(){
-    st={E:3,R1:10,R2:20,mode:'series',closed:false,target:'R1',rows:[],phase:0};
-    $('#circUInput').value=st.E; $('#circR1Input').value=st.R1; $('#circR2Input').value=st.R2; $('#circTarget').value=st.target;
-    $('#circHint').textContent='先检查电路：开关处于断开状态；闭合开关后读取电流表与电压表示数。';
+    st={E:3,R1:10,R2:20,r:0,mode:'series',closed:false,target:'R1',rows:[],phase:0};
+    $('#circUInput').value=st.E; $('#circR1Input').value=st.R1; $('#circR2Input').value=st.R2; $('#circRIntInput').value=st.r; $('#circTarget').value=st.target;
+    $('#circHint').textContent='先检查电路：开关处于断开状态；默认电池内阻 r = 0（理想电源）。闭合开关后读取电流表与电压表示数。';
     renderRows(); sync();
   }
   function setValue(id,v){ var el=$(id); el.value=v; el.dispatchEvent(new Event('input',{bubbles:true})); }
@@ -294,28 +314,34 @@
     sync();
   });
   $('#circUInput').addEventListener('input',function(e){ st.E=parseFloat(e.target.value); sync(); });
+  $('#circRIntInput').addEventListener('input',function(e){
+    st.r=parseFloat(e.target.value);
+    sync();
+    var c=calc();
+    $('#circHint').textContent=st.r>0?'电池内阻 r = '+fmt(st.r,1)+' Ω：改用闭合电路欧姆定律 I = E / (R外 + r)，路端电压 U路 = E − I·r = '+fmt(c.Uterm,2)+' V。':'电池内阻 r = 0：回到理想电源，路端电压等于电源电压。';
+  });
   $('#circR1Input').addEventListener('input',function(e){ st.R1=parseInt(e.target.value,10); sync(); });
   $('#circR2Input').addEventListener('input',function(e){ st.R2=parseInt(e.target.value,10); sync(); });
   $('#circTarget').addEventListener('change',function(e){ st.target=e.target.value; sync(); });
   $('#circRecord').addEventListener('click',function(){
     if(!st.closed){ $('#circHint').textContent='不能记录：开关断开时电路断路，电流为 0；请先闭合开关。'; return; }
     var c=calc();
-    st.rows.push({n:st.rows.length+1,mode:modeName(),E:st.E,R1:st.R1,R2:st.R2,Rtot:c.Rtot,I:c.I,Uv:c.Uv,U1:c.U1,U2:c.U2,U_I:st.target});
-    $('#circHint').textContent='已记录第 '+st.rows.length+' 组：'+modeName()+'，R总='+fmt(c.Rtot,2)+' Ω，I='+fmt(c.I,2)+' A，U_V='+fmt(c.Uv,2)+' V。';
+    st.rows.push({n:st.rows.length+1,mode:modeName(),E:st.E,r:c.r,R1:st.R1,R2:st.R2,Rtot:c.Rtot,I:c.I,Uv:c.Uv,U1:c.U1,U2:c.U2,Uterm:c.Uterm,U_I:st.target});
+    $('#circHint').textContent='已记录第 '+st.rows.length+' 组：'+modeName()+'，'+(c.r>0?'r='+fmt(c.r,1)+' Ω，':'')+'R总='+fmt(c.Rtot,2)+' Ω，I='+fmt(c.I,2)+' A，U_V='+fmt(c.Uv,2)+' V'+(c.r>0?'，U路='+fmt(c.Uterm,2)+' V':'')+'。';
     renderRows(); sync();
   });
   $('#circCsv').addEventListener('click',function(){
     if(!st.rows.length){ $('#circHint').textContent='暂无数据：闭合开关并记录读数后再导出。'; return; }
-    var lines=['次数,接法,电源电压U/V,R1/Ω,R2/Ω,总电阻R总/Ω,干路电流I/A,电压表示数UV/V,U1/V,U2/V'];
+    var lines=['次数,接法,电源电压U/V,R1/Ω,R2/Ω,总电阻R总/Ω,干路电流I/A,电压表示数UV/V,U1/V,U2/V,电源内阻r/Ω,路端电压U路/V'];
     st.rows.forEach(function(r){
-      lines.push([r.n,r.mode,fmt(r.E,1),r.R1,r.R2,fmt(r.Rtot,2),fmt(r.I,3),fmt(r.Uv,2),fmt(r.U1,2),fmt(r.U2,2)].join(','));
+      lines.push([r.n,r.mode,fmt(r.E,1),r.R1,r.R2,fmt(r.Rtot,2),fmt(r.I,3),fmt(r.Uv,2),fmt(r.U1,2),fmt(r.U2,2),fmt(r.r||0,1),fmt(r.Uterm,2)].join(','));
     });
     T.downloadCsv('欧姆定律-电路实验数据.csv',lines);
   });
   $('#circSave').addEventListener('click',function(){
     if(!st.closed){ $('#circHint').textContent='先闭合开关并读取示数，再保存到记录本。'; return; }
     var c=calc();
-    window.LabNotebook.add({lab:'物理',experiment:'探究电流与电压、电阻的关系（欧姆定律）',summary:modeName()+'；U='+fmt(st.E,1)+' V；R₁='+st.R1+' Ω，R₂='+st.R2+' Ω；R总='+fmt(c.Rtot,2)+' Ω；I='+fmt(c.I,2)+' A；电压表U_V='+fmt(c.Uv,2)+' V'});
+    window.LabNotebook.add({lab:'物理',experiment:'探究电流与电压、电阻的关系（欧姆定律）',summary:modeName()+'；U='+fmt(st.E,1)+' V；r='+fmt(c.r,1)+' Ω；R₁='+st.R1+' Ω，R₂='+st.R2+' Ω；R总='+fmt(c.Rtot,2)+' Ω；I='+fmt(c.I,2)+' A；电压表U_V='+fmt(c.Uv,2)+' V；路端电压U路='+fmt(c.Uterm,2)+' V'});
   });
   $('#circReset').addEventListener('click',function(){ reset(); $('#circHint').textContent='已重置电路实验台：开关断开，默认 3.0 V / 10 Ω / 20 Ω 串联。'; });
   window.addEventListener('resize',function(){ draw(); });

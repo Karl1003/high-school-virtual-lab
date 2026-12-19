@@ -10,4 +10,7 @@
 .circ-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .circ-actions .btn{flex:1 1 calc(50% - 4px)}
 .circ-hint{margin:10px 0 0;color:var(--muted);font-size:12.5px;line-height:1.6}
+#phy-circuit .card{min-width:0}
+#phy-circuit .table-wrap{max-width:100%;overflow-x:auto}
 @media(max-width:720px){#circArt{height:340px}}
+@media(max-width:480px){#phy-circuit th,#phy-circuit td{padding:6px 5px;font-size:12px}#phy-circuit .control label{flex-wrap:wrap}}

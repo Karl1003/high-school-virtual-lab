@@ -131,7 +131,7 @@
         "低图形质量降级"
       ],
       "landing": "模型工具：geometry/polarity/lonePairs/电子域字段与孤对电子开关",
-      "status": "landed"
+      "status": "已观察并部分落地（孤对电子 / 键角已实现）"
     },
     {
       "source": "CircuitJS1 / Falstad",
@@ -549,7 +549,7 @@
         "暂停 / 单步分析"
       ],
       "landing": "phy:circuit：理想电表明示、>15 A 短路警告、内阻开关、单步快照候选；电磁学专题挂接",
-      "status": "已观察待落地"
+      "status": "已观察并部分落地（v1.2.0 电池内阻 / 路端电压）"
     },
     {
       "source": "PhET Balancing Chemical Equations（模型文档）",
@@ -565,7 +565,7 @@
         "N=0 视觉为空但不是反应，必须排除"
       ],
       "landing": "chem:balance：三档判定（未配平 / 已配平未约简 / 已配平且最简）与 N=0 提示候选；无机专题易错",
-      "status": "已观察待落地"
+      "status": "已观察并落地（三档判定已实现）"
     },
     {
       "source": "PhET Build an Atom（模型 / 实现文档）",
@@ -583,7 +583,7 @@
         "半衰期 >100 亿年判稳定，不稳定核不裂解"
       ],
       "landing": "模型工具周期表 / 原子结构：点击元素呈现质子数、2/8 排布、常见化合物；后续电子云小开关；结构化学专题",
-      "status": "已观察待落地"
+      "status": "已观察并部分落地（周期表原子结构 / 2-8 排布已实现）"
     },
     {
       "source": "PhET Molecule Shapes（模型 / 实现文档）",
@@ -600,7 +600,7 @@
         "每帧 SVD 回归最匹配理想构型"
       ],
       "landing": "模型工具 VSEPR 2D 投影：孤对电子占位、键角标签、模型/实测双视图候选；结构化学专题",
-      "status": "已观察待落地"
+      "status": "已观察并部分落地（孤对电子 / 键角已实现）"
     },
     {
       "source": "PhET Gene Expression Essentials（模型 / 实现文档）",
@@ -651,6 +651,24 @@
       ],
       "landing": "专题 2.0 蓝图：核心问题（学习目标）→ 主线链 → 方法/公式 → 真题锚点 → 复盘 → 缺口",
       "status": "已观察并落地（设计）"
+    },
+    {
+      "source": "dsh-chem（DSH 化学绘图插件）",
+      "category": "chemistry-plugin",
+      "url": "https://github.com/hyzszyh/dsh-chem",
+      "localEvidence": "无本地快照（公开仓库 README、docs/UI-SPEC.md、docs/ELEMENT-UX.md 观察）",
+      "license": "MIT（仓库 LICENSE）；只借鉴交互与信息架构，不复制代码、词表或文档正文",
+      "tier": "plugin-reference",
+      "reusableCapabilities": [
+        "结构输入优先：手绘 / SMILES → RDKit 解析 → 交给 AI，图片与名称识别只作辅助并标限制",
+        "命名四段：母体与官能团 → 母体比较 → 编号方向 → 拼名；中英文独立装配、共用结构分析层；名称回读比 InChIKey 校验",
+        "价键规则显式化：满价原子拒绝加键并说明原因；缺依赖给明确不可用原因",
+        "三层原子交互：原子卡片（单击，不占布局）→ 原子编辑器（双击/右键）→ 元素选择器（当前元素可见、全部按钮固定、应用后不关窗）",
+        "窄栏优先：380px 先成立再扩宽，宽栏才出检查器列；100ms 内三态反馈，失败给“为什么 + 怎么办”",
+        "工具常驻与上下文成本：17 工具约 3.4k token，建议在 agent 预设过滤而非插件开关"
+      ],
+      "landing": "v1.2.0 已落地模型结构卡（分子式 / 相对分子质量 / SMILES 可复制）与 390px 窄栏复核；候选：拼分子价键自检、模型命名回读、Ctrl+K 命令面板、模型摘要条",
+      "status": "已观察并部分落地（v1.2.0 模型结构卡）"
     }
   ],
   "professionalTools": [
@@ -700,13 +718,19 @@
       "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."
     }
   ],
-  "version": "0.4",
+  "version": "0.5",
   "docs": [
     {
       "source": "逆向拆解-v1.0.0-多轨迹对照与交互读数.md",
       "category": "reverse-engineering-note",
       "localEvidence": "docs/逆向拆解-v1.0.0-多轨迹对照与交互读数.md",
       "reuse": "平抛多轨迹对照与量筒交互视差记录"
+    },
+    {
+      "source": "逆向拆解-dsh-chem-化学结构输入与面板交互-20261219.md",
+      "category": "reverse-engineering-note",
+      "localEvidence": "专题2.0/逆向拆解-dsh-chem-化学结构输入与面板交互-20261219.md",
+      "reuse": "dsh-chem 结构输入、命名回读、价键拒绝、三层原子交互与窄栏优先；v1.2.0 落地模型结构卡"
     }
   ]
 }

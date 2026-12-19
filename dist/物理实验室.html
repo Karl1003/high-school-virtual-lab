@@ -284,6 +284,7 @@
             <button class="btn" id="circParallel">并联电路</button>
           </div>
           <div class="control"><label><span>电源电压 U源</span><b id="circUVal">3.0 V</b></label><input type="range" id="circUInput" min="1.5" max="6" step="0.5" value="3" aria-label="电源电压 U源"></div>
+          <div class="control"><label><span>电池内阻 r（路端电压 <span id="circTermVal" style="color:var(--muted)">—</span>）</span><b id="circRIntVal">0.0 Ω</b></label><input type="range" id="circRIntInput" min="0" max="2" step="0.1" value="0" aria-label="电池内阻 r"></div>
           <div class="control"><label><span>电阻 R₁</span><b id="circR1Val">10 Ω</b></label><input type="range" id="circR1Input" min="5" max="30" step="1" value="10" aria-label="电阻 R₁"></div>
           <div class="control"><label><span>电阻 R₂</span><b id="circR2Val">20 Ω</b></label><input type="range" id="circR2Input" min="5" max="30" step="1" value="20" aria-label="电阻 R₂"></div>
           <div class="control"><label><span>电压表并联在</span><b id="circVLabel">U₁（R₁ 两端）</b></label>
@@ -296,14 +297,14 @@
             <button class="btn small" id="circSave">保存到记录本</button>
             <button class="btn small" id="circReset" style="flex:1 1 100%">重置实验台</button>
           </div>
-          <p class="note" style="margin:10px 0 0">提示：电流表串联在干路，电压表并联在被测电阻两端；连接电路、改接电路时开关必须断开。欧姆定律 I = U / R 适用于纯电阻电路。</p>
+          <p class="note" style="margin:10px 0 0">提示：电流表串联在干路，电压表并联在被测电阻两端；连接电路、改接电路时开关必须断开。欧姆定律 I = U / R 适用于纯电阻电路；内阻 r &gt; 0 时用闭合电路欧姆定律 I = E / (R外 + r)，路端电压 U路 = E − I·r。</p>
         </div>
       </div>
       <div class="grid g2" style="margin-top:16px">
         <div class="card">
           <div class="card-head"><h2>实验数据记录</h2><span class="pill" id="circCount">0 组</span></div>
           <div class="table-wrap"><table>
-            <thead><tr><th>#</th><th>接法</th><th>U源/V</th><th>R₁/Ω</th><th>R₂/Ω</th><th>R总/Ω</th><th>I总/A</th><th>U_V/V</th><th>U₁/U₂ (V)</th></tr></thead>
+            <thead><tr><th>#</th><th>接法</th><th>U源/V</th><th>r/Ω</th><th>R₁/Ω</th><th>R₂/Ω</th><th>R总/Ω</th><th>I总/A</th><th>U_V/V</th><th>U₁/U₂ (V)</th></tr></thead>
             <tbody id="circRows"></tbody>
           </table></div>
         </div>
@@ -317,7 +318,7 @@
           </ul>
         </div>
       </div>
-      <p class="footer-note">说明：电源内阻和导线电阻忽略不计，电流表、电压表视为理想电表；电表量程与读数按高中常见实验室量程简化显示。</p>
+      <p class="footer-note">说明：导线电阻忽略不计；电池内阻 r 可调（默认 r = 0，即理想电源，路端电压等于电源电动势）；电流表、电压表视为理想电表；电表量程与读数按高中常见实验室量程简化显示。</p>
     </div>
   </section>
 </main>

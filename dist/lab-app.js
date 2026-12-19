@@ -911,6 +911,19 @@
       return {score:score,arrows:arrows};
     }
     var MODEL_ELEMENTS={h2o:['H','O'],co2:['C','O'],ch4:['C','H'],nh3:['N','H'],c2h4:['C','H'],c2h2:['C','H'],c6h6:['C','H'],so2:['S','O'],bf3:['B','F'],diamond:['C'],nacl:['Na','Cl']};
+    var MODEL_STRUCT={
+      h2o:{formula:'H₂O',mw:'18.02',smiles:'O'},
+      co2:{formula:'CO₂',mw:'44.01',smiles:'O=C=O'},
+      ch4:{formula:'CH₄',mw:'16.04',smiles:'C'},
+      nh3:{formula:'NH₃',mw:'17.03',smiles:'N'},
+      c2h4:{formula:'C₂H₄',mw:'28.05',smiles:'C=C'},
+      c2h2:{formula:'C₂H₂',mw:'26.04',smiles:'C#C'},
+      c6h6:{formula:'C₆H₆',mw:'78.11',smiles:'c1ccccc1'},
+      so2:{formula:'SO₂',mw:'64.06',smiles:'O=S=O'},
+      bf3:{formula:'BF₃',mw:'67.81',smiles:'FB(F)F'},
+      diamond:{formula:'C（结构片段）',mw:'12.01 / 每个 C',smiles:''},
+      nacl:{formula:'NaCl',mw:'58.44',smiles:'[Na+].[Cl-]'}
+    };
     function syncModelInfo(){
       var m=models[model.key];
       if(m.params) m.params.forEach(function(p){ if(typeof model.params[p.key]==='undefined') model.params[p.key]=p.value; });
@@ -944,7 +957,23 @@
         }
       }
       if(MODEL_ELEMENTS[model.key]) info.push('<span>组成元素</span><span class="el-links">'+MODEL_ELEMENTS[model.key].map(function(s){ return '<button type="button" class="el-link" data-el="'+s+'" title="在元素周期表中查看 '+s+'">'+s+' · 周期表 →</button>'; }).join('')+'</span>');
+      var st=MODEL_STRUCT[model.key];
+      if(st){
+        info.push('<span>分子式 / 相对分子质量</span><span>'+st.formula+' · '+st.mw+'</span>');
+        if(st.smiles) info.push('<span>结构编码（SMILES）</span><span><code>'+st.smiles+'</code> <button type="button" class="smiles-copy" data-smiles="'+st.smiles+'">复制</button> <span class="note">结构输入，不同于名称；可粘贴到 RDKit / ChemDraw 等工具回读结构</span></span>');
+      }
       $('#modelInfo').innerHTML=info.join('');
+      $('#modelInfo').querySelectorAll('.smiles-copy').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var val=btn.dataset.smiles;
+          function done(){ btn.textContent='已复制'; setTimeout(function(){ if(btn.isConnected) btn.textContent='复制'; },1500); }
+          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(val).then(done).catch(function(){ fallback(); }); } else { fallback(); }
+          function fallback(){
+            var ta=document.createElement('textarea'); ta.value=val; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); done(); }catch(err){} ta.remove();
+          }
+        });
+      });
       $('#modelTerms').innerHTML=(m.terms||[]).map(function(t){
         return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
       }).join('') || '<p class="note" style="margin:0">通用化学术语见实验速查与术语括号注。</p>';
