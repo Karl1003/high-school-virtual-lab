@@ -1616,19 +1616,38 @@ function sceneGeom(w,h){
       }
       model.probe=[nx,ny]; drawModel();
     }
+    var ptrs={}, pinch=null;
+    mCanvas.style.touchAction='none';
+    function ptrList(){ return Object.keys(ptrs).map(function(k){ return ptrs[k]; }); }
+    function ptrDist(){ var a=ptrList(); return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); }
+    function capture(e){ try{ mCanvas.setPointerCapture(e.pointerId); }catch(err){} }
     mCanvas.addEventListener('pointerdown',function(e){
+      ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      var nPtr=Object.keys(ptrs).length;
+      if(e.pointerType==='touch' && nPtr===2){
+        model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag');
+        pinch={d:Math.max(1,ptrDist()),z:model.zoom,cx:(ptrs[Object.keys(ptrs)[0]].x+ptrs[Object.keys(ptrs)[1]].x)/2,cy:(ptrs[Object.keys(ptrs)[0]].y+ptrs[Object.keys(ptrs)[1]].y)/2};
+        capture(e); e.preventDefault(); return;
+      }
+      if(pinch) return;
       var mk=models[model.key];
       if(mk.probe){
         var rect=mCanvas.getBoundingClientRect(), w=model._w||mCanvas.clientWidth, h=model._h||mCanvas.clientHeight;
         var sx=(e.clientX-rect.left)/rect.width*w, sy=(e.clientY-rect.top)/rect.height*h;
         var pp=(mCanvas.dataset.probe||'').split(',').map(Number);
         if(pp.length===2 && isFinite(pp[0]) && Math.hypot(sx-pp[0],sy-pp[1])<24){
-          model.pDrag=true; mCanvas.setPointerCapture(e.pointerId); setProbeFromEvent(e); return;
+          model.pDrag=true; capture(e); setProbeFromEvent(e); return;
         }
       }
-      model.drag=true; model.lx=e.clientX; model.ly=e.clientY; mCanvas.classList.add('drag'); mCanvas.setPointerCapture(e.pointerId);
+      model.drag=true; model.lx=e.clientX; model.ly=e.clientY; mCanvas.classList.add('drag'); capture(e);
     });
     mCanvas.addEventListener('pointermove',function(e){
+      if(ptrs[e.pointerId]) ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+      if(pinch && Object.keys(ptrs).length>=2){
+        var d=Math.max(1,ptrDist());
+        model.zoom=Math.max(.55,Math.min(1.9,pinch.z*(d/pinch.d)));
+        $('#modelZoom').value=String(model.zoom); drawModel(); e.preventDefault(); return;
+      }
       if(model.pDrag){ setProbeFromEvent(e); return; }
       if(!model.drag) return;
       if(models[model.key].probe || models[model.key].custom){
@@ -1642,8 +1661,13 @@ function sceneGeom(w,h){
       model.rx=Math.max(-1.3,Math.min(1.3,model.rx));
       model.lx=e.clientX; model.ly=e.clientY; drawModel();
     });
-    mCanvas.addEventListener('pointerup',function(){ model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag'); });
-    mCanvas.addEventListener('pointercancel',function(){ model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag'); });
+    function releasePtr(e){
+      delete ptrs[e.pointerId];
+      if(Object.keys(ptrs).length<2) pinch=null;
+      model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag');
+    }
+    mCanvas.addEventListener('pointerup',releasePtr);
+    mCanvas.addEventListener('pointercancel',releasePtr);
     mCanvas.addEventListener('wheel',function(e){
       e.preventDefault();
       model.zoom=Math.max(.55,Math.min(1.9,model.zoom - e.deltaY*0.0012));
