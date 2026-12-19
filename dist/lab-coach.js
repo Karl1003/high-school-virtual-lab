@@ -415,6 +415,7 @@
     '<div class="ll-head"><div><div class="ll-kicker">细节放大 · 读数 / 关键部位</div><h2 id="llTitle"></h2></div>'+
     '<div class="ll-ctrl"><button type="button" id="llMinus" title="缩小（−）">−</button><span id="llZoom">100%</span><button type="button" id="llPlus" title="放大（+）">+</button><button type="button" id="llReset" title="双击或复位">复位</button><button type="button" class="ll-close" id="llClose">关闭 Esc</button></div></div>'+
     '<div class="ll-stage" id="llStage"><div class="ll-pan" id="llPan"></div></div>'+
+    '<div class="ll-controls" id="llControls"></div>'+
     '<div class="ll-foot"><p id="llCaption"></p><p class="ll-note" id="llNote"></p><p class="ll-tip">鼠标在放大区域上滚轮缩放 · 按住拖动平移 · 双击复位 · <kbd>+</kbd>/<kbd>−</kbd> 缩放 · 方向键平移 · <kbd>Esc</kbd> 关闭</p></div>'+
     '</div>';
   document.body.appendChild(lens);
@@ -787,45 +788,111 @@
     function Y(val){ return yBot-(val/max)*(yBot-yTop); }
     var yv=Y(v), yEdge=yv-12, cx=270, xScale=310, eyeX=556;
     var eyeDy=Math.min(68,Math.max(34,Math.min(yv-yTop-28,336-yv)));
-    var svg='<svg viewBox="0 0 640 360" class="ll-svg" role="img" aria-label="量筒凹液面读数放大：平视、仰视、俯视示意">'+
-      '<rect width="640" height="360" fill="#0d141d"/>'+
-      '<text x="28" y="27" fill="#8b9bb0" font-size="13">量筒读数放大 · 10 mL 量筒分度 0.1 mL · 刻度自下而上增大</text>'+
-      '<rect x="28" y="46" width="176" height="74" rx="10" fill="rgba(63,182,168,.14)" stroke="#3fb6a8"/>'+
-      '<text x="42" y="68" fill="#9fd8ff" font-size="12">当前量取体积（平视读数）</text>'+
-      '<text x="42" y="98" fill="#e9fffb" font-size="24" font-family="Consolas,monospace">'+v.toFixed(1)+' mL</text>'+
-      '<rect x="28" y="136" width="176" height="168" rx="10" fill="rgba(159,216,255,.06)" stroke="rgba(159,216,255,.25)"/>'+
-      '<text x="42" y="159" fill="#c9d6e4" font-size="12">读数规则（水溶液）</text>'+
-      '<text x="42" y="187" fill="#7ee787" font-size="14">平视：读数正确</text>'+
-      '<text x="42" y="203" fill="#8b9bb0" font-size="11">视线与凹液面最低处相平</text>'+
-      '<text x="42" y="233" fill="#ff8a80" font-size="14">俯视：读数偏大</text>'+
-      '<text x="42" y="249" fill="#8b9bb0" font-size="11">从高处斜向下看刻度</text>'+
-      '<text x="42" y="279" fill="#e0a84f" font-size="14">仰视：读数偏小</text>'+
-      '<text x="42" y="295" fill="#8b9bb0" font-size="11">从低处斜向上看刻度</text>'+
-      '<rect x="230" y="48" width="80" height="278" rx="7" fill="rgba(159,216,255,.05)" stroke="#9fd8ff" stroke-width="2"/>'+
-      '<path d="M234 '+(yEdge-1).toFixed(1)+' Q'+cx+' '+(yv+12).toFixed(1)+' 306 '+(yEdge-1).toFixed(1)+' L306 322 L234 322 Z" fill="rgba(120,190,245,.42)"/>'+
-      '<path d="M234 '+(yEdge-1).toFixed(1)+' Q'+cx+' '+(yv+12).toFixed(1)+' 306 '+(yEdge-1).toFixed(1)+'" fill="none" stroke="#7ee787" stroke-width="2.4"/>';
-    for(var i=0;i<=50;i++){
-      var val=i/2, y=Y(val), major=(i%2===0), five=(i%10===0);
-      var len=five?24:(major?16:8);
-      svg+='<line x1="'+xScale+'" y1="'+y.toFixed(1)+'" x2="'+(xScale-len)+'" y2="'+y.toFixed(1)+'" stroke="'+(five?'#d7efff':(major?'#9fd8ff':'#5d8aa8'))+'" stroke-width="'+(five?1.8:(major?1.2:.9))+'"/>';
-      if(five) svg+='<text x="'+(xScale+12)+'" y="'+(y+4).toFixed(1)+'" fill="#c9d6e4" font-size="12" font-family="Consolas,monospace">'+Math.round(val)+'</text>';
+    var crossT=40/(eyeX-cx);
+    function apparent(s){
+      var yHit=yv-s*eyeDy*crossT;
+      return v+(yv-yHit)/(yBot-yTop)*max;
     }
-    var crossT=40/(eyeX-cx), yUp=yv-eyeDy*crossT, yDn=yv+eyeDy*crossT;
-    svg+='<line x1="'+cx+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+(yv-eyeDy).toFixed(1)+'" stroke="#ff8a80" stroke-width="1.4" stroke-dasharray="6 5"/>'+
-      '<line x1="'+xScale+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+yv.toFixed(1)+'" stroke="#7ee787" stroke-width="1.6" stroke-dasharray="6 5"/>'+
-      '<line x1="'+cx+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+(yv+eyeDy).toFixed(1)+'" stroke="#e0a84f" stroke-width="1.4" stroke-dasharray="6 5"/>'+
-      '<circle cx="'+xScale+'" cy="'+yUp.toFixed(1)+'" r="3.5" fill="#ff8a80"/>'+
-      '<circle cx="'+xScale+'" cy="'+yv.toFixed(1)+'" r="3.8" fill="#7ee787"/>'+
-      '<circle cx="'+xScale+'" cy="'+yDn.toFixed(1)+'" r="3.5" fill="#e0a84f"/>'+
-      '<circle cx="'+eyeX+'" cy="'+(yv-eyeDy).toFixed(1)+'" r="10" fill="none" stroke="#ff8a80" stroke-width="1.6"/><circle cx="'+eyeX+'" cy="'+(yv-eyeDy).toFixed(1)+'" r="3" fill="#ff8a80"/>'+
-      '<text x="'+(eyeX+16)+'" y="'+(yv-eyeDy+4).toFixed(1)+'" fill="#ff8a80" font-size="13">俯视</text>'+
-      '<circle cx="'+(eyeX+4)+'" cy="'+yv.toFixed(1)+'" r="10" fill="none" stroke="#7ee787" stroke-width="1.6"/><circle cx="'+(eyeX+4)+'" cy="'+yv.toFixed(1)+'" r="3" fill="#7ee787"/>'+
-      '<text x="'+(eyeX+20)+'" y="'+(yv+4).toFixed(1)+'" fill="#7ee787" font-size="13">平视</text>'+
-      '<circle cx="'+eyeX+'" cy="'+(yv+eyeDy).toFixed(1)+'" r="10" fill="none" stroke="#e0a84f" stroke-width="1.6"/><circle cx="'+eyeX+'" cy="'+(yv+eyeDy).toFixed(1)+'" r="3" fill="#e0a84f"/>'+
-      '<text x="'+(eyeX+16)+'" y="'+(yv+eyeDy+4).toFixed(1)+'" fill="#e0a84f" font-size="13">仰视</text>'+
-      '<text x="'+cx+'" y="'+(yv-36).toFixed(1)+'" text-anchor="middle" fill="#9fd8ff" font-size="11">凹液面最低处</text>'+
-      '<text x="28" y="346" fill="#8b9bb0" font-size="12">水溶液读凹液面最低处；汞为凸液面，读最高处。量筒仅粗略量取，不能加热或作反应容器。</text></svg>';
-    return {title:'量筒凹液面读数放大（平视/仰视/俯视）',html:svg,caption:'量筒量取 '+v.toFixed(1)+' mL：量筒放平稳，平视凹液面最低处；仰视读数偏小、俯视读数偏大。水溶液读凹液面最低处，汞读凸液面最高处；10 mL 量筒分度 0.1 mL，100 mL 量筒分度 1 mL；量筒不能加热或作反应容器。'};
+    function captionFor(cur){
+      if(cur.all) return '量筒量取 '+v.toFixed(1)+' mL：量筒放平稳，平视凹液面最低处；仰视读数偏小、俯视读数偏大。水溶液读凹液面最低处，汞读凸液面最高处；10 mL 量筒分度 0.1 mL，100 mL 量筒分度 1 mL；量筒不能加热或作反应容器。';
+      var ap=apparent(cur.s), d=ap-v;
+      if(Math.abs(cur.s)<0.02) return '平视：视线与凹液面最低处水平，读数 '+ap.toFixed(1)+' mL，与真实体积一致。量筒刻度自下而上增大；水溶液读凹液面最低处，汞读凸液面最高处。';
+      if(d>0) return '俯视：视线从高处斜向下，与刻度线的交点偏上；刻度自下而上增大，读数 '+ap.toFixed(1)+' mL，比真实体积 '+v.toFixed(1)+' mL 偏大 +'+d.toFixed(1)+' mL。';
+      return '仰视：视线从低处斜向上，与刻度线的交点偏下；刻度自下而上增大，读数 '+ap.toFixed(1)+' mL，比真实体积 '+v.toFixed(1)+' mL 偏小 '+Math.abs(d).toFixed(1)+' mL。';
+    }
+    function buildSvg(cur){
+      var ap=apparent(cur.s), d=ap-v, yEye=yv-cur.s*eyeDy, yHit=yv-cur.s*eyeDy*crossT;
+      var mode=cur.all?'all':(cur.s>0.02?'down':(cur.s<-0.02?'up':'level'));
+      var activeCol=mode==='down'?'#ff8a80':(mode==='up'?'#e0a84f':'#7ee787');
+      var op=function(k){ return (cur.all||mode===k)?'1':'.35'; };
+      var stateTxt=cur.all?'当前量取体积（平视读数）':'当前视线读数';
+      var deltaTxt=d>0.02?'比真实体积偏大 +'+d.toFixed(1)+' mL':(d<-0.02?'比真实体积偏小 '+Math.abs(d).toFixed(1)+' mL':'平视：读数正确');
+      var svg='<svg viewBox="0 0 640 360" class="ll-svg" role="img" aria-label="量筒凹液面读数放大：平视、仰视、俯视示意与视线滑块">'+
+        '<rect width="640" height="360" fill="#0d141d"/>'+
+        '<text x="28" y="27" fill="#8b9bb0" font-size="13">'+(cur.all?'量筒读数放大 · 拖动下方滑块改变视线高度 · 刻度自下而上增大':'量筒读数放大 · '+(mode==='down'?'俯视':(mode==='up'?'仰视':'平视'))+'视线 · 刻度自下而上增大')+'</text>'+
+        '<rect x="28" y="46" width="176" height="78" rx="10" fill="rgba(63,182,168,.14)" stroke="#3fb6a8"/>'+
+        '<text x="42" y="66" fill="#9fd8ff" font-size="12">'+stateTxt+'</text>'+
+        '<text id="cylReadout" x="42" y="93" fill="#e9fffb" font-size="24" font-family="Consolas,monospace">'+(cur.all?v:ap).toFixed(1)+' mL</text>'+
+        '<text x="42" y="113" fill="'+(cur.all?'#8b9bb0':activeCol)+'" font-size="11">'+(cur.all?'真实量取体积 · 平视读数':deltaTxt)+'</text>'+
+        '<rect x="28" y="134" width="176" height="172" rx="10" fill="rgba(159,216,255,.06)" stroke="rgba(159,216,255,.25)"/>'+
+        '<text x="42" y="157" fill="#c9d6e4" font-size="12">读数规则（水溶液）</text>'+
+        '<g opacity="'+op('level')+'"><text x="42" y="183" fill="#7ee787" font-size="14">平视：读数正确</text><text x="42" y="199" fill="#8b9bb0" font-size="11">视线与凹液面最低处相平</text></g>'+
+        '<g opacity="'+op('down')+'"><text x="42" y="229" fill="#ff8a80" font-size="14">俯视：读数偏大</text><text x="42" y="245" fill="#8b9bb0" font-size="11">从高处斜向下看刻度</text></g>'+
+        '<g opacity="'+op('up')+'"><text x="42" y="275" fill="#e0a84f" font-size="14">仰视：读数偏小</text><text x="42" y="291" fill="#8b9bb0" font-size="11">从低处斜向上看刻度</text></g>'+
+        '<rect x="230" y="48" width="80" height="278" rx="7" fill="rgba(159,216,255,.05)" stroke="#9fd8ff" stroke-width="2"/>'+
+        '<path d="M234 '+(yEdge-1).toFixed(1)+' Q'+cx+' '+(yv+12).toFixed(1)+' 306 '+(yEdge-1).toFixed(1)+' L306 322 L234 322 Z" fill="rgba(120,190,245,.42)"/>'+
+        '<path d="M234 '+(yEdge-1).toFixed(1)+' Q'+cx+' '+(yv+12).toFixed(1)+' 306 '+(yEdge-1).toFixed(1)+'" fill="none" stroke="#7ee787" stroke-width="2.4"/>';
+      for(var i=0;i<=50;i++){
+        var val=i/2, y=Y(val), major=(i%2===0), five=(i%10===0);
+        var len=five?24:(major?16:8);
+        svg+='<line x1="'+xScale+'" y1="'+y.toFixed(1)+'" x2="'+(xScale-len)+'" y2="'+y.toFixed(1)+'" stroke="'+(five?'#d7efff':(major?'#9fd8ff':'#5d8aa8'))+'" stroke-width="'+(five?1.8:(major?1.2:.9))+'"/>';
+        if(five) svg+='<text x="'+(xScale+12)+'" y="'+(y+4).toFixed(1)+'" fill="#c9d6e4" font-size="12" font-family="Consolas,monospace">'+Math.round(val)+'</text>';
+      }
+      if(cur.all){
+        var yUp=yv-eyeDy*crossT, yDn=yv+eyeDy*crossT;
+        svg+='<line x1="'+cx+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+(yv-eyeDy).toFixed(1)+'" stroke="#ff8a80" stroke-width="1.4" stroke-dasharray="6 5"/>'+
+          '<line x1="'+xScale+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+yv.toFixed(1)+'" stroke="#7ee787" stroke-width="1.6" stroke-dasharray="6 5"/>'+
+          '<line x1="'+cx+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+(yv+eyeDy).toFixed(1)+'" stroke="#e0a84f" stroke-width="1.4" stroke-dasharray="6 5"/>'+
+          '<circle cx="'+xScale+'" cy="'+yUp.toFixed(1)+'" r="3.5" fill="#ff8a80"/>'+
+          '<circle cx="'+xScale+'" cy="'+yv.toFixed(1)+'" r="3.8" fill="#7ee787"/>'+
+          '<circle cx="'+xScale+'" cy="'+yDn.toFixed(1)+'" r="3.5" fill="#e0a84f"/>'+
+          '<circle cx="'+eyeX+'" cy="'+(yv-eyeDy).toFixed(1)+'" r="10" fill="none" stroke="#ff8a80" stroke-width="1.6"/><circle cx="'+eyeX+'" cy="'+(yv-eyeDy).toFixed(1)+'" r="3" fill="#ff8a80"/>'+
+          '<text x="'+(eyeX+16)+'" y="'+(yv-eyeDy+4).toFixed(1)+'" fill="#ff8a80" font-size="13">俯视</text>'+
+          '<circle cx="'+(eyeX+4)+'" cy="'+yv.toFixed(1)+'" r="10" fill="none" stroke="#7ee787" stroke-width="1.6"/><circle cx="'+(eyeX+4)+'" cy="'+yv.toFixed(1)+'" r="3" fill="#7ee787"/>'+
+          '<text x="'+(eyeX+20)+'" y="'+(yv+4).toFixed(1)+'" fill="#7ee787" font-size="13">平视</text>'+
+          '<circle cx="'+eyeX+'" cy="'+(yv+eyeDy).toFixed(1)+'" r="10" fill="none" stroke="#e0a84f" stroke-width="1.6"/><circle cx="'+eyeX+'" cy="'+(yv+eyeDy).toFixed(1)+'" r="3" fill="#e0a84f"/>'+
+          '<text x="'+(eyeX+16)+'" y="'+(yv+eyeDy+4).toFixed(1)+'" fill="#e0a84f" font-size="13">仰视</text>';
+      }else{
+        var labelOff=yEye>316?-20:19;
+        svg+='<line x1="'+xScale+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+yv.toFixed(1)+'" stroke="rgba(126,231,135,.32)" stroke-width="1.2" stroke-dasharray="4 5"/>'+
+          '<line x1="'+cx+'" y1="'+yv.toFixed(1)+'" x2="'+eyeX+'" y2="'+yEye.toFixed(1)+'" stroke="'+activeCol+'" stroke-width="2" stroke-dasharray="6 5"/>'+
+          '<circle cx="'+xScale+'" cy="'+yHit.toFixed(1)+'" r="4.4" fill="'+activeCol+'" stroke="rgba(10,14,20,.8)" stroke-width="1.2"/>'+
+          '<circle cx="'+eyeX+'" cy="'+yEye.toFixed(1)+'" r="10" fill="none" stroke="'+activeCol+'" stroke-width="1.8"/><circle cx="'+eyeX+'" cy="'+yEye.toFixed(1)+'" r="3.2" fill="'+activeCol+'"/>'+
+          '<text x="'+(eyeX+16)+'" y="'+(yEye+4).toFixed(1)+'" fill="'+activeCol+'" font-size="13">'+(mode==='down'?'俯视':(mode==='up'?'仰视':'平视'))+'</text>'+
+          '<text x="'+(eyeX+16)+'" y="'+(yEye+labelOff+4).toFixed(1)+'" fill="'+activeCol+'" font-size="11">读数 '+ap.toFixed(1)+' mL '+(d>0.02?'(+'+d.toFixed(1)+')':(d<-0.02?'('+d.toFixed(1)+')':'(正确)'))+'</text>'+
+          '<text x="'+(xScale+10)+'" y="'+(yHit-9).toFixed(1)+'" fill="'+activeCol+'" font-size="11">交点决定读数</text>';
+      }
+      svg+='<text x="'+cx+'" y="'+(yv-36).toFixed(1)+'" text-anchor="middle" fill="#9fd8ff" font-size="11">凹液面最低处</text>'+
+        '<text x="28" y="346" fill="#8b9bb0" font-size="12">水溶液读凹液面最低处；汞为凸液面，读最高处。量筒仅粗略量取，不能加热或作反应容器。</text></svg>';
+      return {svg:svg};
+    }
+    var controls='<div class="ll-ctl-row">'+
+      '<div class="ll-ctl-head"><b>视线高度</b><span id="cylViewState">三线同屏：平视 / 俯视 / 仰视</span></div>'+
+      '<input type="range" id="cylEyeRange" min="-1" max="1" step="0.05" value="0" aria-label="视线高度：负值仰视，0 平视，正值俯视">'+
+      '<div class="ll-presets">'+
+        '<button type="button" class="ll-btn" data-cyl-eye="-1">仰视</button>'+
+        '<button type="button" class="ll-btn" data-cyl-eye="0">平视</button>'+
+        '<button type="button" class="ll-btn" data-cyl-eye="1">俯视</button>'+
+        '<button type="button" class="ll-btn active" id="cylAllBtn">三线同屏</button>'+
+      '</div></div>';
+    function bind(root){
+      var cur={all:true,s:0};
+      var range=root.querySelector('#cylEyeRange'), stateEl=root.querySelector('#cylViewState'), allBtn=root.querySelector('#cylAllBtn');
+      var btns=Array.prototype.slice.call(root.querySelectorAll('[data-cyl-eye]'));
+      function render(){
+        var panEl=q('#llPan'); if(panEl) panEl.innerHTML=buildSvg(cur).svg;
+        var cap=q('#llCaption'); if(cap) cap.textContent=captionFor(cur);
+        if(stateEl){
+          if(cur.all) stateEl.textContent='三线同屏：平视 / 俯视 / 仰视';
+          else{
+            var nm=cur.s>0.02?'俯视':(cur.s<-0.02?'仰视':'平视');
+            stateEl.textContent=nm+' '+(cur.s>0?'+':'')+cur.s.toFixed(2)+' · 读数 '+apparent(cur.s).toFixed(1)+' mL';
+          }
+        }
+        if(allBtn) allBtn.classList.toggle('active',cur.all);
+        btns.forEach(function(b){
+          var s0=parseFloat(b.getAttribute('data-cyl-eye'));
+          b.classList.toggle('active',!cur.all && Math.abs(s0-cur.s)<0.001);
+          b.setAttribute('aria-pressed',(!cur.all && Math.abs(s0-cur.s)<0.001)?'true':'false');
+        });
+        if(allBtn) allBtn.setAttribute('aria-pressed',cur.all?'true':'false');
+        if(range) range.value=String(cur.all?0:cur.s);
+      }
+      if(range) range.addEventListener('input',function(){ cur.all=false; cur.s=parseFloat(this.value); render(); });
+      btns.forEach(function(b){ b.addEventListener('click',function(){ cur.all=false; cur.s=parseFloat(b.getAttribute('data-cyl-eye')); render(); }); });
+      if(allBtn) allBtn.addEventListener('click',function(){ cur.all=true; cur.s=0; render(); });
+    }
+    return {title:'量筒凹液面读数放大（平视/仰视/俯视）',html:buildSvg({all:true,s:0}).svg,caption:captionFor({all:true,s:0}),controls:controls,bind:bind};
   }
   function springLens(){
     var x=0, xm=tx('#sp-x').match(/-?\d+(\.\d+)?/); if(xm) x=parseFloat(xm[0]);
@@ -890,6 +957,7 @@
     else if(typeof res.node==='string') pan.innerHTML=res.node;
     else if(res.node) pan.appendChild(res.node);
     q('#llCaption').textContent=res.caption||'';
+    var ctl=q('#llControls'); if(ctl){ ctl.innerHTML=res.controls||''; ctl.classList.toggle('show',!!res.controls); if(res.bind) res.bind(ctl); }
     var proc=PROCEDURES[key], noteEl=q('#llNote');
     if(proc&&proc.steps&&proc.steps.length){
       var ps=getProc(key), idx=Math.min(ps.cur,proc.steps.length-1), st=proc.steps[idx];

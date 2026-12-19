@@ -27,7 +27,7 @@
 
 | 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| PhET Projectile Motion | `phet-projectile-motion.html`，4,772,153 B；`phet-source/projectile-motion__doc_model.md`、`projectile-motion__doc_implementaton-notes.md`、`projectile-motion__README.md` | PhET 仿真公开许可；单文件快照 + 官方模型/实现文档，未复制源码进产品包 | 滑块控制初速度 / 高度、测量卷尺、轨迹描点、释放 / 重置、参数改变即时重置；官方文档补充：最多保留 5 条轨迹、相同参数连续发射视为同一轨迹、矢量长度不对应单位、缩放不改物理量、高速宏观用二次阻力 | `phy-projectile.js`：平抛频闪点、卷尺读数、上次轨迹虚线对照；v0.9.9 登记“参数签名去重 + 多轨迹对照”候选，坚持理想无阻力边界 | 已观察并落地 |
+| PhET Projectile Motion | `phet-projectile-motion.html`，4,772,153 B；`phet-source/projectile-motion__doc_model.md`、`projectile-motion__doc_implementaton-notes.md`、`projectile-motion__README.md` | PhET 仿真公开许可；单文件快照 + 官方模型/实现文档，未复制源码进产品包 | 滑块控制初速度 / 高度、测量卷尺、轨迹描点、释放 / 重置、参数改变即时重置；官方文档补充：最多保留 5 条轨迹、相同参数连续发射视为同一轨迹、矢量长度不对应单位、缩放不改物理量、高速宏观用二次阻力 | `phy-projectile.js`：平抛频闪点、卷尺读数；v1.0.0 落地多轨迹对照——最多 5 条（含当前）、`(v₀,h)` 签名去重、每条历史轨迹独立颜色虚线 + 中段参数标签、右侧轨迹列表、清空对照按钮；坚持理想无阻力边界 | 已观察并落地 |
 | PhET Circuit Construction Kit: DC | `phet-circuit-construction-kit-dc.html`，3,949,778 B；`gh-phet-cck-dc-README.md`；`github-repo-meta.json` | 旧仓库归档说明；旧子仓库不再维护，开发迁入总 monorepo | 真实器材 / 示意电路双视图、电流表 / 电压表、开关闭合决定电流、电流方向动画、数值显示开关 | `phy-circuit.js`：串 / 并联、干路 A 表、可切换 V 表、断路读数归零、电流光点、CSV / 记录本 | 已观察并落地 |
 | PhET Reactants, Products and Leftovers | `phet-reactants-products-leftovers.html`，2,905,635 B；`gh-phet-rpl-README.md` | 旧仓库归档说明 | 反应前 / 后对照、剩余物与生成物、分子计数、生活类比帮助理解限量反应 | `chem-limit.js`：4 组反应、`n/系数` 判限量、反应前后粒子条、过量 / 剩余 / 质量守恒校验 | 已观察并落地 |
 | PhET Acid-Base Solutions | `phet-acid-base-solutions.html`，4,682,720 B | 单页面快照；行为参考 | 烧杯可视化、pH 计、浓度滑块、稀释 / 中和反馈 | `chem-titration.js`：实时 pH / 颜色 / 曲线、5 mL / 1 mL / 半滴、终点判定与误差提示 | 已观察并落地 |
@@ -70,7 +70,7 @@
 
 | 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| Open Source Physics Tracker（SwingJS 分支） | `tracker-source/TapeMeasure.java` 51,970 B；`tracker-source/Ruler.java` 11,361 B；`tracker-source/CoordAxes.java` 23,959 B | GitHub `OpenSourcePhysics/tracker`，332 stars，GPL-3.0；**未复制源码进产品包** | 卷尺“校准尺 / 拉长量取”双模式；`readOnly` 观察模式防误改；`Ruler.getFormattedValue` 按最小分度数量级自适应小数位；像素/世界坐标分开格式化 | `cylinderLens()` / `titrationLens()`：只读放大视图；按仪器分度值显示精度（量筒 0.1 mL 或 1 mL，滴定管 0.01 mL）；量筒刻度主次分度与 5 mL 标数；后续纸带量尺候选 | 已观察并落地（读数精度与只读视图模式） |
+| Open Source Physics Tracker（SwingJS 分支） | `tracker-source/TapeMeasure.java` 51,970 B；`tracker-source/Ruler.java` 11,361 B；`tracker-source/CoordAxes.java` 23,959 B | GitHub `OpenSourcePhysics/tracker`，332 stars，GPL-3.0；**未复制源码进产品包** | 卷尺“校准尺 / 拉长量取”双模式；`readOnly` 观察模式防误改；`Ruler.getFormattedValue` 按最小分度数量级自适应小数位；像素/世界坐标分开格式化 | `cylinderLens()` / `titrationLens()`：只读放大视图；按仪器分度值显示精度（量筒 0.1 mL 或 1 mL，滴定管 0.01 mL）；量筒刻度主次分度与 5 mL 标数；v1.0.0 量筒视线滑块/预设按钮（俯视 10.9 mL、仰视 9.1 mL 连续视差） | 已观察并落地（读数精度、只读视图与交互视差） |
 | 陕西师范大学基础实验教学中心《分析化学实验讲义》 | `读数规范-权威来源核对.md` | 公开教学讲义，`https://jcsy.snnu.edu.cn/info/1169/1581.htm` | 滴定管平视凹液面最低点；俯视读数偏小、仰视读数偏大；读数前静置 0.5～1 min；深色溶液读液面上沿；蓝带滴定管读凹液面交点；0.01 mL | `lab-coach.js` 滴定步骤、滴定放大镜 caption、`TERMS['滴定管读数']` | 已核对并落地 |
 | 河南省职业教育公共服务平台《量筒的使用要点及实验操作》 | `读数规范-权威来源核对.md` | 公开 PDF，`http://zzdsj.jyt.henan.gov.cn/upload/01/2020/12/21/befec3cb3bc942b9ab5c45f741099b0a.pdf` | 量筒平视凹液面最低处；仰视读数偏小、俯视读数偏大；一次量取选最小规格；不能加热/作反应容器/配溶液 | 修正 `chem:bench` 步骤 2 旧错误；`cylinderLens()` 三视线示意；`TERMS['量筒读数']` | 已核对并落地 |
 | 台湾大学化学系教学网《量筒》 | `读数规范-权威来源核对.md` | 公开 PDF，`https://teaching.ch.ntu.edu.tw/gclab/wp-content/uploads/tech-%E9%87%8F%E7%AD%92.pdf` | 水溶液读凹液面底部、水银读凸液面最高点；量筒放水平桌面、视线与液面平齐 | `cylinderLens()` caption 与底部说明“汞读凸液面最高处” | 已核对并落地 |
@@ -86,6 +86,7 @@
 | `逆向拆解-开源电路与限量反应参考.md` | PhET CCK DC、PhET RPL、CircuitJS1；含证据计数、落地映射与许可结论 | 收件箱专题化目录；开源仓库 `docs/` 同步 |
 | `逆向拆解-v0.9.9-读数放大镜与开源参考.md` | 读数规范核对（量筒/滴定管/容量瓶）；PhET Molarity 模型、PhET Projectile Motion 文档、PhET States of Matter / Under Pressure 快照；Tracker TapeMeasure/Ruler 源码模式；量筒放大镜落地 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 | `读数规范速查.md` | 学生/教师可查的量筒、滴定管、容量瓶读数规范与误差方向表 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
+| `逆向拆解-v1.0.0-多轨迹对照与交互读数.md` | 平抛多轨迹对照（PhET 模型文档落地：5 条上限、参数签名去重、清空/列表）；量筒放大镜视线滑块与视差计算公式 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 
 ## 4. 后续候选库与软件（未全部留存源码）
 

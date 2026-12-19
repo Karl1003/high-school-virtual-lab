@@ -240,6 +240,17 @@ body{padding-bottom:86px}
 .ll-clonehtml .apparatus{min-height:260px;height:340px !important;border-radius:0}
 .ll-clonehtml svg{width:100%;height:100%;display:block}
 .ll-empty{color:#8b9bb0;text-align:center;padding:44px 16px;font-size:13px}
+.ll-controls{display:none;padding:10px 14px;border-top:1px solid #223041;background:#0b131c}
+.ll-controls.show{display:block}
+.ll-ctl-row{display:flex;flex-direction:column;gap:7px}
+.ll-ctl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#9fd8ff}
+.ll-ctl-head span{font-family:Consolas,monospace;color:#c9d6e4}
+.ll-ctl-row input[type=range]{width:100%;accent-color:#3fb6a8;cursor:pointer;margin:0}
+.ll-presets{display:flex;flex-wrap:wrap;gap:6px}
+.ll-btn{border:1px solid #2b3b4e;background:#101b27;color:#c9d6e4;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;line-height:1.4}
+.ll-btn:hover{border-color:#3fb6a8;color:#e9fffb}
+.ll-btn.active{border-color:#3fb6a8;background:rgba(63,182,168,.16);color:#9fe8dd;font-weight:700}
+.ll-btn:focus-visible,.ll-ctl-row input[type=range]:focus-visible{outline:2px solid var(--focus,#5cc8ff);outline-offset:2px}
 .ll-foot{padding:10px 14px 12px;border-top:1px solid #223041;display:flex;flex-direction:column;gap:5px}
 .ll-foot p{margin:0;font-size:12.5px;line-height:1.65;color:#c9d6e4}
 .ll-note{color:#ffcf7a !important;font-size:12px !important}
@@ -260,5 +271,6 @@ body{padding-bottom:86px}
   .ll-head{flex-wrap:wrap}
   .ll-ctrl{flex-wrap:wrap}
   .ll-stage{height:44vh;min-height:220px}
+  .ll-controls{padding:8px 10px}
   .ll-foot{padding:8px 10px}
 }

@@ -29,7 +29,7 @@
         "缩放不改变物理量",
         "高速宏观物体二次阻力"
       ],
-      "landing": "phy-projectile.js：平抛频闪点、卷尺读数、上次轨迹虚线对照；v0.9.9 登记参数签名去重与多轨迹对照候选，保持理想无阻力边界",
+      "landing": "phy-projectile.js：平抛频闪点、卷尺读数；v1.0.0 落地多轨迹对照——最多 5 条（含当前）、(v0,h) 签名去重、历史轨迹独立颜色虚线 + 中段参数标签、右侧轨迹列表、清空对照按钮；保持理想无阻力边界",
       "status": "landed"
     },
     {
@@ -462,7 +462,7 @@
         "Ruler.getFormattedValue 按最小分度数量级自适应小数位",
         "像素/世界坐标分开格式化"
       ],
-      "landing": "cylinderLens()/titrationLens()：只读放大视图；按仪器精度显示 0.1 mL / 1 mL / 0.01 mL；量筒主次刻度与 5 mL 标数；后续纸带量尺候选",
+      "landing": "cylinderLens()/titrationLens()：只读放大视图；按仪器精度显示 0.1 mL / 1 mL / 0.01 mL；v1.0.0 量筒视线滑块/预设按钮连续视差（俯视 10.9 mL、仰视 9.1 mL）",
       "status": "landed"
     },
     {
@@ -580,5 +580,13 @@
       "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."
     }
   ],
-  "version": "0.2"
+  "version": "0.3",
+  "docs": [
+    {
+      "source": "逆向拆解-v1.0.0-多轨迹对照与交互读数.md",
+      "category": "reverse-engineering-note",
+      "localEvidence": "docs/逆向拆解-v1.0.0-多轨迹对照与交互读数.md",
+      "reuse": "平抛多轨迹对照与量筒交互视差记录"
+    }
+  ]
 }

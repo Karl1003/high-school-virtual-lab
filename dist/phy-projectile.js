@@ -1,10 +1,10 @@
 (function(){
   'use strict';
   if(!document.getElementById('view-phy') || !document.getElementById('projCanvas')) return;
-  var T=window.LabTools, $=T.$, G=9.8;
+  var T=window.LabTools, $=T.$, G=9.8, MAX_TRAILS=5, TRAIL_COLORS=['#a78bfa','#f59e0b','#38bdf8','#f472b6','#34d399'];
   var cv=$('#projCanvas'), ctx=cv.getContext('2d');
   var st={v0:4,h:5,t:0,tf:1.01,finished:false,running:false,raf:0,rows:[],
-    runId:0,lastRun:null,saved:null,keep:true,measure:false,measurePos:null,measureLocked:false,layout:null};
+    runId:0,lastRun:null,trails:[],keep:true,measure:false,measurePos:null,measureLocked:false,layout:null};
   function calc(){
     st.tf=Math.sqrt(2*st.h/G);
     st.rows=[];
@@ -18,6 +18,17 @@
   function snapshot(){
     return {id:st.runId,v0:st.v0,h:st.h,tf:st.tf,rows:st.rows.map(function(r){return {t:r.t,x:r.x,y:r.y,vx:r.vx,vy:r.vy};})};
   }
+  function signature(s){ return s.v0.toFixed(3)+'|'+s.h.toFixed(3); }
+  function rememberRun(snap){
+    var sig=signature(snap), last=st.trails[st.trails.length-1];
+    if(last && signature(last)===sig) st.trails[st.trails.length-1]=snap;
+    else { st.trails.push(snap); if(st.trails.length>MAX_TRAILS) st.trails=st.trails.slice(-MAX_TRAILS); }
+    st.trails.forEach(function(t,i){ t.color=t===snap?TRAIL_COLORS[(st.trails.length-1)%TRAIL_COLORS.length]:TRAIL_COLORS[i%TRAIL_COLORS.length]; });
+  }
+  function previousTrails(){
+    if(!st.keep || !st.trails.length) return [];
+    return st.finished?st.trails.slice(0,-1):st.trails.slice();
+  }
   function arrow(x1,y1,x2,y2,color,label){
     ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
@@ -26,27 +37,34 @@
     if(label){ ctx.font='11px Consolas,monospace'; ctx.fillText(label,x2+4,y2+3); }
     ctx.restore();
   }
-  function drawSaved(startX,startY,scale,Tp,R,w){
-    if(!st.keep || !st.saved) return;
-    var s=st.saved;
-    ctx.save();
-    ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(167,139,250,.72)'; ctx.lineWidth=1.8;
-    ctx.beginPath();
-    for(var i=0;i<=40;i++){
-      var tt=s.tf*i/40, px=startX+s.v0*tt*scale, py=startY+0.5*G*tt*tt*scale;
-      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  function drawTrails(startX,startY,scale,Tp,R,w,groundY){
+    var prev=previousTrails(); if(!prev.length) return;
+    for(var idx=0;idx<prev.length;idx++){
+      var s=prev[idx], col=s.color||'#a78bfa';
+      ctx.save();
+      ctx.setLineDash([6,6]); ctx.strokeStyle=col; ctx.globalAlpha=.78; ctx.lineWidth=1.8;
+      ctx.beginPath();
+      for(var i=0;i<=40;i++){
+        var tt=s.tf*i/40, px=startX+s.v0*tt*scale, py=startY+0.5*G*tt*tt*scale;
+        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha=.78;
+      for(var k=0;k<s.rows.length;k+=2){
+        var r=s.rows[k];
+        ctx.fillStyle=col;
+        ctx.beginPath(); ctx.arc(startX+r.x*scale,startY+r.y*scale,2.6,0,Math.PI*2); ctx.fill();
+      }
+      var tm=s.tf*0.45, ex=startX+s.v0*tm*scale, ey=startY+0.5*G*tm*tm*scale;
+      var label='v₀='+s.v0.toFixed(1)+' m/s · h='+s.h.toFixed(1)+' m';
+      ctx.font='11px Consolas,monospace'; ctx.textAlign='left';
+      var tw=ctx.measureText(label).width;
+      var lx=Math.max(startX+6,Math.min(ex+8,w-R-tw-8)), ly=Math.max(Tp+14,Math.min(groundY-10,ey-8));
+      ctx.fillStyle='rgba(10,14,20,.72)'; ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(lx-4,ly-11,tw+8,15,4); else ctx.rect(lx-4,ly-11,tw+8,15);
+      ctx.fill(); ctx.fillStyle=col; ctx.fillText(label,lx,ly);
+      ctx.restore();
     }
-    ctx.stroke();
-    ctx.setLineDash([]);
-    for(var k=0;k<s.rows.length;k++){
-      var r=s.rows[k];
-      ctx.fillStyle='rgba(167,139,250,.72)';
-      ctx.beginPath(); ctx.arc(startX+r.x*scale,startY+r.y*scale,3.2,0,Math.PI*2); ctx.fill();
-    }
-    ctx.fillStyle='#c4b5fd'; ctx.font='11px "Microsoft YaHei",sans-serif'; ctx.textAlign='left';
-    ctx.fillText('┄ 上次轨迹：v₀='+s.v0.toFixed(1)+' m/s，h='+s.h.toFixed(1)+' m',startX,Tp+14);
-    ctx.textAlign='left';
-    ctx.restore();
   }
   function drawMeasure(startX,startY,scale){
     if(!st.measure || !st.measurePos) return;
@@ -114,8 +132,8 @@
     ctx.beginPath(); ctx.moveTo(startX-8,startY); ctx.lineTo(startX,startY); ctx.stroke();
     ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(108,130,154,.7)'; ctx.lineWidth=1.4;
     ctx.beginPath(); ctx.moveTo(startX,startY); ctx.lineTo(startX,groundY); ctx.stroke(); ctx.setLineDash([]);
-    /* 上次轨迹对照 */
-    drawSaved(startX,startY,scale,Tp,R,w);
+    /* 历史对照轨迹（最多 5 条，含当前） */
+    drawTrails(startX,startY,scale,Tp,R,w,groundY);
     /* 轨迹与频闪点 */
     var tNow=st.finished?tf:st.t;
     ctx.strokeStyle='rgba(63,182,168,.85)'; ctx.lineWidth=2.2;
@@ -197,13 +215,25 @@
       el.textContent='测量卷尺已开启：在图上移动鼠标读数，点击锁定/解锁测量点。';
     }
   }
+  function syncTrailsInfo(){
+    var el=$('#projTrailsInfo'); if(!el) return;
+    if(!st.keep){ el.textContent='轨迹对照已关闭：开启“保留上次轨迹”后最多保留 5 条不同参数轨迹（含当前）。'; return; }
+    if(!st.trails.length){ el.textContent='对照轨迹：暂无（最多保留 5 条，含当前；相同 v₀、h 连续释放视为同一条）。'; return; }
+    var list=st.trails.map(function(t,i){
+      var cur=st.finished && i===st.trails.length-1;
+      return (cur?'当前 ':'')+'v₀='+t.v0.toFixed(1)+', h='+t.h.toFixed(1);
+    }).join('；');
+    el.textContent='轨迹 '+st.trails.length+'/'+MAX_TRAILS+'：'+list+'。改变参数后再释放可叠加虚线对照；相同参数连续释放不重复占位。';
+  }
   function syncButtons(){
     var b=$('#projMeasureBtn'), k=$('#projKeepBtn');
     if(b){ b.classList.toggle('primary',st.measure); b.textContent='📏 测量卷尺'+(st.measure?'：开':'：关'); }
     if(k){ k.classList.toggle('primary',st.keep); k.textContent='🕘 保留上次轨迹'+(st.keep?'：开':'：关'); }
     cv.style.cursor=st.measure?'crosshair':'';
-    var lg=$('#projLegendPrev'); if(lg) lg.style.display=st.keep&&st.saved?'inline':'none';
+    var lg=$('#projLegendPrev'), prev=previousTrails();
+    if(lg){ lg.style.display=st.keep&&prev.length?'inline':'none'; lg.textContent=prev.length===1?'┄ 上次轨迹':'┄ 对照轨迹 '+prev.length+' 条'; }
     setMeasureInfo();
+    syncTrailsInfo();
   }
   function reset(keepInputs){
     cancelAnimationFrame(st.raf);
@@ -212,11 +242,10 @@
     $('#projState').textContent='待释放';
     $('#projLaunch').disabled=false;
     $('#projConclusion').textContent='点击“释放钢球”后在斜槽末端水平释放，观察水平匀速与竖直自由落体的独立性；频闪点每 0.1 s 记录一次。';
-    setFlowDone(); draw();
+    setFlowDone(); syncButtons(); draw();
   }
   function launch(){
     cancelAnimationFrame(st.raf);
-    if(st.keep && st.lastRun) st.saved=st.lastRun; else if(!st.keep) st.saved=null;
     st.runId++;
     calc(); st.t=0; st.finished=false; st.running=true;
     $('#projLaunch').disabled=true; $('#projState').textContent='运动中…';
@@ -228,11 +257,13 @@
       updateKv(); updateTable(); draw();
       if(p<1){ st.raf=requestAnimationFrame(frame); return; }
       st.t=st.tf; st.finished=true; st.running=false;
-      st.lastRun=snapshot();
-      var tf=st.tf, xr=st.v0*tf;
+      var snap=snapshot();
+      st.lastRun=snap;
+      if(st.keep) rememberRun(snap);
+      var tf=st.tf, xr=st.v0*tf, prevN=previousTrails().length;
       $('#projState').textContent='已完成';
       $('#projLaunch').disabled=false;
-      $('#projConclusion').textContent='水平方向：相等时间间隔内 Δx=v₀Δt 不变 → 匀速直线运动；竖直方向：相邻相等时间位移差 Δy=gT² → 自由落体运动。飞行时间 t=√(2h/g)='+tf.toFixed(2)+' s，水平射程 x=v₀t='+xr.toFixed(2)+' m；改变 v₀ 只改变射程，不改变飞行时间（同一高度）。'+(st.keep?' 再次改变 v₀ 或 h 后释放，可保留本次轨迹作对照。':'');
+      $('#projConclusion').textContent='水平方向：相等时间间隔内 Δx=v₀Δt 不变 → 匀速直线运动；竖直方向：相邻相等时间位移差 Δy=gT² → 自由落体运动。飞行时间 t=√(2h/g)='+tf.toFixed(2)+' s，水平射程 x=v₀t='+xr.toFixed(2)+' m；改变 v₀ 只改变射程，不改变飞行时间（同一高度）。'+(st.keep?' '+(prevN?'已叠加 '+prevN+' 条历史轨迹虚线，可改变 v₀ 或 h 继续对照（最多保留 5 条，含当前）。':'再次改变 v₀ 或 h 后释放，可保留本次轨迹作对照（最多保留 5 条）。'):'');
       T.setFlow('projFlow',-1,5); updateKv(); updateTable(); syncButtons(); draw();
     }
     st.raf=requestAnimationFrame(frame);
@@ -256,9 +287,12 @@
   });
   if($('#projKeepBtn')) $('#projKeepBtn').addEventListener('click',function(){
     st.keep=!st.keep;
-    if(!st.keep){ st.saved=null; st.measureLocked=false; }
-    else if(st.lastRun && !st.finished){ st.saved=st.lastRun; }
+    if(!st.keep){ st.trails=[]; st.measureLocked=false; }
+    else if(st.keep && st.lastRun && !st.finished) rememberRun(st.lastRun);
     syncButtons(); draw();
+  });
+  if($('#projClearTrails')) $('#projClearTrails').addEventListener('click',function(){
+    st.trails=[]; st.lastRun=null; syncButtons(); draw();
   });
   cv.addEventListener('pointermove',function(e){
     if(!st.measure || st.measureLocked) return;
@@ -289,7 +323,9 @@
     }
   }
   window.addEventListener('hashchange',activateFromHash);
-  window.PhyProjectile={draw:draw,reset:function(){reset()}};
+  window.PhyProjectile={draw:draw,reset:function(){reset()},
+    trails:function(){return st.trails.map(function(t){return {v0:t.v0,h:t.h,tf:t.tf,color:t.color};});},
+    clearTrails:function(){st.trails=[];st.lastRun=null;syncButtons();draw();}};
   reset(); syncButtons();
   activateFromHash();
 })();
