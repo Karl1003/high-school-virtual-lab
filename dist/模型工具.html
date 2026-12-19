@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>模型 · 化学与生物微观模型</title>
+<title>模型 · 化学 · 物理 · 生物微观模型</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="model-builder.css">
 </head>
@@ -28,9 +28,9 @@
   <section class="view on" id="view-model">
     <div class="page-head">
       <div>
-        <div class="kicker">模型 · 化学与生物微观结构</div>
-        <h1>微观粒子、晶体与生物结构模型</h1>
-        <p class="sub">覆盖化学分子、离子/共价晶体与生物膜、DNA、酶—底物复合物、肽链、ATP：支持拖动旋转、缩放、球棍/比例切换、键角键长与电子域标注；每个模型配中英文学术术语、分布观察要点和反应本质。“拼分子”练组成，“反应组合”看断键与成键。</p>
+        <div class="kicker">模型 · 化学 · 物理 · 生物</div>
+        <h1>微观粒子、晶体、生物结构与电场模型</h1>
+        <p class="sub">覆盖化学分子、离子/共价晶体，物理点电荷电场与电势、平行板电容器匀强电场，以及生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体：支持拖动旋转、缩放、球棍/比例切换、键角键长与电子域标注，电场模型可调参数并拖动探针读数；每个模型配中英文学术术语、观察要点和反应本质。“拼分子”练组成，“反应组合”看断键与成键。</p>
       </div>
       <div class="row" id="modelHeadActions"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
     </div>
@@ -43,16 +43,17 @@
     <div class="model-groups" id="modelGroups" role="tablist" aria-label="模型分组">
       <button class="model-chip on" data-group="all">全部</button>
       <button class="model-chip" data-group="chem">化学 · 分子与晶体</button>
+      <button class="model-chip" data-group="phys">物理 · 电场与电势</button>
       <button class="model-chip" data-group="bio">生物 · 微观结构</button>
     </div>
     <div class="grid g2">
       <div class="card">
         <div class="model-bar" id="modelChips"></div>
         <div class="canvas-wrap">
-          <canvas id="modelCanvas" aria-label="分子、晶体或生物微观结构模型"></canvas>
+          <canvas id="modelCanvas" aria-label="分子、晶体、生物或电场模型"></canvas>
           <div class="legend" id="modelLegend"></div>
         </div>
-        <div class="model-bar" style="margin-top:12px">
+        <div class="model-bar" id="modelProjBar" style="margin-top:12px">
           <button class="btn small primary" id="modelMode">球棍模型</button>
           <button class="btn small" id="modelAngle">显示键角/键长</button>
           <button class="btn small" id="modelLone">显示孤对电子</button>
@@ -62,6 +63,7 @@
             <input type="range" id="modelZoom" min="0.55" max="1.9" value="1" step="0.01" aria-label="模型缩放比例" style="width:110px">
           </label>
         </div>
+        <div class="model-params" id="modelParams" hidden></div>
       </div>
       <div class="card">
         <div class="card-head"><h2 id="modelTitle">水分子 H₂O</h2><span class="pill" id="modelKind">共价分子</span></div>
@@ -78,7 +80,7 @@
         </div>
         <div class="card soft" style="margin-top:12px">
           <h3>键型图例</h3>
-          <p class="note" style="margin:0"><i class="dot" style="background:#8b9bb0"></i>共价键（原子间共用电子对）&nbsp;&nbsp;<i class="dot" style="background:#e0a84f"></i>离子键（阴阳离子间静电作用，示意为虚线感）</p>
+          <p class="note" id="modelBondNote" style="margin:0"><i class="dot" style="background:#8b9bb0"></i>共价键（原子间共用电子对）&nbsp;&nbsp;<i class="dot" style="background:#e0a84f"></i>离子键（阴阳离子间静电作用，示意为虚线感）</p>
         </div>
       </div>
     </div>

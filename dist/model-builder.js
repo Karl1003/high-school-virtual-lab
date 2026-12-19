@@ -210,6 +210,11 @@
       {e:'H',r:[.58,-.18],p:[.28,-.18]},{e:'H',r:[.78,-.35],p:[.62,-.18]},
       {e:'O',r:[-.18,.25],p:[-.42,.18]},{e:'O',r:[.18,.25],p:[.42,.18]}
     ],oldBonds:[[0,1],[2,3],[4,5]],newBonds:[[4,0],[4,1],[5,2],[5,3]]},
+    {key:'electro',title:'电解水',en:'Electrolysis of water',type:'分解反应 · 氧化还原',typeEn:'Decomposition reaction · Redox reaction',equation:'2H₂O —通电→ 2H₂↑ + O₂↑',essence:'通电使水分子中的 H—O 键断裂，氢原子重新结合成 H₂、氧原子重新结合成 O₂；阴极生成 H₂、阳极生成 O₂，体积比约 2∶1。',graph:'分解反应（decomposition）：水分解需要吸收能量（电能）；可用燃着的木条检验——H₂ 燃烧产生淡蓝色火焰，O₂ 使木条燃烧更旺。',terms:[{zh:'电解',en:'electrolysis',note:'在直流电作用下使物质发生分解的反应。'},{zh:'分解反应',en:'decomposition reaction',note:'由一种物质生成两种或两种以上其他物质的反应。'},{zh:'氧化还原反应',en:'redox reaction',note:'水中的氢、氧元素化合价发生变化的反应，H 由 +1 降为 0，O 由 −2 升为 0。'}],nodes:[
+      {e:'H',r:[-.78,-.15],p:[-.7,.15]},{e:'O',r:[-.45,.1],p:[-.1,-.15]},
+      {e:'H',r:[-.12,-.15],p:[-.5,.15]},{e:'H',r:[.12,-.15],p:[.44,.2]},
+      {e:'O',r:[.45,.1],p:[.16,-.15]},{e:'H',r:[.78,-.15],p:[.64,.2]}
+    ],oldBonds:[[0,1],[1,2],[3,4],[4,5]],newBonds:[[0,2],[1,4],[3,5]]},
     {key:'h2o2',title:'过氧化氢分解制氧气',en:'Decomposition of hydrogen peroxide to oxygen',type:'分解反应 · 氧化还原',typeEn:'Decomposition reaction · Redox reaction',equation:'2H₂O₂ —MnO₂→ 2H₂O + O₂↑',essence:'H₂O₂ 中的 O—O 键断裂，一部分氧原子与氢结合成 H₂O，另一部分氧原子结合成 O₂；MnO₂ 作催化剂，反应前后质量和化学性质不变。',graph:'分解反应（decomposition）：一种物质生成两种或两种以上物质；催化剂只改变反应速率，不改变生成物的量。可用带火星木条检验 O₂（复燃）。',terms:[{zh:'分解反应',en:'decomposition reaction',note:'由一种物质生成两种或两种以上其他物质的反应。'},{zh:'催化剂',en:'catalyst',note:'改变化学反应速率而反应前后质量和化学性质都不变的物质。'},{zh:'质量守恒定律',en:'law of conservation of mass',note:'参加反应的各物质质量总和等于反应后生成的各物质质量总和。'}],nodes:[
       {e:'H',r:[-.9,-.3],p:[-.85,.3]},{e:'O',r:[-.75,0],p:[-.65,0]},
       {e:'O',r:[-.55,0],p:[.65,0]},{e:'H',r:[-.4,-.3],p:[-.45,.3]},
