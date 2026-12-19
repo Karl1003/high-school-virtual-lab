@@ -186,6 +186,126 @@
     }
   };
 
+  /* ================= 标准流程（依据教材规范与标准演示视频整理） ================= */
+  var PROCEDURES={
+    'phy:incline':{
+      source:'教材“探究加速度与力、质量的关系”标准操作 + 打点计时器规范',
+      steps:[
+        {t:'安装器材并平衡摩擦力',do:'把长木板一端垫高，不挂钩码轻推小车，使纸带点距均匀、小车近似匀速下滑；打点计时器固定在木板无滑轮一端，纸带穿过限位孔。',why:'平衡摩擦力后细线拉力才是小车所受合外力；否则重力沿斜面分力会干扰 F 与 a 的关系。',trap:'只垫高不检验、或挂上钩码再平衡；小车释放前要靠近打点计时器。'},
+        {t:'连接纸带与小车',do:'纸带一端固定在小车尾部，穿过限位孔；细线跨过定滑轮挂上钩码，调节滑轮高度使细线与木板平行。',why:'细线与木板平行可避免拉力产生垂直分力，保证拉力方向沿运动方向。',trap:'纸带打结、弯曲或未穿过限位孔；细线与木板不平行。'},
+        {t:'先通电，后释放小车',do:'接通 4～6 V 低压交流电源，待打点稳定后松开小车；小车到达滑轮前及时按停或接住。',why:'先通电后释放才能打出完整的起始点；打点周期 T=0.02 s（50 Hz）。',trap:'先放小车后通电导致开头点迹缺失；误接直流电源。'},
+        {t:'选取计数点并测量',do:'舍去开头密集点，选点迹清晰的一段，每 5 个间隔取 1 个计数点（T=0.1 s）；用毫米刻度尺测量并估读。',why:'逐差法或 v=(xₙ₊₁−xₙ₋₁)/(2T) 求瞬时速度，可减小偶然误差。',trap:'计数点间隔数错；刻度尺未估读；把每 5 个点当成每 5 个间隔。'},
+        {t:'作 v-t 图并求加速度',do:'描点后用直尺拟合一条直线，不在点间连折线；求斜率 a=Δv/Δt，观察图线是否过原点、是否偏离直线。',why:'v-t 图像斜率表示加速度；质量改变而 a 不变说明 a 与 m 无关（在 F 一定时需控制变量）。',trap:'把点连成折线；把纵轴截距当成加速度；未控制变量就下结论。'}
+      ]
+    },
+    'phy:spring':{
+      source:'教材“探究弹簧弹力与形变量的关系”标准操作 + 胡克定律实验规范',
+      steps:[
+        {t:'竖直悬挂并校零',do:'铁架台竖直固定，弹簧上端挂好，弹簧自然下垂静止；指针与刻度尺平行，记下原长 l₀ 或把指针校到零刻度。',why:'弹簧自重会伸长，先挂好再校零可减小系统误差；静止读数避免摆动误差。',trap:'弹簧倾斜或与刻度尺摩擦；未静止就读数；忘记记录原长。'},
+        {t:'逐次加挂钩码并静止读数',do:'每次挂 1 个 50 g 钩码，待弹簧静止后读数，记录钩码个数 n、弹力 F=nmg 与对应长度/伸长量 x。',why:'在弹性限度内 F 与伸长量 x 成正比：F=kx；取多组数据作 F-x 图可减小误差。',trap:'超过弹性限度继续加挂；把弹簧总长当成伸长量 x；未等静止就读数。'},
+        {t:'记录多组数据并处理',do:'至少测 4～5 组，计算伸长量 x=l−l₀（或指针读数差），填入表格并可导出 CSV。',why:'多组数据拟合直线比单点计算更可靠；x 必须是伸长量而不是总长。',trap:'用总长作横坐标；只测一组就求 k；漏掉单位 cm 与 m 的换算。'},
+        {t:'作 F-x 图像求劲度系数',do:'以 x 为横轴、F 为纵轴描点，拟合过原点的直线，求斜率 k=ΔF/Δx，单位 N/m。',why:'F-x 图线斜率即劲度系数；图线不过原点可能是原长/校零或弹簧自重造成。',trap:'把斜率倒数当作 k；横纵轴颠倒；用折线连接各点。'},
+        {t:'判断弹性限度与误差',do:'观察末尾数据是否偏离直线；若偏离说明超过弹性限度，应舍去该组；比较不同弹簧的 k 说明软硬。',why:'胡克定律只在弹性限度内成立，超过后发生塑性形变。',trap:'把偏离点也纳入拟合；认为 k 与所挂钩码数有关。'}
+      ]
+    },
+    'phy:projectile':{
+      source:'教材“探究平抛运动的特点”标准操作 + 频闪/描迹实验规范',
+      steps:[
+        {t:'调节斜槽末端水平',do:'把斜槽固定在桌边，末端切线调成水平（小球放在末端任意位置都不滚落）；背板竖直并贴坐标纸。',why:'只有末端水平，小球离开斜槽时的初速度才沿水平方向，运动才是平抛。',trap:'末端上翘或下倾；背板不竖直；小球未从同一位置释放。'},
+        {t:'同一位置由静止释放',do:'每次让小球从斜槽上同一位置由静止滚下，记录落点或频闪位置；重复多次取平均以减小误差。',why:'保证每次平抛的初速度 v₀ 相同，轨迹才是同一条抛物线。',trap:'释放位置每次不同；给小球初速度推一把；小球与斜槽摩擦过大导致轨迹不稳。'},
+        {t:'描点与测量坐标',do:'以抛出点为原点，用铅垂线定 y 轴方向、水平线定 x 轴；测出多个点的 x、y 坐标并记录。',why:'平抛可分解为水平匀速 x=v₀t 与竖直自由落体 y=½gt²；消去 t 得 y=gx²/(2v₀²)。',trap:'坐标原点未取在抛出点；没有用铅垂线定竖直方向；刻度尺不估读。'},
+        {t:'验证水平与竖直分运动',do:'比较相邻频闪点的水平间距是否相等、竖直间距差 Δy 是否恒定；用 Δy=gT² 求 g 或用 x/t 求 v₀。',why:'水平方向不受力→匀速；竖直方向只受重力→匀加速，Δy=gT² 是频闪照片的核心判据。',trap:'把轨迹当直线；用总位移直接除总时间求初速度；忘记频闪周期 T 的含义。'},
+        {t:'求速度并分析误差',do:'在轨迹上取点，vx=v₀，vy=gt，合速度 v=√(v₀²+vy²)，tanα=vy/v₀；分析空气阻力、斜槽摩擦带来的误差。',why:'速度分解是平抛运动的统一处理方法；频闪照片与坐标测量可互相验证。',trap:'把某点速度方向当成水平；忽略空气阻力使测量值偏小；角度公式写反。'}
+      ]
+    },
+    'phy:circuit':{
+      source:'教材“探究电流与电压、电阻的关系”标准操作 + 电表使用规范',
+      steps:[
+        {t:'断开开关，按图连接电路',do:'连接前开关断开；电流表串联在干路，电压表并联在被测电阻两端；电流从电表“+”接线柱流入、“−”接线柱流出。',why:'保护电路、防止短路；电流表内阻很小必须串联，电压表内阻很大必须并联。',trap:'带电连线；电流表并联造成短路；电压表串联导致电路几乎断路；正负接线柱接反。'},
+        {t:'检查量程与滑动变阻器',do:'选择合适量程（先用大量程试触），滑动变阻器调到阻值最大处再闭合开关。',why:'试触保护电表；变阻器最大阻值起限流保护作用。',trap:'量程过小烧表；闭合开关前变阻器处于最小阻值；读数时不看量程。'},
+        {t:'闭合开关，读表记录',do:'闭合开关，读出电流表示数 I 与电压表示数 U，填入数据表；若电表反偏立即断开检查。',why:'I=U/R；理想电表下 R=U/I。读表要先看量程再算分度值。',trap:'读数未估读或看错量程；把电流表读数当电压；闭合后未观察异常就继续。'},
+        {t:'控制变量多次测量',do:'保持电阻不变，改变电源电压/变阻器，记录多组 U、I；再换不同电阻重复，归纳 I 与 U、R 的关系。',why:'控制变量法：探究 I 与 U 关系时保持 R 不变；探究 I 与 R 时保持 U 不变。',trap:'同时改变 U 和 R 就下结论；只测一组；把 R 与 U、I 的因果关系说反。'},
+        {t:'串联与并联对比并归纳',do:'切换串联/并联，分别读取 U₁、U₂、I、I₁、I₂，验证串联分压、并联分流与总电阻规律。',why:'串联：I 处处相等，U=U₁+U₂，R总=R₁+R₂；并联：U 相等，I=I₁+I₂，1/R总=1/R₁+1/R₂。',trap:'并联总电阻算成 R₁+R₂；认为并联支路电阻越大电流越大；忘记开关处于通路状态。'}
+      ]
+    },
+    'chem:bench':{
+      source:'教材“离子反应”探究实验规范 + 溶液混合标准操作',
+      steps:[
+        {t:'检查仪器与试剂标签',do:'取洁净烧杯、量筒、胶头滴管；看清试剂名称与浓度，瓶塞倒放，标签朝向手心倾倒液体。',why:'防止试剂腐蚀标签或污染；取用规则是实验安全的基本要求。',trap:'瓶塞正放污染试剂；标签朝外腐蚀；胶头滴管伸入容器内或倒持。'},
+        {t:'用量筒量取液体',do:'量筒放平稳，视线与凹液面最低处相平；接近刻度用胶头滴管滴加。量取后倒入烧杯。',why:'仰视读数偏大、俯视读数偏小；量筒不能加热、不能作反应容器。',trap:'俯视/仰视读数；量筒内直接混合或加热；读数时量筒未放平。'},
+        {t:'混合并观察现象',do:'将两种试剂依次加入烧杯，用玻璃棒轻搅（或点击加入），观察气泡、沉淀、颜色、温度变化并记录。',why:'复分解反应发生条件是生成沉淀、气体或水；现象是判断反应发生的直接证据。',trap:'只看颜色变浅就判断发生反应；遗漏温度变化（中和放热）；把 CuSO₄ 稀释误判为化学变化。'},
+        {t:'书写化学方程式与离子方程式',do:'写出正确化学方程式，再按“强酸强碱可溶盐拆成离子，沉淀/气体/水保留化学式”写离子方程式并配平。',why:'离子方程式表示同一类反应的实质，如 H⁺+OH⁻=H₂O、Cu²⁺+2OH⁻=Cu(OH)₂↓。',trap:'把 Cu(OH)₂、CaCO₃ 拆成离子；忘记配平或漏写沉淀/气体符号；电荷不守恒。'},
+        {t:'清洗仪器并记录',do:'实验后倒掉废液，清洗烧杯、量筒、滴管并归位；将现象与结论保存到记录本。',why:'规范清洗是实验收尾要求；记录便于复盘与误差分析。',trap:'废液直接倒回原试剂瓶；仪器未清洗就继续下一组；记录只写结论不写现象。'}
+      ]
+    },
+    'chem:co2':{
+      source:'教材“实验室制取 CO₂”标准操作 + 实验演示视频操作要点',
+      steps:[
+        {t:'连接仪器并检查气密性',do:'组装锥形瓶、双孔塞、长颈漏斗与导管；先关闭止水夹或堵住导管口，从长颈漏斗加水，漏斗内形成一段稳定水柱且不下降，说明气密性良好。',why:'气密性不好会漏气，收集不到气体；检查气密性必须在装药品前进行。',trap:'先装药品后查气密性；长颈漏斗下端未液封；导管口未封闭就判断。'},
+        {t:'装入固体与液体试剂',do:'先在锥形瓶中加入适量大理石（CaCO₃）固体，再经长颈漏斗加入稀盐酸至浸没漏斗下端形成液封；塞紧双孔塞。',why:'固液不加热型装置；稀盐酸与 CaCO₃ 反应速率适中；液封防止 CO₂ 从漏斗口逸出。',trap:'用稀硫酸代替稀盐酸（生成微溶 CaSO₄ 覆盖表面阻止反应）；用碳酸钠粉末（反应过快）；长颈漏斗下端未伸入液面下。'},
+        {t:'选择收集方法并导管伸底',do:'选择向上排空气法：集气瓶正放，导管伸到集气瓶底部；瓶口盖玻璃片（磨砂面朝下）。',why:'CO₂ 密度比空气大（M=44>29）且能溶于水并与水反应，不能用排水法；导管伸底才能排尽空气。',trap:'用排水法或向下排空气法；导管只伸到瓶口；集气瓶倒放。'},
+        {t:'验满操作',do:'收集一段时间后，把燃着的木条放在集气瓶口（不能伸入瓶内），木条熄灭说明已收集满。',why:'CO₂ 不燃烧也不支持燃烧；放瓶口才能判断是否收集满。',trap:'把木条伸入瓶内，即使未满也会熄灭；用澄清石灰水验满。'},
+        {t:'检验气体',do:'将收集的气体通入澄清石灰水，石灰水变浑浊，说明是 CO₂；也可观察瓶口白雾/气泡等现象。',why:'CO₂+Ca(OH)₂→CaCO₃↓+H₂O，变浑浊是检验 CO₂ 的依据；验满与检验不可混淆。',trap:'用燃烧木条检验；用石蕊溶液代替澄清石灰水做确认；导管未伸入石灰水中。'},
+        {t:'收尾与整理',do:'实验结束先移出导管再熄灭热源（本实验不加热），盖好玻璃片，整理仪器与试剂，记录实验现象。',why:'规范收尾防止倒吸和污染；记录现象与结论便于对照考点。',trap:'先拆装置造成气体逸出；废液乱倒；未记录现象。'}
+      ]
+    },
+    'chem:prep':{
+      source:'教材“配制一定物质的量浓度的溶液”标准操作 + 容量瓶使用规范',
+      steps:[
+        {t:'计算与检漏',do:'根据 c=n/V、n=m/M 计算所需溶质质量或浓溶液体积；容量瓶加水至刻度附近，塞塞倒立 2 min 检漏，正立旋转塞 180° 再检漏。',why:'计算决定称量量；检漏防止漏液使浓度偏低；容量瓶只有一条刻度线。',trap:'不检漏直接配制；容量瓶规格选择“大而近”却选错（配 100 mL 选 250 mL）；容量瓶加热或溶解固体。'},
+        {t:'称量或量取',do:'固体用电子天平/托盘天平称量（托盘天平精确到 0.1 g）；液体用量筒/移液管量取；记录实际质量。',why:'m=nM；称量误差直接决定 c 的偏差；物码放反会使实际质量偏小（使用游码时）。',trap:'药品与砝码放反；忘记游码；称量纸污染或药品潮解；量筒读数仰视。'},
+        {t:'溶解并冷却',do:'在烧杯中加入适量蒸馏水，用玻璃棒搅拌加速溶解；若放热（如 NaOH）冷却至室温后再转移。',why:'容量瓶不能直接溶解或承受热溶液，热胀冷缩会使定容体积不准。',trap:'在容量瓶中直接溶解；未冷却就转移定容；加水量过多超过容量瓶容积。'},
+        {t:'转移与洗涤',do:'用玻璃棒引流，玻璃棒下端靠在容量瓶刻度线以下；用少量蒸馏水洗涤烧杯和玻璃棒 2～3 次，洗涤液全部转入容量瓶。',why:'保证溶质全部进入容量瓶，避免 c 偏低；引流防止液体洒出。',trap:'未洗涤烧杯和玻璃棒（偏低）；玻璃棒靠刻度线以上；液体洒出后直接补溶质。'},
+        {t:'定容与摇匀',do:'加水至刻度线以下 1～2 cm，改用胶头滴管滴加至凹液面最低处与刻度线相切；盖好瓶塞，上下颠倒摇匀。',why:'视线与凹液面最低处相平；仰视体积偏大 c 偏低，俯视体积偏小 c 偏高；摇匀后液面略低于刻度线属正常。',trap:'定容时俯视/仰视；液面超过刻度线用滴管吸出（应重配）；摇匀后再加水。'},
+        {t:'装瓶贴签与误差分析',do:'将溶液倒入试剂瓶，贴标签注明名称与浓度；按 c=n/V 分析称量、转移、定容各步误差对浓度的影响。',why:'容量瓶不能长期存放溶液；误差分析按 n 与 V 的偏大偏小判断。',trap:'溶液长期存放在容量瓶中；误差分析只看一个量；标签不写浓度。'}
+      ]
+    },
+    'chem:titration':{
+      source:'教材“强酸与强碱的中和滴定”标准操作 + 标准演示视频操作要点（左手控活塞、右手摇瓶、半滴操作）',
+      steps:[
+        {t:'检漏、洗涤与润洗',do:'酸式滴定管检查活塞是否漏水；先用蒸馏水洗净，再用待装盐酸润洗 2～3 次；锥形瓶只用蒸馏水洗净，不能用待测 NaOH 润洗。',why:'润洗防止残留水稀释标准液；锥形瓶润洗会使待测溶质增多，消耗标准液体积偏大。',trap:'滴定管未润洗或锥形瓶用待测液润洗；碱液误装酸式滴定管（应装碱式）。'},
+        {t:'装液、排气泡并调零',do:'将盐酸装入酸式滴定管，液面位于 0 刻度以上；尖嘴朝下迅速放液排出气泡，使尖嘴充满液体；调节液面至某一刻度，静置后读数并记录（精确到 0.01 mL）。',why:'尖嘴有气泡会使读数偏大、实际放出体积偏小；读数视线与凹液面最低处相平。',trap:'未排气泡就读数；俯视/仰视读数；忘记初读数记 0.00 而不是 0。'},
+        {t:'取待测液并加指示剂',do:'用碱式滴定管或移液管准确量取 20.00 mL NaOH 待测液于锥形瓶中，滴加 2～3 滴酚酞，溶液呈红色。',why:'酚酞变色范围 8.2～10，适合强酸滴定强碱；锥形瓶不能润洗；指示剂不宜过多。',trap:'用酸式滴定管量取 NaOH；锥形瓶用待测液润洗；滴加石蕊或指示剂过多。'},
+        {t:'滴定：左手控活塞、右手摇瓶',do:'将滴定管尖嘴伸入锥形瓶口内约 2 cm；左手拇指在前、食指中指在后，手心空握控制活塞；右手握锥形瓶并沿水平圆周方向摇动；眼睛注视锥形瓶内颜色变化，不盯刻度。',why:'标准操作保证滴速可控、混合均匀、及时捕捉终点；开始时 2～3 滴/秒，不得成股流下。',trap:'右手控活塞、左手摇瓶；眼睛盯滴定管刻度；滴速过快成股；尖嘴未伸入瓶口导致液体溅出。'},
+        {t:'接近终点改半滴操作',do:'当溶液颜色变浅、接近无色时，减慢至逐滴加入；最后使液滴悬而未落，用锥形瓶内壁靠下（半滴），再用少量蒸馏水冲下内壁并摇匀。',why:'半滴约 0.02 mL，可减少过量误差；终点判断要求红色恰好褪去且 30 s 内不恢复。',trap:'直接滴入一整滴导致过量；不摇匀就判断终点；把“半分钟不恢复”忽略。'},
+        {t:'终点判断与读数',do:'当最后一滴/半滴滴入后，锥形瓶内红色恰好褪去且 30 s 内不恢复，即达终点；静置后读取滴定管末读数，精确到 0.01 mL。',why:'终点由指示剂变色确定；读数时视线与凹液面最低处相平；记录初、末读数。',trap:'把“颜色变浅”当终点；读数未估读到 0.01 mL；忘记记录末读数。'},
+        {t:'计算与误差分析',do:'按 c(NaOH)=c(HCl)·V(HCl)/V(NaOH) 计算待测浓度；若化学计量数不是 1:1 要乘系数比；逐项分析未润洗、气泡、俯视仰视等误差。',why:'n(HCl)=n(NaOH) 是计算依据；误差分析看 V(HCl) 偏大或偏小即可推 c(NaOH) 偏差。',trap:'忘记乘化学计量数；把体积比写反；误差分析方向搞反。'}
+      ]
+    },
+    'chem:balance':{
+      source:'教材“质量守恒定律与化学方程式”标准操作 + 配平方法规范',
+      steps:[
+        {t:'正确书写反应物与生成物',do:'根据反应事实写出反应物和生成物， 化学式必须正确；用短线连接，不先改下标。',why:'化学式写错则后面所有配平都无意义；只能改系数，不能改右下角角标。',trap:'把未配平的短线写成等号；改角标改变物质；漏写反应条件。'},
+        {t:'观察原子个数，找突破口',do:'找原子种类多、个数复杂或只出现一次的元素入手；用最小公倍数法、奇数配偶法、观察法或化合价升降法确定起始系数。',why:'先复杂后简单可减少反复；如 Fe₂O₃ 中 3 个 O 决定右边需 3CO₂、左边需 3CO。',trap:'从单质开始乱猜；同时改多个系数；遇到分数系数不会化整数。'},
+        {t:'逐元素配平并检查',do:'依次配平各元素原子数，最后把系数化为最简整数比；用天平模型自检左右原子数是否相等。',why:'质量守恒定律：反应前后原子种类、数目、质量不变；系数比必须最简整数比。',trap:'留下分数系数；系数有公因数未化最简；只检查一种元素。'},
+        {t:'补条件与沉淀/气体符号',do:'在等号上/下注明点燃、加热、高温、通电、催化剂等条件；生成沉淀标 ↓、气体标 ↑（反应物中已有气体不标）。',why:'反应条件影响反应能否发生；沉淀气体符号是方程式完整性得分点。',trap:'漏写条件；沉淀气体符号乱标；把 ↑ 标在反应物上。'},
+        {t:'用图像/天平复核',do:'用天平模型与原子计数卡复核质量守恒，再用质量比检查计算题；保存结果到记录本。',why:'方程式是定量计算的基础，系数比等于物质的量之比。',trap:'配平后不检查；把质量比当系数比直接相加；保存错误方程式。'}
+      ]
+    },
+    'chem:limit':{
+      source:'教材“化学方程式计算与过量问题”规范 + 限量反应物实验操作',
+      steps:[
+        {t:'写出方程式并标出计量数',do:'写出配平的化学方程式，标出各物质化学计量数之比；确认气体条件与标准状况。',why:'化学计量数之比 = 物质的量之比 = 微粒个数比；计算基础。',trap:'方程式未配平；忽略条件与状态；把系数比当质量比。'},
+        {t:'换算投料量并比较 n/ν',do:'将投料质量换算为物质的量 n=m/M（气体标况下 n=V/22.4）；分别计算 n(A)/ν(A) 与 n(B)/ν(B)。',why:'比值较小者先耗尽，是限量反应物；比值相等恰好完全反应。',trap:'直接比较 n 大小而不除以系数；对水或非气体用 22.4 L/mol；单位换算出错。'},
+        {t:'投料并观察现象',do:'点击“开始反应”，观察溶液颜色、沉淀、气泡或固体变化，判断反应是否发生以及剩余物。',why:'例如 Fe+CuSO₄：蓝色变浅绿并析出红色 Cu；Na₂CO₃+HCl 产生气泡；Al+HCl 产生 H₂。',trap:'把过量物当成限量物；忽略溶液颜色变化；未观察就计算。'},
+        {t:'按限量物计算产物与剩余',do:'用最小比值乘生成物化学计量数求 n(产物)，再换算质量或标况气体体积；剩余量 = 投料量 − 按限量物消耗量。',why:'限量反应物完全消耗，生成物由它决定；过量反应物一定有剩余。',trap:'用过量物算产物；算剩余量时把限量物也当剩余；忘记 m=nM 或 V=nVm。'},
+        {t:'质量守恒校验与记录',do:'用“反应前总质量 = 生成物总质量 + 剩余物总质量”校验，保存/导出数据并复盘误差。',why:'质量守恒是化学计算的基本依据；校验可发现计算错误。',trap:'忽略质量守恒；不写单位；数据未记录。'}
+      ]
+    },
+    'bio:microscope':{
+      source:'教材“高倍显微镜观察多种细胞”标准操作 + 实验演示视频四步口诀（低倍找目标、移到中央、切换高倍、再细调）',
+      steps:[
+        {t:'对光',do:'低倍物镜对准通光孔，遮光器选较大光圈；左眼注视目镜，转动反光镜看到明亮圆形视野。',why:'低倍镜视野大、亮，便于寻找目标；对光后才能放片观察。',trap:'直接高倍镜对光；光圈太小视野暗；反光镜没调好就放片。'},
+        {t:'放置装片',do:'将装片放在载物台上，用压片夹压住，使标本正对通光孔中心；注意装片不能放反。',why:'标本在通光孔中心才能在视野中快速找到。',trap:'压片夹未压紧；标本偏离通光孔；手直接接触镜头或反光镜。'},
+        {t:'低倍镜调焦找物像',do:'侧面注视物镜，转动粗准焦螺旋使镜筒缓慢下降至物镜接近装片（不压片）；左眼注视目镜，再反向缓慢上升镜筒直到找到物像，用细准焦螺旋调清晰。',why:'下降时眼看物镜防止压碎装片/损坏镜头；低倍镜先用粗准焦。',trap:'下降时眼睛看目镜导致压片；下降过快；在低倍镜直接用细准焦找像。'},
+        {t:'移像至视野中央',do:'若物像偏左上方，就将装片向左上方移动，直到物像位于视野中央。',why:'显微镜成倒像（上下左右颠倒），口诀“偏哪移哪”；高倍镜视野小，必须先把目标移到中央。',trap:'移片方向反了；未移中央就换高倍镜导致找不到物像。'},
+        {t:'转动转换器换高倍镜',do:'转动转换器使高倍物镜到位（听到“咔”声），不要用手掰物镜。',why:'高倍物镜放大倍数大、视野小且暗，必须在低倍镜定位移中后进行。',trap:'直接扳物镜；未移中央就换高倍；换高倍后视野变暗不知调节。'},
+        {t:'高倍镜下细准焦并调光',do:'只能用细准焦螺旋微调至清晰，严禁使用粗准焦螺旋；视野变暗时可换大光圈或凹面镜。',why:'高倍镜物镜离装片很近，用粗准焦易压碎装片；高倍镜进光量少所以视野较暗。',trap:'高倍镜下用粗准焦；忘记调光圈；认为高倍镜视野细胞数目更多。'},
+        {t:'观察、计数与记录',do:'观察细胞形态与分布，按“单行细胞数÷放大倍数、充满视野细胞数÷放大倍数²”换算，记录观察结果并保存。',why:'放大倍数指长度或宽度放大倍数，不是面积；记录要写倍数与观察现象。',trap:'把放大倍数当面积；计数换算方向错；未记录放大倍数。'}
+      ]
+    }
+  };
+
   /* ================= 术语词典 ================= */
   var TERMS={
     '润洗':{tip:'用待装液少量多次冲洗仪器内壁，防止残留水稀释溶液。',detail:'滴定管、移液管使用前必须用待装液润洗 2～3 次；锥形瓶只用水洗净，绝不能润洗。考点：酸式滴定管未润洗 → 标准液被稀释 → 消耗体积偏大 → 待测浓度偏大。',tags:['滴定','误差分析']},
@@ -237,6 +357,7 @@
   dock.className='coach-dock'; dock.id='coachDock'; dock.setAttribute('aria-label','实验教练栏');
   dock.innerHTML='<i class="cd-dot"></i><span class="cd-name" id="coachName"></span>'+
     '<button class="cd-btn primary pulse" id="coachDemo" title="按标准流程自动演示当前实验">▶ 自动演示</button>'+
+    '<button class="cd-btn" id="coachSteps" title="标准流程分步引导（S）">📋 标准流程</button>'+
     '<button class="cd-btn" id="coachExam" title="打开考点速查（E）">📘 实验速查</button>'+
     '<button class="cd-btn" id="coachReset" title="重置当前实验（R）">↺ 重置</button>'+
     '<span class="cd-sep"></span>'+
@@ -250,6 +371,7 @@
   var help=document.createElement('div'); help.className='coach-help'; help.id='coachHelpBox';
   help.innerHTML='<h3>快捷键与操作提示</h3>'+
     '<div><span>自动演示当前实验</span><kbd>D</kbd></div>'+
+    '<div><span>标准流程分步引导</span><kbd>S</kbd></div>'+
     '<div><span>打开实验速查（考点/易错/本质）</span><kbd>E</kbd></div>'+
     '<div><span>重置当前实验</span><kbd>R</kbd></div>'+
     '<div><span>关闭抽屉 / 弹层</span><kbd>Esc</kbd></div>'+
@@ -294,6 +416,8 @@
     };
   }
   var examTab='points';
+  var procState={};
+  function getProc(key){ if(!procState[key]) procState[key]={cur:0,done:{}}; return procState[key]; }
   function renderExam(){
     var key=activeKey(); var def=LABS[key]; var data=examData(key);
     if(!def||!data){ q('#examTitle').textContent='未找到实验信息'; q('#examBody').innerHTML=''; return; }
@@ -308,14 +432,44 @@
     else if(examTab==='points'){ body='<div class="exam-block"><h3>高频考点 · 逐条对应操作</h3>'+(data.points.length?ul(data.points):'<p>暂无</p>')+'</div>'; if(data.see) body+='<div class="exam-block"><h3>应看到的现象</h3><p>'+esc(data.see)+'</p></div>'; }
     else if(examTab==='traps'){ body='<div class="exam-block"><h3>易错点 · 扣分高发</h3>'+(data.traps.length?ul(data.traps):'<p>暂无</p>')+'</div>'; }
     else if(examTab==='why'){ body='<div class="exam-block"><h3>实验本质</h3><p>'+esc(data.essence||'—')+'</p></div><div class="exam-block"><h3>原理展开</h3><p>'+esc(data.why||'—')+'</p></div>'+(data.rtype?'<div class="exam-block"><h3>反应类型 / 实验属性</h3><p>'+esc(data.rtype)+'</p></div>':'')+(data.rx?'<div class="exam-block"><a class="btn small" href="模型工具.html#reaction-'+data.rx+'">看反应微观演示 →</a></div>':'')+(data.safety?'<div class="exam-block"><h3>安全提示</h3><p>'+esc(data.safety)+'</p></div>':''); }
-    else if(examTab==='steps'){ body='<div class="exam-block"><h3>标准操作流程</h3><ol>'+(data.steps.length?data.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>暂无</li>')+'</ol></div>'; }
+    else if(examTab==='steps'){
+      var proc=PROCEDURES[key];
+      if(proc&&proc.steps&&proc.steps.length){
+        var ps=getProc(key); if(ps.cur>=proc.steps.length) ps.cur=proc.steps.length-1;
+        var total=proc.steps.length, doneN=proc.steps.filter(function(_,i){return ps.done[i]}).length;
+        var cur=ps.cur, st=proc.steps[cur];
+        body='<div class="proc-top"><div><b>标准操作流程</b><span>'+esc(proc.source||'教材标准操作')+'</span></div><span class="proc-progress">'+doneN+' / '+total+' 完成</span></div>'+
+          '<div class="proc-bar" role="progressbar" aria-valuenow="'+doneN+'" aria-valuemax="'+total+'"><i style="width:'+Math.round(doneN/total*100)+'%"></i></div>'+
+          '<div class="proc-list">'+proc.steps.map(function(s,i){ return '<button class="proc-item '+(i===cur?'on ':'')+(ps.done[i]?'done':'')+'" data-ps="'+i+'" type="button" aria-current="'+(i===cur?'step':'false')+'"><span class="proc-num">'+(ps.done[i]?'✓':(i+1))+'</span><span class="proc-t">'+esc(s.t)+'</span></button>'; }).join('')+'</div>'+
+          '<div class="proc-detail"><div class="proc-kicker">第 '+(cur+1)+' / '+total+' 步 · 当前步骤</div><h3>'+esc(st.t)+'</h3>'+
+          '<div class="proc-row do"><b>标准操作</b><p>'+esc(st.do)+'</p></div>'+
+          '<div class="proc-row why"><b>为什么这样做</b><p>'+esc(st.why)+'</p></div>'+
+          '<div class="proc-row trap"><b>易错 / 扣分点</b><p>'+esc(st.trap)+'</p></div>'+
+          '<div class="proc-actions"><button class="btn small" id="procPrev"'+(cur<=0?' disabled':'')+'>← 上一步</button><button class="btn small primary" id="procDone">'+(ps.done[cur]?'下一步 →':'完成本步并继续 →')+'</button><button class="btn small" id="procNext"'+(cur>=total-1?' disabled':'')+'>下一步 →</button></div>'+
+          '<p class="proc-src">流程要点已结合教材规范与标准演示视频整理；可配合「自动演示」对照每一步操作。</p></div>';
+      }else{
+        body='<div class="exam-block"><h3>标准操作流程</h3><ol>'+(data.steps.length?data.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>暂无</li>')+'</ol></div>';
+      }
+    }
     else { body='<div class="exam-block"><h3>仪器设备（'+(data.equip||[]).length+'）</h3><div class="exam-chips">'+(data.equip||[]).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div><div class="exam-block"><h3>药品 / 材料（'+(data.materials||[]).length+'）</h3><div class="exam-chips">'+(data.materials||[]).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'; }
     q('#examBody').innerHTML=body;
+    if(examTab==='steps' && PROCEDURES[key] && PROCEDURES[key].steps){
+      var ps2=getProc(key), proc2=PROCEDURES[key];
+      qa('#examBody .proc-item').forEach(function(b){ b.addEventListener('click',function(){ ps2.cur=Number(b.dataset.ps); renderExam(); }); });
+      if(q('#procPrev')) q('#procPrev').addEventListener('click',function(){ if(ps2.cur>0){ ps2.cur--; renderExam(); } });
+      if(q('#procNext')) q('#procNext').addEventListener('click',function(){ if(ps2.cur<proc2.steps.length-1){ ps2.cur++; renderExam(); } });
+      if(q('#procDone')) q('#procDone').addEventListener('click',function(){
+        ps2.done[ps2.cur]=true;
+        if(ps2.cur<proc2.steps.length-1){ ps2.cur++; renderExam(); }
+        else { renderExam(); var allDone=proc2.steps.every(function(_,i){return ps2.done[i]}); toast(allDone?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); }
+      });
+    }
   }
-  function openExam(){ renderExam(); drawer.classList.add('open'); }
+  function openExam(tab){ if(typeof tab==='string') examTab=tab; renderExam(); drawer.classList.add('open'); }
   function closeExam(){ drawer.classList.remove('open'); }
   q('#examClose').addEventListener('click',closeExam);
-  q('#coachExam').addEventListener('click',function(){drawer.classList.contains('open')?closeExam():openExam()});
+  q('#coachExam').addEventListener('click',function(){ if(drawer.classList.contains('open')){ if(examTab==='steps'){ examTab='points'; renderExam(); } else closeExam(); } else { examTab='points'; openExam(); } });
+  q('#coachSteps').addEventListener('click',function(){ if(drawer.classList.contains('open') && examTab==='steps') closeExam(); else openExam('steps'); });
   q('#coachHelp').addEventListener('click',function(){help.classList.toggle('open')});
   q('#coachReset').addEventListener('click',resetActive);
   q('#coachDemo').addEventListener('click',demoActive);
@@ -492,7 +646,8 @@
     if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if(e.key==='Escape'){ closeExam(); closeDeep(); help.classList.remove('open'); hideTermTip(); return; }
     var k=e.key.toLowerCase();
-    if(k==='e'){ e.preventDefault(); drawer.classList.contains('open')?closeExam():openExam(); }
+    if(k==='e'){ e.preventDefault(); if(drawer.classList.contains('open')){ if(examTab==='steps'){ examTab='points'; renderExam(); } else closeExam(); } else { examTab='points'; openExam(); } }
+    else if(k==='s'){ e.preventDefault(); if(drawer.classList.contains('open') && examTab==='steps') closeExam(); else openExam('steps'); }
     else if(k==='d'){ e.preventDefault(); demoActive(); }
     else if(k==='r'){ e.preventDefault(); resetActive(); }
     else if(k==='?' || k==='h'){ e.preventDefault(); help.classList.toggle('open'); }

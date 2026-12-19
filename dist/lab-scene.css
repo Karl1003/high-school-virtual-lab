@@ -133,6 +133,32 @@ body{padding-bottom:86px}
 .exam-chips span{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #2a3644;color:#b9c7d6;background:#111a25}
 .exam-drawer .exam-close{border:1px solid #2a3644;background:#18222e;color:#c9d6e4;border-radius:var(--r-control);padding:5px 10px;font-size:12px;flex:none}
 
+/* ---------- 标准流程分步引导 ---------- */
+.proc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.proc-top b{display:block;font-size:14px;color:#e6f0fa;margin-bottom:2px}
+.proc-top span{display:block;font-size:11.5px;color:#8b9bb0;line-height:1.5}
+.proc-progress{flex:none;font-size:12px;color:#7ee787;border:1px solid rgba(78,203,143,.35);background:rgba(78,203,143,.1);border-radius:999px;padding:2px 9px}
+.proc-bar{height:5px;border-radius:999px;background:#1b2838;overflow:hidden;margin-bottom:10px}
+.proc-bar i{display:block;height:100%;background:linear-gradient(90deg,#3fb6a8,#7ee787);border-radius:999px;transition:width .25s}
+.proc-list{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.proc-item{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #223041;background:#101923;color:#b9c7d6;border-radius:9px;padding:7px 9px;font-size:12.5px;line-height:1.4;cursor:pointer;transition:.15s}
+.proc-item:hover{border-color:rgba(63,182,168,.4)}
+.proc-item.on{border-color:rgba(63,182,168,.7);background:rgba(63,182,168,.12);color:#e9fffb}
+.proc-item.done .proc-num{background:#2d6a4f;color:#d8ffe8}
+.proc-num{flex:none;width:20px;height:20px;border-radius:999px;background:#1b2838;color:#9fd8ff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.proc-item.on .proc-num{background:#3fb6a8;color:#06201c}
+.proc-detail{background:#101923;border:1px solid #264056;border-radius:12px;padding:12px 13px;margin-bottom:8px}
+.proc-kicker{font-size:11px;color:#7ee787;letter-spacing:.05em;margin-bottom:3px}
+.proc-detail h3{margin:0 0 9px;font-size:15px;color:#e6f0fa}
+.proc-row{margin-bottom:8px;padding-left:9px;border-left:2px solid #2a3644}
+.proc-row b{display:block;font-size:11.5px;margin-bottom:2px}
+.proc-row p{margin:0;font-size:12.5px;line-height:1.7;color:#c9d6e4}
+.proc-row.do{border-left-color:#3fb6a8}.proc-row.do b{color:#7ee787}
+.proc-row.why{border-left-color:#4f9cf9}.proc-row.why b{color:#9fd8ff}
+.proc-row.trap{border-left-color:#e0a84f}.proc-row.trap b{color:#ffcf7a}
+.proc-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.proc-src{margin:10px 0 0;font-size:11px;color:#7e8ea1;line-height:1.6}
+
 /* ---------- 深读弹层 ---------- */
 .coach-modal{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(3,6,10,.62);backdrop-filter:blur(4px);padding:18px}
 .coach-modal.open{display:grid}

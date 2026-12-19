@@ -1554,15 +1554,40 @@ function sceneGeom(w,h){
       if(model.spin) spinLoop(); else cancelAnimationFrame(model.raf);
     });
     $('#modelZoom').addEventListener('input',function(e){ model.zoom=parseFloat(e.target.value); drawModel(); });
+    function resetView(){
+      var mk=models[model.key];
+      if(mk.probe){
+        model.srx=mk.srx!==undefined?mk.srx:0; model.sry=mk.sry!==undefined?mk.sry:0;
+      }else{
+        model.rx=-.38; model.ry=.55;
+      }
+      model.zoom=1; $('#modelZoom').value='1'; drawModel();
+    }
     $('#modelReset').addEventListener('click',function(){
       var mk=models[model.key];
       if(mk.probe){
         (mk.params||[]).forEach(function(p){ model.params[p.key]=p.value; });
         model.probe=mk.probe.slice();
-        model.srx=mk.srx!==undefined?mk.srx:0; model.sry=mk.sry!==undefined?mk.sry:0;
-        model.zoom=1; $('#modelZoom').value='1'; syncModelInfo(); drawModel(); return;
+        (mk.params||[]).forEach(function(p){ var el=document.querySelector('#modelParams [data-pkey="'+p.key+'"]'); if(el){ if(p.type==='check') el.checked=!!p.value; else el.value=p.value; var o=document.querySelector('#modelParams [data-pout="'+p.key+'"]'); if(o) o.textContent=fmtParam(p,p.value); } });
+        resetView(); syncModelInfo(); return;
       }
-      model.rx=-.38; model.ry=.55; model.zoom=1; $('#modelZoom').value='1'; drawModel();
+      resetView();
+    });
+    mCanvas.addEventListener('dblclick',function(){ resetView(); });
+    document.addEventListener('keydown',function(e){
+      if(e.target && /INPUT|TEXTAREA|SELECT|BUTTON|A/.test(e.target.tagName)) return;
+      if($('#view-model').style.display==='none' || $('#modelView').style.display==='none') return;
+      var mk=models[model.key], step=0.09, handled=true;
+      if(e.key==='ArrowLeft'){ if(mk.probe||mk.custom) model.sry-=step; else model.ry-=step; }
+      else if(e.key==='ArrowRight'){ if(mk.probe||mk.custom) model.sry+=step; else model.ry+=step; }
+      else if(e.key==='ArrowUp'){ if(mk.probe||mk.custom) model.srx=Math.max(-1.15,Math.min(1.15,model.srx-step)); else model.rx=Math.max(-1.3,Math.min(1.3,model.rx-step)); }
+      else if(e.key==='ArrowDown'){ if(mk.probe||mk.custom) model.srx=Math.max(-1.15,Math.min(1.15,model.srx+step)); else model.rx=Math.max(-1.3,Math.min(1.3,model.rx+step)); }
+      else if(e.key==='+'||e.key==='='){ model.zoom=Math.min(1.9,model.zoom+0.08); $('#modelZoom').value=String(model.zoom); }
+      else if(e.key==='-'||e.key==='_'){ model.zoom=Math.max(.55,model.zoom-0.08); $('#modelZoom').value=String(model.zoom); }
+      else if(e.key===' '){ $('#modelSpin').click(); }
+      else if(e.key==='r'||e.key==='R'){ resetView(); }
+      else { handled=false; }
+      if(handled){ e.preventDefault(); if(e.key!==' ' && e.key!=='r' && e.key!=='R') drawModel(); }
     });
     $('#modelParams').addEventListener('input',function(e){
       var el=e.target, k=el.dataset?el.dataset.pkey:null; if(!k) return;

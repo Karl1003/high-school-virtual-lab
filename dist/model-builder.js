@@ -272,8 +272,27 @@
     ],oldBonds:[[0,1],[0,2],[0,3],[0,4],[5,6]],newBonds:[[0,1],[0,2],[0,3],[0,5],[4,6]]},
     {key:'enzyme',title:'酶催化分解底物',en:'Enzyme-catalyzed breakdown of substrate',type:'酶促反应',typeEn:'Enzyme-catalyzed reaction',equation:'底物 —酶→ 产物',essence:'酶通过活性中心结合底物，降低活化能；反应前后酶的结构和质量不变，底物转化为产物。',graph:'活化能（activation energy）曲线：有酶时反应能垒更低；酶不改变化学平衡，只缩短达到平衡的时间。',generic:true,terms:[{zh:'酶促反应',en:'enzyme-catalyzed reaction',note:'由酶催化完成的化学反应。'},{zh:'活化能',en:'activation energy',note:'反应物分子变为活跃状态所需的最低能量。'},{zh:'专一性',en:'specificity',note:'一种酶通常只催化一种或一类底物。'}]}
   ];
-  var rxState={rx:0,step:0,timer:null,quiz:false};
+  var rxState={rx:0,step:0,timer:null,quiz:false,chartHover:null};
+  var RX_CHARTS={
+    h2o:{kind:'energy',exo:true,ea:.34,tag:'放热 · 能量曲线'},
+    electro:{kind:'energy',exo:false,ea:.30,need:'通电',tag:'吸热 · 能量曲线'},
+    h2o2:{kind:'energy',exo:true,ea:.34,cat:.15,catLabel:'MnO₂ 催化',tag:'放热 · 催化剂降低活化能'},
+    fecu:{kind:'energy',exo:true,ea:.24,tag:'放热 · 置换反应'},
+    nacl:{kind:'energy',exo:true,ea:.28,tag:'放热 · 化合反应'},
+    znhcl:{kind:'energy',exo:true,ea:.30,tag:'放热 · 置换反应'},
+    cuoh2:{kind:'energy',exo:false,ea:.40,need:'加热',tag:'吸热 · 还原反应'},
+    nah2o:{kind:'energy',exo:true,ea:.20,tag:'剧烈放热 · 能量曲线'},
+    so2o2:{kind:'energy',exo:true,ea:.36,cat:.02,catLabel:'催化剂',tag:'放热 · 可逆反应'},
+    cl2naoh:{kind:'energy',exo:true,ea:.24,tag:'放热 · 歧化反应'},
+    h2cl2:{kind:'energy',exo:true,ea:.30,tag:'放热 · 化合反应'},
+    carbon:{kind:'energy',exo:true,ea:.34,need:'点燃',tag:'放热 · 燃烧反应'},
+    altherm:{kind:'energy',exo:true,ea:.16,tag:'强烈放热 · 铝热反应'},
+    neutral:{kind:'ph',tag:'酸碱中和 · pH 曲线'},
+    ch4cl2:{kind:'energy',exo:true,ea:.36,need:'光照',tag:'放热 · 取代反应'},
+    enzyme:{kind:'energy',exo:true,ea:.40,cat:.14,catLabel:'有酶催化',tag:'酶催化 · 活化能降低'}
+  };
   var rxCv=$('#rxCanvas'), rxCtx=rxCv?rxCv.getContext('2d'):null;
+  var chartCv=$('#rxChart');
   function rxNodePos(n,step){
     var spread=step===1?.14:(step===2?.12:0);
     var base=step>=2?n.p:n.r;
@@ -404,6 +423,93 @@
       ctx.fillText('δ+/δ− 电荷偏移（箭头指向 δ−）· 化合价 ↑升 ↓降 · 橙弧线 e⁻ 电子转移',14,40);
     }
   }
+  function drawRxChart(){
+    if(!chartCv || $('#modelReaction').style.display==='none') return;
+    var size=T.fitCanvas(chartCv), w=size.w, h=size.h; if(!w || !h) return;
+    var ctx=chartCv.getContext('2d'); ctx.clearRect(0,0,w,h);
+    var rx=RX[rxState.rx], spec=RX_CHARTS[rx.key]||RX_CHARTS.h2o;
+    var tag=$('#rxChartTag'); if(tag) tag.textContent=spec.tag||'图像模型';
+    var read=$('#rxChartRead');
+    var pl=44,pr=16,pt=26,pb=28, gw=w-pl-pr, gh=h-pt-pb;
+    function grid(){
+      ctx.strokeStyle='rgba(120,150,180,.16)'; ctx.lineWidth=1; ctx.setLineDash([]);
+      for(var i=0;i<=4;i++){ var y=pt+gh*i/4; ctx.beginPath(); ctx.moveTo(pl,y); ctx.lineTo(pl+gw,y); ctx.stroke(); }
+      for(var j=0;j<=4;j++){ var x=pl+gw*j/4; ctx.beginPath(); ctx.moveTo(x,pt); ctx.lineTo(x,pt+gh); ctx.stroke(); }
+    }
+    if(spec.kind==='ph'){
+      function phAt(v){ return 1 + 12/(1+Math.exp(-(v-20)*1.7)); }
+      function X(v){ return pl+gw*(v/40); }
+      function Y(p){ return pt+gh*(1-p/14); }
+      grid();
+      ctx.strokeStyle='rgba(159,216,255,.5)'; ctx.lineWidth=1.4; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(pl,Y(7)); ctx.lineTo(pl+gw,Y(7)); ctx.stroke();
+      ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(224,168,79,.7)';
+      ctx.beginPath(); ctx.moveTo(X(20),pt); ctx.lineTo(X(20),pt+gh); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle='#7fd3ff'; ctx.lineWidth=2.6; ctx.beginPath();
+      for(var v=0;v<=40;v+=0.25){ var px=X(v), py=Y(phAt(v)); if(v===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+      ctx.stroke();
+      ctx.fillStyle='#9fb0c4'; ctx.font='10.5px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.fillText('0',pl,pt+gh+15); ctx.fillText('20',X(20),pt+gh+15); ctx.fillText('40',pl+gw,pt+gh+15);
+      ctx.fillText('V(HCl) / mL →',pl+gw/2,pt+gh+27);
+      ctx.textAlign='left'; ctx.fillText('pH',4,pt-9);
+      ctx.textAlign='right'; ctx.fillText('14',pl-6,pt+9); ctx.fillText('7',pl-6,Y(7)+3); ctx.fillText('0',pl-6,pt+gh+3);
+      ctx.fillStyle='rgba(224,168,79,.95)'; ctx.textAlign='center';
+      ctx.fillText('化学计量点 20.00 mL · pH=7',pl+gw/2,pt-9);
+      if(rxState.chartHover!=null){
+        var vv=rxState.chartHover*40, ph=phAt(vv), mx=X(vv), my=Y(ph);
+        ctx.strokeStyle='rgba(255,207,122,.75)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(mx,pt); ctx.lineTo(mx,pt+gh); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='#ffcf7a'; ctx.beginPath(); ctx.arc(mx,my,4.5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx,my,2,0,Math.PI*2); ctx.fill();
+        if(read) read.textContent='V(HCl) = '+vv.toFixed(1)+' mL · pH ≈ '+ph.toFixed(1)+(Math.abs(vv-20)<0.9?' · 滴定突跃区（酚酞红色恰好褪去）':'');
+      }else if(read){ read.textContent='强酸滴定强碱：V(HCl)=20.00 mL 时恰好完全反应 pH=7；±0.1% 附近出现滴定突跃，酚酞由红色恰好褪去。移动指针读数 →'; }
+      return;
+    }
+    var r=spec.exo?0.70:0.62, p=spec.exo?0.30:0.82, maxV=1.2;
+    function Y(v){ return pt+gh*(1-v/maxV); }
+    function X(x){ return pl+gw*x; }
+    function smooth(x){ return x*x*(3-2*x); }
+    function energyAt(x, cat){
+      var base=r+(p-r)*smooth(x);
+      var bar=(spec.cat!==undefined && cat)?spec.cat:spec.ea;
+      return base+bar*Math.sin(Math.PI*Math.pow(x,.85));
+    }
+    grid();
+    ctx.strokeStyle='rgba(159,176,196,.55)'; ctx.lineWidth=1.1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(pl,Y(r)); ctx.lineTo(pl+gw,Y(r)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pl,Y(p)); ctx.lineTo(pl+gw,Y(p)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#9fb0c4'; ctx.font='10.5px "Microsoft YaHei"'; ctx.textAlign='left';
+    ctx.fillText('反应物',pl+4,Y(r)-4); ctx.fillText('生成物',pl+4,Y(p)+(p>r?-5:13));
+    if(spec.cat!==undefined){
+      ctx.strokeStyle='#7ee787'; ctx.lineWidth=2.2; ctx.beginPath();
+      for(var cx=0;cx<=1.001;cx+=0.02){ var cy=energyAt(cx,true); if(cx===0) ctx.moveTo(X(cx),Y(cy)); else ctx.lineTo(X(cx),Y(cy)); }
+      ctx.stroke();
+    }
+    ctx.strokeStyle='#ffb86b'; ctx.lineWidth=2.6; ctx.beginPath(); var peakX=.45, peakV=0;
+    for(var x=0;x<=1.001;x+=0.02){ var val=energyAt(x,false); if(val>peakV){peakV=val;peakX=x;} if(x===0) ctx.moveTo(X(x),Y(val)); else ctx.lineTo(X(x),Y(val)); }
+    ctx.stroke();
+    ctx.fillStyle='#ffe2b8'; ctx.font='10.5px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText('活化能峰',Math.min(pl+gw-30,Math.max(pl+36,X(peakX))),Math.max(pt+14,Y(peakV)-8));
+    ctx.fillStyle='#9fb0c4'; ctx.textAlign='left'; ctx.fillText(spec.exo?'放热 ΔH<0':'吸热 ΔH>0',pl+4,pt-9);
+    ctx.fillStyle='#9fb0c4'; ctx.fillText('能量',4,pt-9);
+    ctx.fillStyle='rgba(159,216,255,.95)'; ctx.textAlign='right';
+    ctx.fillText(spec.need?'条件：'+spec.need:(spec.catLabel||'能量曲线'),pl+gw,pt-9);
+    ctx.fillStyle='rgba(224,168,79,.95)'; ctx.textAlign='left'; ctx.fillText(spec.exo?'生成物能量更低':'生成物能量更高',pl+4,pt+gh+18);
+    ctx.fillStyle='#9fb0c4'; ctx.textAlign='right'; ctx.fillText('反应进程 →',pl+gw,pt+gh+27);
+    if(rxState.chartHover!=null){
+      var hx=rxState.chartHover, hv=energyAt(hx,false), mx2=X(hx), my2=Y(hv);
+      ctx.strokeStyle='rgba(255,207,122,.75)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(mx2,pt); ctx.lineTo(mx2,pt+gh); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='#ffcf7a'; ctx.beginPath(); ctx.arc(mx2,my2,4.5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx2,my2,2,0,Math.PI*2); ctx.fill();
+      if(read){
+        var extra=spec.cat!==undefined?' · 有催化剂 '+energyAt(hx,true).toFixed(2):'';
+        read.textContent='反应进程 '+Math.round(hx*100)+'% · 相对能量 '+hv.toFixed(2)+extra+(spec.cat!==undefined?'（催化剂降低活化能，不改变 ΔH）':'');
+      }
+    }else if(read){
+      read.textContent='反应物相对能量 '+r.toFixed(2)+'，生成物 '+p.toFixed(2)+'，'+(spec.exo?'放热反应 ΔH<0':'吸热反应 ΔH>0')+'；峰顶与反应物能量差为正反应活化能'+(spec.need?'；反应条件：'+spec.need:'')+(spec.cat!==undefined?'；'+(spec.catLabel||'催化剂')+'只降低活化能，不改变 ΔH':'')+'。移动指针读数 →';
+    }
+  }
   function renderRxChips(){
     $('#rxChips').innerHTML=RX.map(function(r,i){
       return '<button class="model-chip '+(i===rxState.rx?'on':'')+'" data-rx="'+i+'" data-key="'+r.key+'">'+r.title+'</button>';
@@ -434,6 +540,7 @@
       }
     }
     if($('#rxCharge')) $('#rxCharge').textContent=rx.chargeNote||'—';
+    drawRxChart();
     $('#rxTerms').innerHTML=rx.terms.map(function(t){
       return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
     }).join('');
@@ -450,7 +557,7 @@
     drawRx();
   }
   function selectRx(i){
-    rxState.rx=i; rxState.step=0; renderRxChips(); syncRx(); setRxStep(0);
+    rxState.rx=i; rxState.step=0; rxState.chartHover=null; renderRxChips(); syncRx(); setRxStep(0);
   }
   function rxDemo(){
     clearInterval(rxState.timer); rxState.step=0; setRxStep(0);
@@ -473,9 +580,21 @@
       drawRx();
     });
   }
-  window.ModelReaction={onShow:function(){ drawRx(); }, open:function(key){
+  window.ModelReaction={onShow:function(){ drawRx(); drawRxChart(); }, open:function(key){
     for(var i=0;i<RX.length;i++) if(RX[i].key===key){ selectRx(i); return true; }
     return false;
   }};
+  if(chartCv){
+    function chartHoverFromEvent(e){
+      var rect=chartCv.getBoundingClientRect(); if(!rect.width) return;
+      var pl=44,pr=16, gw=rect.width-pl-pr;
+      var rel=(e.clientX-rect.left-pl)/gw;
+      rxState.chartHover=Math.max(0,Math.min(1,rel)); drawRxChart();
+    }
+    chartCv.addEventListener('pointerdown',function(e){ chartHoverFromEvent(e); });
+    chartCv.addEventListener('pointermove',function(e){ if(e.buttons || e.pointerType==='mouse') chartHoverFromEvent(e); });
+    chartCv.addEventListener('pointerleave',function(){ rxState.chartHover=null; drawRxChart(); });
+  }
+  window.addEventListener('resize',function(){ if($('#modelReaction') && $('#modelReaction').style.display!=='none') drawRxChart(); });
   window.ModelBuilder={addAtom:addAtom, clear:clearTray, setMode:setMode};
 })();
