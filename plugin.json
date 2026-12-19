@@ -1,9 +1,9 @@
 {
   "id": "gaozhong-virtual-lab",
   "name": "高中虚拟实验室",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "type": "offline-web-plugin",
-  "description": "高中物理/化学/生物可交互实验台（11 个）、20 个模型：化学 11 + 物理 2.5D 电场 3（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转——X/Y/Z 透视投影、可旋转缩放、参数可调、探针读 E/φ/F/Ep）+ 生物 6（含生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体）；拼分子工坊与反应组合微观视图（7 个反应，含电解水）；元素周期表并入模型页（118 元素全表、36 个高中重点元素，Bohr 原子结构示意图、电子排布、常考化合物与反应，与模型双向互链）；100 个全高中实验卡目录（含模型互链）；带器材热区、中英文学术术语、考点速查、自动演示与实验记录本。",
+  "description": "高中物理/化学/生物可交互实验台（11 个）、20 个模型：化学 11 + 物理 2.5D 电场 3（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转——X/Y/Z 透视投影、可旋转缩放、参数可调、探针读 E/φ/F/Ep）+ 生物 6（含生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体）；拼分子工坊与反应组合微观视图（10 个反应，含电解水、钠氯、锌盐酸、氢还原氧化铜；化合价升降、电子转移弧线、δ+/δ− 电荷偏移与离子键标注）；模型可开关“显示电荷偏移”（δ+/δ− 与键偶极箭头）；元素周期表并入模型页（118 元素全表、36 个高中重点元素，Bohr 原子结构示意图、电子排布、常考化合物与反应，与模型双向互链）；100 个全高中实验卡目录（含模型互链）；带器材热区、中英文学术术语、考点速查、自动演示与实验记录本。",
   "entry": "dist/实验室总台.html",
   "pages": {
     "portal": "dist/实验室总台.html",
@@ -53,7 +53,12 @@
     "periodic-table-118-integrated",
     "element-bohr-structure-diagram",
     "element-model-bidirectional-link",
-    "notebook-element-record"
+    "notebook-element-record",
+    "reaction-redox-electron-transfer",
+    "oxidation-state-arrows",
+    "charge-polarization-delta-labels",
+    "ionic-bond-dashed-style",
+    "model-polarity-toggle"
   ],
   "skill": "skills/lab-interactive-builder/SKILL.md",
   "workflow": "工作流-实验室逆向与交互开发.md",

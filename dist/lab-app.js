@@ -869,7 +869,7 @@
       if(m.group==='chem' && (!m.terms || !m.terms.length)) m.terms=CHEM_TERMS[k]||[];
     });
     var model={
-      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
+      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, showPolar:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
     };
     var mCanvas=$('#modelCanvas'), mCtx=mCanvas.getContext('2d');
     function visibleModels(){
@@ -882,7 +882,7 @@
       }).join('');
     }
     function setModel(k){
-      model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.mode='ball'; model.showAngle=false; model.showLone=false;
+      model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.mode='ball'; model.showAngle=false; model.showLone=false; model.showPolar=false;
       model.params={}; model.probe=models[k].probe?models[k].probe.slice():null;
       model.srx=models[k].srx!==undefined?models[k].srx:0; model.sry=models[k].sry!==undefined?models[k].sry:0;
       if(model.spin){ model.spin=false; $('#modelSpin').classList.remove('primary'); cancelAnimationFrame(model.raf); }
@@ -890,9 +890,26 @@
       $('#modelMode').textContent='球棍模型';
       $('#modelAngle').textContent='显示键角/键长';
       $('#modelLone').textContent='显示孤对电子';
+      if($('#modelPolar')) $('#modelPolar').textContent='显示电荷偏移';
       renderModelChips(); syncModelInfo(); drawModel();
     }
     function fmtParam(p,v){ return (p.signed&&v>0?'+':'')+v+(p.unit?' '+p.unit:''); }
+    var MODEL_EN={H:2.20,C:2.55,N:3.04,O:3.44,F:3.98,Cl:3.16,Br:2.96,I:2.66,S:2.58,P:2.19,B:2.04,Si:1.90,Na:0.93,Fe:1.83,Cu:1.90,Zn:1.65};
+    function modelPolarInfo(m){
+      if(!m||!m.atoms||!m.atoms.length||!m.bonds||!m.bonds.length||m.lattice||m.custom) return null;
+      var score={}, arrows=[];
+      m.bonds.forEach(function(b){
+        if(b[2]==='i') return;
+        var na=m.atoms[b[0]], nb=m.atoms[b[1]];
+        if(!na||!nb) return;
+        var va=MODEL_EN[na.e], vb=MODEL_EN[nb.e];
+        if(va===undefined||vb===undefined||Math.abs(va-vb)<0.35) return;
+        var neg=va>vb?b[0]:b[1], pos=va>vb?b[1]:b[0];
+        score[neg]=(score[neg]||0)+1; score[pos]=(score[pos]||0)-1;
+        arrows.push({pos:pos,neg:neg,diff:Math.abs(va-vb)});
+      });
+      return {score:score,arrows:arrows};
+    }
     var MODEL_ELEMENTS={h2o:['H','O'],co2:['C','O'],ch4:['C','H'],nh3:['N','H'],c2h4:['C','H'],c2h2:['C','H'],c6h6:['C','H'],so2:['S','O'],bf3:['B','F'],diamond:['C'],nacl:['Na','Cl']};
     function syncModelInfo(){
       var m=models[model.key];
@@ -910,6 +927,22 @@
       if(m.length) info.push('<span>特征尺度</span><span>'+m.length+'</span>');
       if(m.angle) info.push('<span>键角</span><span>'+m.angle[3]+'</span>');
       info.push('<span>键型</span><span>'+(m.bondType||(m.lattice?'离子键':'共价键'))+'</span>');
+      if(!m.custom && m.atoms && m.atoms.length && m.group==='chem'){
+        var pInfo=modelPolarInfo(m);
+        if(pInfo){
+          if(!pInfo.arrows.length){
+            info.push('<span>电荷偏移</span><span>非极性键（两端电负性相同或接近），共用电子对不偏移</span>');
+          }else{
+            var pPos=[],pNeg=[];
+            Object.keys(pInfo.score).forEach(function(i){
+              var el=m.atoms[Number(i)].e;
+              if(pInfo.score[i]>0){ if(pNeg.indexOf(el)<0) pNeg.push(el); }
+              else if(pInfo.score[i]<0){ if(pPos.indexOf(el)<0) pPos.push(el); }
+            });
+            info.push('<span>电荷偏移</span><span>'+pNeg.join(' / ')+' δ− · '+pPos.join(' / ')+' δ+'+(m.polarity==='非极性分子'?'（键有极性，但分子对称、偶极相互抵消 → 整体非极性分子）':'')+'</span>');
+          }
+        }
+      }
       if(MODEL_ELEMENTS[model.key]) info.push('<span>组成元素</span><span class="el-links">'+MODEL_ELEMENTS[model.key].map(function(s){ return '<button type="button" class="el-link" data-el="'+s+'" title="在元素周期表中查看 '+s+'">'+s+' · 周期表 →</button>'; }).join('')+'</span>');
       $('#modelInfo').innerHTML=info.join('');
       $('#modelTerms').innerHTML=(m.terms||[]).map(function(t){
@@ -1442,6 +1475,36 @@ function sceneGeom(w,h){
         ctx.fillText(m.angle[3],lx,ly); ctx.textAlign='left';
         if(m.length){ ctx.fillStyle='#bfe9e2'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText(m.length,14,h-16); }
       }
+      /* 电荷偏移：δ+/δ− 与键偶极箭头 */
+      if(model.showPolar && atoms && atoms.length){
+        var pol=modelPolarInfo(m);
+        if(pol && pol.arrows.length){
+          pol.arrows.forEach(function(ar){
+            var p=projected[ar.pos], q=projected[ar.neg];
+            var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1;
+            var ux=dx/len, uy=dy/len, nx=-uy*8, ny=ux*8;
+            var cfgP=ATOM[p.e], cfgQ=ATOM[q.e];
+            var rp=Math.max(8,(model.mode==='space'?cfgP.size*1.35:cfgP.r)*scale*0.62*p.f), rq=Math.max(8,(model.mode==='space'?cfgQ.size*1.35:cfgQ.r)*scale*0.62*q.f);
+            var sx=p.x+ux*(rp+4)+nx, sy=p.y+uy*(rp+4)+ny, ex=q.x-ux*(rq+6)+nx, ey=q.y-uy*(rq+6)+ny;
+            if(Math.hypot(ex-sx,ey-sy)<9) return;
+            ctx.strokeStyle='rgba(255,207,122,.92)'; ctx.fillStyle='rgba(255,207,122,.95)'; ctx.lineWidth=1.8;
+            ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex-ux*7-uy*3.6,ey-uy*7+ux*3.6); ctx.lineTo(ex-ux*7+uy*3.6,ey-uy*7-ux*3.6); ctx.closePath(); ctx.fill();
+          });
+        }
+        if(pol){
+          Object.keys(pol.score).forEach(function(i){
+            var idx=Number(i), s=pol.score[i], p=projected[idx], cfg=ATOM[p.e];
+            var rad=Math.max(model.mode==='space'?10:7,(model.mode==='space'?cfg.size*1.35:cfg.r)*scale*0.62*p.f);
+            var txt=s>0?'δ−':'δ+', ly=p.y-rad-10;
+            ctx.font='bold 12px Consolas,"Microsoft YaHei"'; var tw=ctx.measureText(txt).width+9;
+            ctx.fillStyle='rgba(10,14,20,.84)'; ctx.beginPath(); ctx.roundRect(p.x-tw/2,ly-11,tw,15,5); ctx.fill();
+            ctx.fillStyle=s>0?'#7fd3ff':'#ffb86b'; ctx.textAlign='center'; ctx.fillText(txt,p.x,ly);
+          });
+          ctx.fillStyle='rgba(255,207,122,.88)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+          ctx.fillText(pol.arrows.length?'δ− 电子对偏向电负性大的原子 · 箭头指向 δ−':'非极性键：共用电子对不偏移',14,38);
+        }
+      }
       /* 底部提示 */
       ctx.fillStyle='rgba(139,155,176,.8)'; ctx.font='12px "Microsoft YaHei"';
       ctx.fillText('拖动旋转 · 滚轮缩放 · 当前：'+m.name,14,20);
@@ -1478,6 +1541,11 @@ function sceneGeom(w,h){
     $('#modelLone').addEventListener('click',function(){
       model.showLone=!model.showLone;
       $('#modelLone').textContent=model.showLone?'隐藏孤对电子':'显示孤对电子';
+      drawModel();
+    });
+    if($('#modelPolar')) $('#modelPolar').addEventListener('click',function(){
+      model.showPolar=!model.showPolar;
+      $('#modelPolar').textContent=model.showPolar?'隐藏电荷偏移':'显示电荷偏移';
       drawModel();
     });
     $('#modelSpin').addEventListener('click',function(){

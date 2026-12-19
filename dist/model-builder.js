@@ -227,7 +227,7 @@
   window.addEventListener('hashchange',fromHash);
   refresh();
   fromHash();
-  var RX=[
+  var RX=window.REACTION_DATA || [
     {key:'h2o',title:'氢气燃烧生成水',en:'Formation of water by hydrogen combustion',type:'化合反应 · 氧化还原',typeEn:'Combination reaction · Redox reaction',equation:'2H₂ + O₂ → 2H₂O',essence:'旧的 H—H、O=O 键断裂，H 与 O 重新形成 O—H 键；反应前后原子种类、数目和质量守恒。',graph:'放热反应（exothermic reaction）：生成物总能量低于反应物；燃烧需先达到着火点，放出的热量维持反应继续进行。',terms:[{zh:'化合反应',en:'combination reaction',note:'由两种或两种以上物质生成一种新物质的反应。'},{zh:'氧化还原反应',en:'redox reaction',note:'有电子转移（化合价升降）的反应，表现为氧化剂被还原、还原剂被氧化。'},{zh:'化学计量数',en:'stoichiometric coefficient',note:'方程式中各物质化学式前的整数，表示粒子个数比。'}],nodes:[
       {e:'H',r:[-.78,-.35],p:[-.62,-.18]},{e:'H',r:[-.58,-.18],p:[-.28,-.18]},
       {e:'H',r:[.58,-.18],p:[.28,-.18]},{e:'H',r:[.78,-.35],p:[.62,-.18]},
@@ -267,7 +267,14 @@
     var base=step>=2?n.p:n.r;
     return [base[0]+(base[0]>0?spread:-spread), base[1]+(spread*.35)];
   }
-  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':e==='Na'?'#a78bfa':e==='S'?'#e0b84f':e==='Fe'?'#d95f3b':e==='Cu'?'#b87333':'#f2f5f8'; }
+  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':e==='Na'?'#a78bfa':e==='S'?'#e0b84f':e==='Fe'?'#d95f3b':e==='Cu'?'#b87333':e==='Zn'?'#8fa3b8':'#f2f5f8'; }
+  function rxChColor(s){ return (s.indexOf('−')>=0 || s.indexOf('-')>=0) ? '#7fd3ff' : '#ffb86b'; }
+  function parseOx(s){ return parseFloat(String(s||'0').replace('−','-')); }
+  function rxPill(ctx,x,y,txt,color,font,alpha){
+    ctx.font=font; var tw=ctx.measureText(txt).width+9;
+    ctx.fillStyle='rgba(10,14,20,'+(alpha||.78)+')'; ctx.beginPath(); ctx.roundRect(x-tw/2,y-10,tw,14.5,5); ctx.fill();
+    ctx.fillStyle=color; ctx.textAlign='center'; ctx.fillText(txt,x,y+1);
+  }
   function drawRx(){
     if(!rxCv || $('#modelReaction').style.display==='none') return;
     var size=T.fitCanvas(rxCv), w=size.w, h=size.h, ctx=rxCtx;
@@ -282,30 +289,105 @@
       ctx.fillStyle='#9fb0c4'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='left';
       ctx.fillText('酶蛋白（反应前后不变）',w*0.12,h*0.2);
       ctx.fillText('底物 → 产物',w*0.62,h*0.78);
+      ctx.fillText('局部电荷互补（氢键 / 静电作用）',w*0.12,h*0.3);
       ctx.restore(); return;
     }
     var pts=rx.nodes.map(function(n){ var p=rxNodePos(n,step); return [w/2+p[0]*w*0.36,h/2-p[1]*h*0.32]; });
     function bond(list,color,width,dash){
       ctx.strokeStyle=color; ctx.lineWidth=width; if(dash) ctx.setLineDash([5,5]); else ctx.setLineDash([]);
-      list.forEach(function(b){ var a=pts[b[0]],c=pts[b[1]]; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(c[0],c[1]); ctx.stroke(); });
+      list.forEach(function(b){
+        var a=pts[b[0]],c=pts[b[1]];
+        if(b[2]==='i'){
+          ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(224,168,79,.9)'; ctx.lineWidth=3.2;
+          ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(c[0],c[1]); ctx.stroke(); ctx.restore();
+        }else{
+          ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(c[0],c[1]); ctx.stroke();
+        }
+      });
       ctx.setLineDash([]);
     }
+    function polarArrows(list,key){
+      list.forEach(function(b){
+        var na=rx.nodes[b[0]], nc=rx.nodes[b[1]];
+        var ca=na[key]||'', cc=nc[key]||'';
+        if(ca.indexOf('δ')!==0 || cc.indexOf('δ')!==0 || ca===cc) return;
+        var pa=pts[b[0]], pc=pts[b[1]];
+        var dx=pc[0]-pa[0], dy=pc[1]-pa[1], len=Math.hypot(dx,dy)||1;
+        var mx=(pa[0]+pc[0])/2, my=(pa[1]+pc[1])/2;
+        var nx=-dy/len, ny=dx/len;
+        var offX=nx*11, offY=ny*11;
+        var negAtP=ca.indexOf('−')>=0;
+        var sign=negAtP?-1:1;
+        var L=Math.min(19,len*0.3);
+        var cx0=mx+offX, cy0=my+offY;
+        var ux=dx/len*sign, uy=dy/len*sign;
+        var x1=cx0-ux*L, y1=cy0-uy*L, x2=cx0+ux*L, y2=cy0+uy*L;
+        ctx.strokeStyle='rgba(255,207,122,.9)'; ctx.fillStyle='rgba(255,207,122,.92)'; ctx.lineWidth=1.7;
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-ux*6.5-uy*3.4,y2-uy*6.5+ux*3.4); ctx.lineTo(x2-ux*6.5+uy*3.4,y2-uy*6.5-ux*3.4); ctx.closePath(); ctx.fill();
+      });
+    }
+    var chKey=step>=2?'ch2':'ch', oxKey=step>=2?'ox2':'ox';
     if(step===0) bond(rx.oldBonds,'rgba(190,205,220,.8)',4,false);
     if(step===1) bond(rx.oldBonds,'rgba(190,205,220,.45)',3,true);
     if(step===2) bond(rx.newBonds,'rgba(126,231,135,.55)',3,true);
     if(step===3) bond(rx.newBonds,'rgba(126,231,135,.85)',4,false);
+    if(step<=1) polarArrows(rx.oldBonds,chKey); else polarArrows(rx.newBonds,chKey);
     rx.nodes.forEach(function(n,i){
       var p=pts[i], r=15, end=n.e==='H'?'#c9d1d9':'#334155', g=ctx.createRadialGradient(p[0]-5,p[1]-6,2,p[0],p[1],r);
       g.addColorStop(0,'#fff'); g.addColorStop(.3,rxAtomColor(n.e)); g.addColorStop(1,end);
       ctx.beginPath(); ctx.arc(p[0],p[1],r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
       ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.stroke();
-      var dark=n.e==='H'||n.e==='S'||n.e==='Na';
+      var dark=n.e==='H'||n.e==='S'||n.e==='Na'||n.e==='Zn';
       ctx.fillStyle=dark?'#0d1117':'#fff'; ctx.font='bold '+(n.e.length>1?10:11)+'px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(n.e,p[0],p[1]); ctx.textBaseline='alphabetic';
     });
-    var labels=['反应物 Reactants','旧键断裂 Bond breaking','新键形成 Bond forming','生成物 Products'];
+    rx.nodes.forEach(function(n,i){
+      var p=pts[i];
+      var ch=n[chKey]||'';
+      if(ch) rxPill(ctx,p[0],p[1]-24,ch,rxChColor(ch),'bold 11.5px Consolas,"Microsoft YaHei"',.82);
+      var ox=n[oxKey]||'';
+      if(ox){
+        var dir='';
+        if(step>=2 && n.ox!==undefined && n.ox2!==undefined && n.ox!==n.ox2) dir=parseOx(n.ox2)>parseOx(n.ox)?'↑':'↓';
+        var txt=ox+(dir?' '+dir:'');
+        var col=dir==='↑'?'#ffb86b':(dir==='↓'?'#7fd3ff':'#9fb0c4');
+        rxPill(ctx,p[0],p[1]+28,txt,col,'bold 10.5px Consolas,"Microsoft YaHei"',.78);
+      }
+    });
+    if((step===1||step===2) && rx.etransfer && rx.etransfer.length){
+      ctx.save(); ctx.globalAlpha=step===2?.55:1;
+      rx.etransfer.forEach(function(tr,idx){
+        var a=pts[tr.from], b=pts[tr.to];
+        var dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy)||1;
+        if(len<2) return;
+        var sx=a[0]+dx/len*21, sy=a[1]+dy/len*21;
+        var ex=b[0]-dx/len*22, ey=b[1]-dy/len*22;
+        if(Math.hypot(ex-sx,ey-sy)<8) return;
+        var arc=42+Math.abs(dx)*0.12+(idx%3)*11;
+        var cx=(sx+ex)/2, cy=Math.min(sy,ey)-arc;
+        ctx.strokeStyle='#ffb86b'; ctx.lineWidth=2.2; ctx.setLineDash([6,4]);
+        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.quadraticCurveTo(cx,cy,ex,ey); ctx.stroke(); ctx.setLineDash([]);
+        var ux=ex-cx, uy=ey-cy, ul=Math.hypot(ux,uy)||1; ux/=ul; uy/=ul;
+        ctx.fillStyle='#7fd3ff';
+        ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex-ux*9-uy*4.4,ey-uy*9+ux*4.4); ctx.lineTo(ex-ux*9+uy*4.4,ey-uy*9-ux*4.4); ctx.closePath(); ctx.fill();
+        if(tr.label){
+          var lx=.25*sx+.5*cx+.25*ex, ly=.25*sy+.5*cy+.25*ey;
+          ctx.font='bold 11.5px Consolas,"Microsoft YaHei"'; var tw=ctx.measureText(tr.label).width+10;
+          ctx.fillStyle='rgba(10,14,20,.9)'; ctx.beginPath(); ctx.roundRect(lx-tw/2,ly-10,tw,15,6); ctx.fill();
+          ctx.strokeStyle='rgba(255,184,107,.6)'; ctx.lineWidth=1; ctx.stroke();
+          ctx.fillStyle='#ffe2b8'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(tr.label,lx,ly-2.2); ctx.textBaseline='alphabetic';
+        }
+      });
+      ctx.restore();
+    }
+    var labels=['反应物 Reactants','旧键断裂 · 电子转移 Bond breaking & e⁻ transfer','新键形成 · 电子转移完成 Bond forming','生成物 Products'];
     ctx.fillStyle='#9fb0c4'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
     ctx.fillText(labels[step],w/2,22);
+    if(rx.redox || rx.chargeNote){
+      ctx.fillStyle='rgba(159,176,196,.72)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('δ+/δ− 电荷偏移（箭头指向 δ−）· 化合价 ↑升 ↓降 · 橙弧线 e⁻ 电子转移',14,40);
+    }
   }
   function renderRxChips(){
     $('#rxChips').innerHTML=RX.map(function(r,i){
@@ -318,11 +400,32 @@
     $('#rxType').textContent=rx.type;
     $('#rxEssence').textContent=rx.essence;
     $('#rxGraph').textContent=rx.graph;
-    $('#rxInfo').innerHTML='<span>方程式</span><span>'+rx.equation+'</span><span>英文 / English</span><span>'+rx.en+'</span><span>反应类型</span><span>'+rx.type+'（'+rx.typeEn+'）</span>';
+    $('#rxInfo').innerHTML='<span>方程式</span><span>'+rx.equation+'</span>'
+      +(rx.ionic?'<span>离子方程式</span><span>'+rx.ionic+'</span>':'')
+      +'<span>英文 / English</span><span>'+rx.en+'</span><span>反应类型</span><span>'+rx.type+'（'+rx.typeEn+'）</span>';
+    var rz=$('#rxRedox');
+    if(rz){
+      if(rx.redox){
+        var r=rx.redox;
+        rz.innerHTML='<div class="rx-redox">'
+          +'<div><b>氧化剂 · Oxidant</b><span>'+r.oxidant+'</span></div>'
+          +'<div><b>还原剂 · Reductant</b><span>'+r.reductant+'</span></div>'
+          +'<div><b>氧化产物 · Oxidized</b><span>'+r.oxProduct+'</span></div>'
+          +'<div><b>还原产物 · Reduced</b><span>'+r.redProduct+'</span></div>'
+          +'<div><b>电子转移 · e⁻</b><span>'+r.transfer+'</span></div>'
+          +'</div><p class="rx-rule">口诀：升失氧（化合价升高、失电子、被氧化 → 该物质是还原剂）；降得还（化合价降低、得电子、被还原 → 该物质是氧化剂）。</p>';
+      }else{
+        rz.innerHTML='<p class="note" style="margin:0">'+(rx.nonRedox||'非氧化还原反应：反应前后元素化合价没有变化，没有电子转移。')+'</p>';
+      }
+    }
+    if($('#rxCharge')) $('#rxCharge').textContent=rx.chargeNote||'—';
     $('#rxTerms').innerHTML=rx.terms.map(function(t){
       return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
     }).join('');
-    $('#rxLegend').innerHTML='<span><i class="dot" style="background:#becddc"></i>旧键 / 反应物</span><span><i class="dot" style="background:#7ee787"></i>新键 / 生成物</span>'+(rx.nodes?rx.nodes.filter(function(n,i,arr){return arr.findIndex(function(x){return x.e===n.e})===i}).map(function(n){return '<span><i class="dot" style="background:'+rxAtomColor(n.e)+'"></i>'+n.e+'</span>';}).join(''):'');
+    $('#rxLegend').innerHTML='<span><i class="dot" style="background:#becddc"></i>旧键 / 反应物</span><span><i class="dot" style="background:#7ee787"></i>新键 / 生成物</span>'
+      +((rx.oldBonds||[]).concat(rx.newBonds||[]).some(function(b){return b[2]==='i';})?'<span><i class="dot" style="background:#e0a84f"></i>橙色虚线：离子键</span>':'')
+      +(rx.redox?'<span><i class="dot" style="background:#ffcf7a"></i>δ+/δ− 电荷偏移</span><span><i class="dot" style="background:#ffb86b"></i>橙弧线：电子转移 e⁻</span><span><i class="dot" style="background:#7fd3ff"></i>下方数字：化合价</span>':'')
+      +(rx.nodes?rx.nodes.filter(function(n,i,arr){return arr.findIndex(function(x){return x.e===n.e})===i}).map(function(n){return '<span><i class="dot" style="background:'+rxAtomColor(n.e)+'"></i>'+n.e+'</span>';}).join(''):'');
   }
   function setRxStep(step){
     rxState.step=Math.max(0,Math.min(3,step));
