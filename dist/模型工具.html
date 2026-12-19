@@ -92,7 +92,7 @@
           <span class="rep-label">晶体</span>
           <button class="btn small primary on" id="naclCellToggle" aria-pressed="true" title="显示或隐藏晶胞边界：立方体，边长 a ≈ 564 pm">晶胞框</button>
           <button class="btn small" id="naclOctaToggle" aria-pressed="false" title="以体心 Cl⁻ 为中心显示 6 配位正八面体（周围 6 个最近 Na⁺）">八面体配位</button>
-          <span class="note">点击晶格中的离子看均摊法</span>
+          <span class="note" id="crystalBarTip">点击晶格中的离子看均摊法与八面体配位</span>
         </div>
         <div class="model-params" id="modelParams" hidden></div>
       </div>
@@ -106,15 +106,15 @@
           <p class="note" id="modelWatch" style="margin:0"></p>
         </div>
         <div class="card soft crystal-card" id="crystalCard" hidden>
-          <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">晶体解析</h3><span class="pill">NaCl · 面心立方</span></div>
-          <div class="crystal-stats">
+          <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">晶体解析</h3><span class="pill" id="crystalPill">NaCl · 面心立方</span></div>
+          <div class="crystal-stats" id="crystalStats">
             <div><b>6 : 6</b><span>配位数 Na⁺ : Cl⁻</span></div>
             <div><b>4 : 4</b><span>晶胞内 Na⁺ : Cl⁻</span></div>
             <div><b>282 pm</b><span>最近 Na⁺—Cl⁻</span></div>
             <div><b>564 pm</b><span>晶胞边长 a</span></div>
           </div>
           <p class="crystal-pick" id="crystalPickInfo">点击晶格中的任意离子，查看它在晶胞中的位置（顶点 / 棱心 / 面心 / 体心）、被几个晶胞共用、对本晶胞贡献多少（均摊法）。</p>
-          <p class="note crystal-formula">均摊法：顶点 ×1/8 · 棱心 ×1/4 · 面心 ×1/2 · 体心 ×1 → Na⁺ = 8×1/8 + 6×1/2 = 4；Cl⁻ = 12×1/4 + 1 = 4；最简比 1 : 1 → 化学式 NaCl。<br>八面体配位：以体心 Cl⁻ 为中心，6 个最近 Na⁺ 位于正八面体六个顶点；反之每个 Na⁺ 也被 6 个 Cl⁻ 包围。</p>
+          <p class="note crystal-formula" id="crystalFormula">均摊法：顶点 ×1/8 · 棱心 ×1/4 · 面心 ×1/2 · 体心 ×1 → Na⁺ = 8×1/8 + 6×1/2 = 4；Cl⁻ = 12×1/4 + 1 = 4；最简比 1 : 1 → 化学式 NaCl。<br>八面体配位：以体心 Cl⁻ 为中心，6 个最近 Na⁺ 位于正八面体六个顶点；反之每个 Na⁺ 也被 6 个 Cl⁻ 包围。</p>
         </div>
         <div class="card soft rep-explain" id="repExplainCard" style="margin-top:12px">
           <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">表示法讲堂</h3><span class="pill" id="repExplainTitle">球棍模型</span></div>

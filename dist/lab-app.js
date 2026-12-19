@@ -1055,8 +1055,8 @@
       c6h6:{name:'苯 C₆H₆',kind:'共价分子',geometry:'平面正六边形',polarity:'非极性分子',lonePairs:[],domains:{bond:3,lone:0,shape:'平面三角形电子构型（以 C 为中心）'},note:'苯环中 6 个 C 原子和 6 个 H 原子共平面，C—C 键长介于单键和双键之间，不是单双键交替。',watch:'苯环上的碳碳键完全相同，键角 120°；苯不能使溴水因加成而褪色（可萃取），但能与液溴在 FeBr₃ 催化下取代。',atoms:[{e:'C',pos:[1.15,0,0]},{e:'C',pos:[0.575,0.996,0]},{e:'C',pos:[-0.575,0.996,0]},{e:'C',pos:[-1.15,0,0]},{e:'C',pos:[-0.575,-0.996,0]},{e:'C',pos:[0.575,-0.996,0]},{e:'H',pos:[2.0,0,0]},{e:'H',pos:[1.0,1.732,0]},{e:'H',pos:[-1.0,1.732,0]},{e:'H',pos:[-2.0,0,0]},{e:'H',pos:[-1.0,-1.732,0]},{e:'H',pos:[1.0,-1.732,0]}],bonds:[[0,1,'d'],[1,2,'c'],[2,3,'d'],[3,4,'c'],[4,5,'d'],[5,0,'c'],[0,6,'c'],[1,7,'c'],[2,8,'c'],[3,9,'c'],[4,10,'c'],[5,11,'c']],angle:[0,1,2,'120°'],length:'C—C 约 140 pm（介于单、双键之间）',legend:['C 灰 · H 白','苯环碳碳键（示意）']},
       so2:{name:'二氧化硫 SO₂',kind:'共价分子',geometry:'V 形（角形）',polarity:'极性分子',lonePairs:[{atom:0,dir:[0,0.9,0.12]}],domains:{bond:2,lone:1,shape:'平面三角形电子构型'},note:'SO₂ 中心 S 原子有 1 对孤对电子，分子呈 V 形，键角约 119°，为极性分子。',watch:'SO₂ 是极性分子；能使品红褪色，加热后恢复红色；可用 NaOH 溶液吸收尾气。',atoms:[{e:'S',pos:[0,0.18,0]},{e:'O',pos:[-0.98,-0.36,0]},{e:'O',pos:[0.98,-0.36,0]}],bonds:[[0,1,'d'],[0,2,'d']],angle:[1,0,2,'约 119°'],length:'S=O 约 143 pm',legend:['S 黄 · O 红','共价键']},
       bf3:{name:'三氟化硼 BF₃',kind:'共价分子',geometry:'平面三角形',polarity:'非极性分子',lonePairs:[],domains:{bond:3,lone:0,shape:'平面三角形电子构型'},note:'BF₃ 中心 B 原子形成 3 个共价键，无孤对电子，分子为平面三角形，键角 120°。',watch:'BF₃ 为平面三角形非极性分子；中心 B 原子最外层只有 6 个电子，是缺电子分子。',atoms:[{e:'B',pos:[0,0,0]},{e:'F',pos:[1.32,0,0]},{e:'F',pos:[-0.66,1.143,0]},{e:'F',pos:[-0.66,-1.143,0]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c']],angle:[1,0,2,'120°'],length:'B—F 约 130 pm',legend:['B 橙 · F 浅绿','共价键']},
-      diamond:{name:'金刚石（结构片段）',kind:'共价晶体',geometry:'空间网状正四面体',polarity:'共价晶体',lonePairs:[],domains:null,note:'金刚石中每个 C 原子与相邻 4 个 C 原子以共价键结合，形成空间网状结构；最小碳环为六元环。',watch:'1 mol 金刚石含 2 mol C—C 键（每个 C 形成 4 条键，每条键由 2 个 C 共用）；硬度大、熔点高。',atoms:[{e:'C',pos:[0,0,0]},{e:'C',pos:[0.78,0.78,0.78]},{e:'C',pos:[0.78,-0.78,-0.78]},{e:'C',pos:[-0.78,0.78,-0.78]},{e:'C',pos:[-0.78,-0.78,0.78]}],bonds:[[0,1,'c'],[0,2,'c'],[0,3,'c'],[0,4,'c']],angle:[1,0,2,'109.5°'],length:'C—C 约 154 pm',bondType:'共价键（空间网状）',legend:['C 灰','共价键']},
-      nacl:{name:'氯化钠晶体 NaCl',group:'chem',en:'Sodium chloride (NaCl) crystal',kind:'离子晶体',geometry:'面心立方晶胞（配位数 6 : 6）',polarity:'离子晶体',lonePairs:[],note:'Na⁺ 与 Cl⁻ 按一定规律交替排列，每个离子周围最近有 6 个相反电荷的离子；晶胞为面心立方，按均摊法含 4 个 Na⁺ 和 4 个 Cl⁻，最简比 1 : 1，靠离子键结合。',watch:'点击晶格中的任意离子可看它的位置与均摊贡献（顶点 1/8、棱心 1/4、面心 1/2、体心 1）；打开“八面体配位”看体心 Cl⁻ 周围 6 个最近 Na⁺ 构成的正八面体。',atoms:[],bonds:[],lattice:true,length:'Na⁺—Cl⁻ 最近距离约 282 pm；晶胞边长 a ≈ 564 pm',legend:['Na⁺ 紫 · Cl⁻ 绿','离子键虚线 · 晶胞框蓝线 · 八面体青线'],terms:[{zh:'离子晶体',en:'ionic crystal',note:'由阴、阳离子通过离子键按一定规则排列形成的晶体。'},{zh:'配位数',en:'coordination number',note:'一个离子周围最近且等距的相反电荷离子数目；NaCl 中 Na⁺ 与 Cl⁻ 的配位数均为 6（6 : 6）。'},{zh:'晶胞',en:'unit cell',note:'晶体中最小的重复单元；NaCl 晶胞是立方体，边长 a ≈ 564 pm。'},{zh:'均摊法',en:'shared-particle counting',note:'计算晶胞中粒子数的方法：顶点粒子被 8 个晶胞共用计 1/8，棱上粒子被 4 个共用计 1/4，面心粒子被 2 个共用计 1/2，体心粒子完全属于本晶胞计 1。'},{zh:'八面体配位',en:'octahedral coordination',note:'中心离子周围 6 个最近异号离子位于正八面体的六个顶点；NaCl 中 Na⁺、Cl⁻ 均形成八面体配位。'},{zh:'面心立方',en:'face-centred cubic (FCC)',note:'Na⁺ 与 Cl⁻ 各自构成面心立方点阵，两套点阵互相穿插，整体仍为立方晶系。'}]},
+      diamond:{name:'金刚石（金刚石型晶胞）',group:'chem',en:'Diamond (diamond cubic unit cell)',kind:'共价晶体',geometry:'金刚石型立方晶胞（配位数 4）',polarity:'共价晶体',bondType:'共价键（空间网状）',lonePairs:[],note:'金刚石中每个 C 原子与相邻 4 个 C 原子以共价键结合，形成正四面体空间网状结构；晶胞中 C 原子按均摊法为 8 个，最小碳环为六元环。',watch:'点击晶格中的 C 原子看位点与均摊贡献（顶点 1/8、面心 1/2、内部 1）；打开“四面体配位”看内部 C 周围 4 个 C 构成的正四面体（键角 109.5°）。',atoms:[],bonds:[],crystal:'diamond',length:'C—C 键长约 154 pm；晶胞边长 a ≈ 357 pm（a = 4d/√3）',legend:['C 灰 · 共价键','晶胞框蓝线 · 四面体青线'],terms:[{zh:'共价晶体',en:'covalent crystal',note:'原子间以共价键相连形成空间网状结构的晶体，如金刚石、晶体硅、二氧化硅。'},{zh:'空间网状结构',en:'covalent network structure',note:'每个原子与周围一定数目的原子以共价键连接，向三维空间无限延伸。'},{zh:'正四面体',en:'regular tetrahedron',note:'金刚石中每个 C 与 4 个 C 成键，4 个 C 位于正四面体四个顶点，中心 C 位于体心，键角 109.5°。'},{zh:'均摊法',en:'shared-particle counting',note:'顶点原子被 8 个晶胞共用计 1/8，面心原子被 2 个共用计 1/2，内部原子完全属于本晶胞计 1；金刚石晶胞含 8 个 C。'},{zh:'六元环',en:'six-membered ring',note:'金刚石中最小的碳环由 6 个 C 原子构成，每个碳环不一定在同一平面；每个 C 参与 12 个六元环。'},{zh:'配位数',en:'coordination number',note:'金刚石中每个 C 周围最近且等距的 C 有 4 个，配位数为 4。'}]},
+      nacl:{name:'氯化钠晶体 NaCl',group:'chem',crystal:'nacl',en:'Sodium chloride (NaCl) crystal',kind:'离子晶体',geometry:'面心立方晶胞（配位数 6 : 6）',polarity:'离子晶体',lonePairs:[],note:'Na⁺ 与 Cl⁻ 按一定规律交替排列，每个离子周围最近有 6 个相反电荷的离子；晶胞为面心立方，按均摊法含 4 个 Na⁺ 和 4 个 Cl⁻，最简比 1 : 1，靠离子键结合。',watch:'点击晶格中的任意离子可看它的位置与均摊贡献（顶点 1/8、棱心 1/4、面心 1/2、体心 1）；打开“八面体配位”看体心 Cl⁻ 周围 6 个最近 Na⁺ 构成的正八面体。',atoms:[],bonds:[],lattice:true,length:'Na⁺—Cl⁻ 最近距离约 282 pm；晶胞边长 a ≈ 564 pm',legend:['Na⁺ 紫 · Cl⁻ 绿','离子键虚线 · 晶胞框蓝线 · 八面体青线'],terms:[{zh:'离子晶体',en:'ionic crystal',note:'由阴、阳离子通过离子键按一定规则排列形成的晶体。'},{zh:'配位数',en:'coordination number',note:'一个离子周围最近且等距的相反电荷离子数目；NaCl 中 Na⁺ 与 Cl⁻ 的配位数均为 6（6 : 6）。'},{zh:'晶胞',en:'unit cell',note:'晶体中最小的重复单元；NaCl 晶胞是立方体，边长 a ≈ 564 pm。'},{zh:'均摊法',en:'shared-particle counting',note:'计算晶胞中粒子数的方法：顶点粒子被 8 个晶胞共用计 1/8，棱上粒子被 4 个共用计 1/4，面心粒子被 2 个共用计 1/2，体心粒子完全属于本晶胞计 1。'},{zh:'八面体配位',en:'octahedral coordination',note:'中心离子周围 6 个最近异号离子位于正八面体的六个顶点；NaCl 中 Na⁺、Cl⁻ 均形成八面体配位。'},{zh:'面心立方',en:'face-centred cubic (FCC)',note:'Na⁺ 与 Cl⁻ 各自构成面心立方点阵，两套点阵互相穿插，整体仍为立方晶系。'}]},
       membrane:{name:'细胞膜磷脂双分子层',group:'bio',en:'Phospholipid bilayer of cell membrane',kind:'生物膜结构',geometry:'双层脂膜（镶嵌蛋白）',polarity:'选择透过性膜',bondType:'疏水相互作用（磷脂双分子层）',note:'磷脂分子亲水头部朝向膜两侧水环境，疏水尾部相对排列在双层内部；蛋白质镶嵌或贯穿，糖链分布在外侧。',watch:'糖链只出现在细胞膜外侧；尾部疏水区决定膜对脂溶性物质的透过性。',custom:'membrane',legend:['头部 · 磷脂亲水端','尾部 · 疏水链 · 蛋白 · 糖链'],terms:[{zh:'磷脂双分子层',en:'phospholipid bilayer',note:'磷脂分子两层相对排列构成的膜基本骨架。'},{zh:'亲水头部',en:'hydrophilic head',note:'磷脂分子中朝向水相、极性较强的一端。'},{zh:'疏水尾部',en:'hydrophobic tail',note:'脂肪酸链构成、避开水相的一端。'},{zh:'镶嵌蛋白',en:'integral protein',note:'嵌入或贯穿磷脂双分子层、承担运输或催化等功能的蛋白质。'}]},
       dna:{name:'DNA 双螺旋结构',group:'bio',en:'Double helix of DNA',kind:'生物大分子结构',geometry:'反向平行双螺旋',polarity:'携带遗传信息',bondType:'磷酸二酯键 · 氢键',note:'两条脱氧核苷酸链反向平行盘旋成双螺旋；外侧为脱氧核糖—磷酸骨架，内侧碱基通过氢键互补配对（A—T，G—C）。',watch:'A 与 T 之间形成 2 个氢键，G 与 C 之间形成 3 个氢键；碱基排列顺序储存遗传信息。',custom:'dna',legend:['糖—磷酸骨架','碱基对 · 氢键'],terms:[{zh:'双螺旋',en:'double helix',note:'两条链绕同一轴盘旋形成的螺旋结构。'},{zh:'碱基互补配对',en:'base complementary pairing',note:'A 配 T、G 配 C 的配对规则。'},{zh:'氢键',en:'hydrogen bond',note:'碱基对之间较弱的相互作用，可在复制时断开与重建。'}]},
       enzyme:{name:'酶—底物复合物',group:'bio',en:'Enzyme–substrate complex',kind:'生物催化结构',geometry:'活性中心与底物结合',polarity:'酶促反应',bondType:'肽键 · 非共价相互作用',note:'酶通过活性中心与底物特异性结合，形成酶—底物复合物；酶在反应前后本身不变，作用是降低活化能。',watch:'酶的空间结构决定专一性；底物结合后被转化为产物，再从活性中心解离。',custom:'enzyme',legend:['酶蛋白 · 活性中心','底物 · 产物'],terms:[{zh:'酶',en:'enzyme',note:'活细胞产生、具有催化作用的有机物，绝大多数是蛋白质。'},{zh:'底物',en:'substrate',note:'酶所催化的反应物。'},{zh:'活性中心',en:'active site',note:'酶上与底物结合并催化反应的特定部位。'},{zh:'活化能',en:'activation energy',note:'分子从常态转变为容易发生反应的活跃状态所需能量。'}]},
@@ -1095,7 +1095,23 @@
       }).filter(function(o){ return Math.abs(o.a.pos[0])<0.02 && Math.abs(o.a.pos[1])<0.02 && Math.abs(o.a.pos[2])<0.02; })[0].i;
       models.nacl.octaNeighbors=[nb['x+'],nb['x-'],nb['y+'],nb['y-'],nb['z+'],nb['z-']];
     })();
-    var EN={h2o:'Water (H₂O)',co2:'Carbon dioxide (CO₂)',ch4:'Methane (CH₄)',nh3:'Ammonia (NH₃)',c2h4:'Ethene (C₂H₄)',c2h2:'Ethyne (C₂H₂)',c6h6:'Benzene (C₆H₆)',so2:'Sulfur dioxide (SO₂)',bf3:'Boron trifluoride (BF₃)',diamond:'Diamond (covalent network fragment)'};
+    /* 构造金刚石型常规晶胞：顶点 8 + 面心 6 + 内部 4 个 C，共 18 个位点、净含 8 个 C */
+    (function(){
+      var a=2.16, half=a/2, d=a*Math.sqrt(3)/4;
+      function push(u,v,w,site){ models.diamond.atoms.push({e:'C',pos:[(u-0.5)*a,(v-0.5)*a,(w-0.5)*a],site:site}); }
+      for(var ix=0;ix<=1;ix++)for(var iy=0;iy<=1;iy++)for(var iz=0;iz<=1;iz++) push(ix,iy,iz,'corner');
+      [[.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]].forEach(function(p){ push(p[0],p[1],p[2],'face'); });
+      [[.25,.25,.25],[.25,.75,.75],[.75,.25,.75],[.75,.75,.25]].forEach(function(p){ push(p[0],p[1],p[2],'inner'); });
+      for(var i=0;i<models.diamond.atoms.length;i++)for(var j=i+1;j<models.diamond.atoms.length;j++){
+        var p=models.diamond.atoms[i].pos,q=models.diamond.atoms[j].pos;
+        var dist=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+        if(Math.abs(dist-d)<0.02) models.diamond.bonds.push([i,j,'c']);
+      }
+      models.diamond.cellHalf=half;
+      models.diamond.crystalCenter=models.diamond.atoms.findIndex(function(at){ return at.site==='inner' && at.pos[0]<0 && at.pos[1]<0 && at.pos[2]<0; });
+      models.diamond.crystalNeighbors=models.diamond.bonds.filter(function(b){ return b[0]===models.diamond.crystalCenter||b[1]===models.diamond.crystalCenter; }).map(function(b){ return b[0]===models.diamond.crystalCenter?b[1]:b[0]; });
+    })();
+    var EN={h2o:'Water (H₂O)',co2:'Carbon dioxide (CO₂)',ch4:'Methane (CH₄)',nh3:'Ammonia (NH₃)',c2h4:'Ethene (C₂H₄)',c2h2:'Ethyne (C₂H₂)',c6h6:'Benzene (C₆H₆)',so2:'Sulfur dioxide (SO₂)',bf3:'Boron trifluoride (BF₃)',diamond:'Diamond (diamond cubic unit cell)'};
     var CHEM_TERMS={
       h2o:[{zh:'极性分子',en:'polar molecule',note:'分子中正、负电荷重心不重合，整体显示极性。'},{zh:'V 形分子',en:'bent (V-shaped) molecule',note:'中心原子连两个原子并带孤对电子，分子呈角形。'},{zh:'孤对电子',en:'lone pair',note:'未成键、仍留在中心原子上的一对电子。'}],
       co2:[{zh:'直线形分子',en:'linear molecule',note:'三个原子共直线，键角 180°。'},{zh:'双键',en:'double bond',note:'两原子间共用两对电子形成的共价键。'},{zh:'非极性分子',en:'nonpolar molecule',note:'结构对称、键偶极相互抵消，整体不显极性。'}],
@@ -1145,27 +1161,51 @@
       nacl:{ionic:true,cation:'Na⁺',anion:'Cl',anionLone:4}
     };
     Object.keys(LEWIS).forEach(function(k){ if(models[k]) models[k].lewis=LEWIS[k]; });
+    function crystalKind(key){ return key==='nacl'?'nacl':key==='diamond'?'diamond':''; }
+    var CRYSTAL_INFO={
+      nacl:{pill:'NaCl · 面心立方',stats:[['6 : 6','配位数 Na⁺ : Cl⁻'],['4 : 4','晶胞内 Na⁺ : Cl⁻'],['282 pm','最近 Na⁺—Cl⁻'],['564 pm','晶胞边长 a']],formula:'均摊法：顶点 ×1/8 · 棱心 ×1/4 · 面心 ×1/2 · 体心 ×1 → Na⁺ = 8×1/8 + 6×1/2 = 4；Cl⁻ = 12×1/4 + 1 = 4；最简比 1 : 1 → 化学式 NaCl。<br>八面体配位：以体心 Cl⁻ 为中心，6 个最近 Na⁺ 位于正八面体六个顶点；反之每个 Na⁺ 也被 6 个 Cl⁻ 包围。'},
+      diamond:{pill:'金刚石 · 金刚石型立方',stats:[['4','配位数（C）'],['8','晶胞 C 原子'],['154 pm','C—C 键长'],['357 pm','晶胞边长 a']],formula:'均摊法：顶点 ×1/8 · 面心 ×1/2 · 内部 ×1 → C = 8×1/8 + 6×1/2 + 4 = 8。<br>四面体配位：每个 C 与 4 个 C 以共价键结合，键角 109.5°，4 个 C 位于正四面体四个顶点；最小碳环为六元环；1 mol 金刚石含 2 mol C—C 键（每个 C 形成 4 条键，每条键由 2 个 C 共用 → 4 ÷ 2 = 2）。'}
+    };
     function updateCrystalPick(){
       var box=$('#crystalPickInfo'); if(!box) return;
-      var m=models[model.key];
-      if(model.key!=='nacl' || model.picked==null || !m.atoms[model.picked]){
-        box.textContent='点击晶格中的任意离子，查看它在晶胞中的位置（顶点 / 棱心 / 面心 / 体心）、被几个晶胞共用、对本晶胞贡献多少（均摊法）。';
-        box.classList.remove('on'); box.removeAttribute('data-site'); return;
+      var m=models[model.key], ck=crystalKind(model.key);
+      if(!ck || model.picked==null || !m.atoms[model.picked]){
+        box.textContent=ck==='diamond'?'点击晶格中的 C 原子，查看它在晶胞中的位置（顶点 / 面心 / 内部）、被几个晶胞共用、对本晶胞贡献多少（均摊法）。':'点击晶格中的任意离子，查看它在晶胞中的位置（顶点 / 棱心 / 面心 / 体心）、被几个晶胞共用、对本晶胞贡献多少（均摊法）。';
+        box.classList.remove('on'); box.removeAttribute('data-site'); box.removeAttribute('data-ion'); return;
       }
-      var a=m.atoms[model.picked], ion=a.e==='Na'?'Na⁺':'Cl⁻', opp=a.e==='Na'?'Cl⁻':'Na⁺';
-      var map={corner:['顶点','8 个晶胞共用','1/8'],edge:['棱心','4 个晶胞共用','1/4'],face:['面心','2 个晶胞共用','1/2'],body:['体心','完全属于本晶胞','1']};
-      var info=map[a.site]||['晶格位置','—','—'];
-      box.textContent='已选：'+info[0]+' '+ion+' · '+info[1]+' → 本晶胞贡献 '+info[2]+'；在无限晶体中配位数 6（周围最近 6 个 '+opp+'）'+(a.site==='body'?'；这里正是八面体配位的中心。':'。');
+      var a=m.atoms[model.picked], txt='';
+      if(ck==='diamond'){
+        var dmap={corner:['顶点','8 个晶胞共用','1/8'],face:['面心','2 个晶胞共用','1/2'],inner:['内部','完全属于本晶胞','1']};
+        var di=dmap[a.site]||['晶格位置','—','—'];
+        txt='已选：'+di[0]+' C · '+di[1]+' → 本晶胞贡献 '+di[2]+'；在无限晶体中每个 C 与 4 个 C 成键（配位数 4，正四面体）'+(a.site==='inner'?'；这个内部 C 正是正四面体的中心。':'。');
+      }else{
+        var ion=a.e==='Na'?'Na⁺':'Cl⁻', opp=a.e==='Na'?'Cl⁻':'Na⁺';
+        var map={corner:['顶点','8 个晶胞共用','1/8'],edge:['棱心','4 个晶胞共用','1/4'],face:['面心','2 个晶胞共用','1/2'],body:['体心','完全属于本晶胞','1']};
+        var info=map[a.site]||['晶格位置','—','—'];
+        txt='已选：'+info[0]+' '+ion+' · '+info[1]+' → 本晶胞贡献 '+info[2]+'；在无限晶体中配位数 6（周围最近 6 个 '+opp+'）'+(a.site==='body'?'；这里正是八面体配位的中心。':'。');
+      }
+      box.textContent=txt;
       box.classList.add('on'); box.setAttribute('data-site',a.site); box.setAttribute('data-ion',a.e);
     }
     function syncCrystalUI(){
-      var m=models[model.key], bar=$('#crystalBar'), card=$('#crystalCard');
-      var isNacl=model.key==='nacl';
-      if(card) card.hidden=!isNacl;
-      if(bar) bar.hidden=!isNacl || model.mode==='lewis';
+      var m=models[model.key], ck=crystalKind(model.key), bar=$('#crystalBar'), card=$('#crystalCard');
+      if(card) card.hidden=!ck;
+      if(bar) bar.hidden=!ck || model.mode==='lewis';
+      if(ck){
+        var info=CRYSTAL_INFO[ck];
+        if($('#crystalPill')) $('#crystalPill').textContent=info.pill;
+        if($('#crystalStats')) $('#crystalStats').innerHTML=info.stats.map(function(s){ return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'; }).join('');
+        if($('#crystalFormula')) $('#crystalFormula').innerHTML=info.formula;
+        if($('#crystalBarTip')) $('#crystalBarTip').textContent=ck==='diamond'?'点击晶格中的 C 看均摊法与四面体配位':'点击晶格中的离子看均摊法与八面体配位';
+      }
       var cb=$('#naclCellToggle'), ob=$('#naclOctaToggle');
       if(cb){ var onCell=model.cellFrame!==false; cb.classList.toggle('on',onCell); cb.classList.toggle('primary',onCell); cb.setAttribute('aria-pressed',onCell?'true':'false'); }
-      if(ob){ var onOcta=!!model.octa; ob.classList.toggle('on',onOcta); ob.classList.toggle('primary',onOcta); ob.setAttribute('aria-pressed',onOcta?'true':'false'); }
+      if(ob){
+        var label=ck==='diamond'?'四面体配位':'八面体配位';
+        if(ob.textContent!==label) ob.textContent=label;
+        ob.title=ck==='diamond'?'以内部 C 原子为中心显示 4 配位正四面体（键角 109.5°）':'以体心 Cl⁻ 为中心显示 6 配位正八面体（周围 6 个最近 Na⁺）';
+        var onOcta=!!model.octa; ob.classList.toggle('on',onOcta); ob.classList.toggle('primary',onOcta); ob.setAttribute('aria-pressed',onOcta?'true':'false');
+      }
       updateCrystalPick();
     }
     function syncRepUI(){
@@ -1195,9 +1235,9 @@
         b.setAttribute('aria-pressed',on?'true':'false');
       });
       var angleBtn=$('#modelAngle'), loneBtn=$('#modelLone'), polarBtn=$('#modelPolar'), spinBtn=$('#modelSpin');
-      if(angleBtn) angleBtn.disabled=is2d || !!m.lattice || !(m.angle||m.length);
+      if(angleBtn) angleBtn.disabled=is2d || !!(m.lattice||m.crystal) || !(m.angle||m.length);
       if(loneBtn) loneBtn.disabled=is2d || !(m.lonePairs&&m.lonePairs.length);
-      if(polarBtn) polarBtn.disabled=is2d || !!m.lattice;
+      if(polarBtn) polarBtn.disabled=is2d || !!(m.lattice||m.crystal);
       if(spinBtn){
         spinBtn.disabled=is2d;
         if(is2d && model.spin){ model.spin=false; spinBtn.classList.remove('primary'); cancelAnimationFrame(model.raf); }
@@ -1268,7 +1308,7 @@
       c6h6:{formula:'C₆H₆',mw:'78.11',smiles:'c1ccccc1'},
       so2:{formula:'SO₂',mw:'64.06',smiles:'O=S=O'},
       bf3:{formula:'BF₃',mw:'67.81',smiles:'FB(F)F'},
-      diamond:{formula:'C（结构片段）',mw:'12.01 / 每个 C',smiles:''},
+      diamond:{formula:'C（金刚石晶胞）',mw:'12.01 / 每个 C',smiles:''},
       nacl:{formula:'NaCl',mw:'58.44',smiles:'[Na+].[Cl-]'}
     };
     var MODEL_ALIASES={
@@ -1281,7 +1321,7 @@
       c6h6:['c1ccccc1','C1=CC=CC=C1','C6H6','C₆H₆','benzene','苯'],
       so2:['O=S=O','SO2','SO₂','sulfur dioxide','二氧化硫'],
       bf3:['FB(F)F','B(F)(F)F','BF3','BF₃','boron trifluoride','三氟化硼'],
-      diamond:['diamond','金刚石','金刚石（结构片段）'],
+      diamond:['diamond','金刚石','金刚石晶体','金刚石（结构片段）','diamond cubic','金刚石晶胞'],
       nacl:['[Na+].[Cl-]','[Na+][Cl-]','NaCl','nacl','sodium chloride','氯化钠','氯化钠晶体']
     };
     function bindSmilesCopy(root){
@@ -1375,7 +1415,7 @@
       if(MODEL_ELEMENTS[model.key]) info.push('<span>组成元素</span><span class="el-links">'+MODEL_ELEMENTS[model.key].map(function(s){ return '<button type="button" class="el-link" data-el="'+s+'" title="在元素周期表中查看 '+s+'">'+s+' · 周期表 →</button>'; }).join('')+'</span>');
       var st=MODEL_STRUCT[model.key];
       if(st){
-        info.push('<span>分子式 / 相对分子质量</span><span>'+st.formula+' · '+st.mw+'</span>');
+        info.push('<span>'+(m.crystal||m.lattice?'化学式 / 式量':'分子式 / 相对分子质量')+'</span><span>'+st.formula+' · '+st.mw+'</span>');
         if(st.smiles) info.push('<span>结构编码（SMILES）</span><span><code>'+st.smiles+'</code> <button type="button" class="smiles-copy" data-smiles="'+st.smiles+'">复制</button> <span class="note">结构输入，不同于名称；可粘贴到 RDKit / ChemDraw 等工具回读结构</span></span>');
       }
       $('#modelInfo').innerHTML=info.join('');
@@ -1387,7 +1427,7 @@
           sParts.push('<span class="ms-item">'+st.formula+'</span>');
           sParts.push('<span class="ms-item">Mᵣ '+st.mw+'</span>');
           if(st.smiles) sParts.push('<span class="ms-item"><code>'+st.smiles+'</code> <button type="button" class="smiles-copy" data-smiles="'+st.smiles+'" aria-label="复制 SMILES '+st.smiles+'">复制</button></span>');
-          else sParts.push('<span class="ms-item">结构片段 · 无 SMILES</span>');
+          else sParts.push('<span class="ms-item">'+(m.crystal||m.lattice?'晶胞模型':'结构片段')+' · 无 SMILES</span>');
         }else{
           if(m.geometry) sParts.push('<span class="ms-item">'+m.geometry+'</span>');
           sParts.push('<span class="ms-item">非分子结构模型</span>');
@@ -1399,7 +1439,7 @@
         return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
       }).join('') || '<p class="note" style="margin:0">通用化学术语见实验速查与术语括号注。</p>';
       $('#modelLegend').innerHTML='<span>'+m.legend[0]+'</span><span>'+m.legend[1]+'</span>'+(m.lonePairs&&m.lonePairs.length?'<span>紫点：孤对电子</span>':'');
-      $('#modelAngle').disabled=!!m.lattice || !(m.angle||m.length);
+      $('#modelAngle').disabled=!!(m.lattice||m.crystal) || !(m.angle||m.length);
       $('#modelLone').disabled=!(m.lonePairs&&m.lonePairs.length);
       $('#modelProjBar').style.display=m.custom?'none':'flex';
       syncRepUI();
@@ -1984,15 +2024,15 @@ function sceneGeom(w,h){
         if(mode==='stick') return model.key==='nacl'?Math.max(7,cfg.r*scale*0.62*p.f):Math.max(5,7*model.zoom*p.f);
         return Math.max(7,cfg.r*scale*0.62*p.f);
       }
-      var isNacl=model.key==='nacl';
-      model._screen = isNacl ? projected.map(function(p){
+      var isNacl=model.key==='nacl', ck=crystalKind(model.key), isCrystal=!!ck;
+      model._screen = isCrystal ? projected.map(function(p){
         var cfg=ATOM[p.e];
         return {x:p.x,y:p.y,z:p.z,r:Math.max(16,frontR(p,cfg)+6)};
       }) : null;
       /* 晶胞框：8 个顶点与 12 条棱（背面棱先画、正面棱后画） */
       var cellEdgesBack=[], cellEdgesFront=[];
-      if(isNacl && model.cellFrame!==false){
-        var st=m.step||1.02, cp=[];
+      if(isCrystal && model.cellFrame!==false){
+        var st=ck==='nacl'?(m.step||1.02):(m.cellHalf||1.08), cp=[];
         for(var ci=0;ci<8;ci++) cp.push(projXYZ([(ci&1)?st:-st,(ci&2)?st:-st,(ci&4)?st:-st]));
         for(var ca=0;ca<8;ca++)for(var cb=ca+1;cb<8;cb++){
           var xor=ca^cb; if(xor!==1&&xor!==2&&xor!==4) continue;
@@ -2005,25 +2045,27 @@ function sceneGeom(w,h){
         cellEdgesBack.forEach(function(ed){ ctx.beginPath(); ctx.moveTo(ed.a.x,ed.a.y); ctx.lineTo(ed.b.x,ed.b.y); ctx.stroke(); });
         ctx.restore();
       }
-      /* 八面体配位：体心 Cl⁻ 与 6 个最近 Na⁺（沿 ±x/±y/±z） */
-      var showOcta=isNacl && !!model.octa && !!m.octaNeighbors && m.octaNeighbors.length===6;
-      var octaFocus={}, octaV=[];
-      if(showOcta){
-        octaFocus[m.octaCenter]=1;
-        m.octaNeighbors.forEach(function(i){ octaFocus[i]=1; });
-        octaV=m.octaNeighbors.map(function(i){ return projected[i]; });
-        var octaFaces=[[0,2,4],[0,2,5],[0,3,4],[0,3,5],[1,2,4],[1,2,5],[1,3,4],[1,3,5]];
-        octaFaces.sort(function(f1,f2){
-          var z1=(octaV[f1[0]].z+octaV[f1[1]].z+octaV[f1[2]].z)/3, z2=(octaV[f2[0]].z+octaV[f2[1]].z+octaV[f2[2]].z)/3;
+      /* 配位多面体：NaCl 八面体（体心 Cl⁻ + 6 个面心 Na⁺）/ 金刚石正四面体（内部 C + 4 个近邻 C） */
+      var polyNeighbors=ck==='nacl'?m.octaNeighbors:ck==='diamond'?m.crystalNeighbors:null;
+      var polyCenter=ck==='nacl'?m.octaCenter:ck==='diamond'?m.crystalCenter:null;
+      var showPoly=isCrystal && !!model.octa && !!polyNeighbors && polyCenter!=null && polyNeighbors.length===(ck==='nacl'?6:4);
+      var polyFocus={}, polyV=[];
+      if(showPoly){
+        polyFocus[polyCenter]=1;
+        polyNeighbors.forEach(function(i){ polyFocus[i]=1; });
+        polyV=polyNeighbors.map(function(i){ return projected[i]; });
+        var polyFaces=ck==='nacl'?[[0,2,4],[0,2,5],[0,3,4],[0,3,5],[1,2,4],[1,2,5],[1,3,4],[1,3,5]]:[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+        polyFaces.sort(function(f1,f2){
+          var z1=(polyV[f1[0]].z+polyV[f1[1]].z+polyV[f1[2]].z)/3, z2=(polyV[f2[0]].z+polyV[f2[1]].z+polyV[f2[2]].z)/3;
           return z1-z2;
         });
-        octaFaces.forEach(function(fi){
-          ctx.beginPath(); ctx.moveTo(octaV[fi[0]].x,octaV[fi[0]].y); ctx.lineTo(octaV[fi[1]].x,octaV[fi[1]].y); ctx.lineTo(octaV[fi[2]].x,octaV[fi[2]].y); ctx.closePath();
+        polyFaces.forEach(function(fi){
+          ctx.beginPath(); ctx.moveTo(polyV[fi[0]].x,polyV[fi[0]].y); ctx.lineTo(polyV[fi[1]].x,polyV[fi[1]].y); ctx.lineTo(polyV[fi[2]].x,polyV[fi[2]].y); ctx.closePath();
           ctx.fillStyle='rgba(125,211,252,.08)'; ctx.fill();
           ctx.strokeStyle='rgba(125,211,252,.24)'; ctx.lineWidth=1; ctx.stroke();
         });
       }
-      var pickIdx=(model.picked!=null && projected[model.picked])?model.picked:null;
+      var pickIdx=(isCrystal && model.picked!=null && projected[model.picked])?model.picked:null;
       /* 原子：按 z 排序，远处先画 */
       var order=projected.map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return a.p.z-b.p.z});
       /* 叠层模型：先铺半透明比例球（范德华半径占位） */
@@ -2034,7 +2076,7 @@ function sceneGeom(w,h){
         });
       }
       /* 键 */
-      ctx.save(); ctx.globalAlpha=showOcta ? 0.3 : 1;
+      ctx.save(); ctx.globalAlpha=showPoly ? 0.3 : 1;
       bonds.forEach(function(b){
         var p=projected[b[0]], q=projected[b[1]], type=b[2];
         var avgF=(p.f+q.f)/2;
@@ -2083,7 +2125,7 @@ function sceneGeom(w,h){
       /* 前景原子：球棍球 / 比例球 / 叠层内部小球 / 棍状端点 */
       order.forEach(function(o){
         var p=o.p, cfg=ATOM[p.e], rad=frontR(p,cfg);
-        var dimmed=showOcta && !octaFocus[o.i] && o.i!==pickIdx;
+        var dimmed=showPoly && !polyFocus[o.i] && o.i!==pickIdx;
         ctx.save(); ctx.globalAlpha=dimmed ? 0.26 : 1;
         if(mode==='stick'){
           ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,Math.PI*2);
@@ -2107,19 +2149,19 @@ function sceneGeom(w,h){
         }
         ctx.restore();
       });
-      /* 八面体棱与高亮环 */
-      if(showOcta){
-        var octaEdges=[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[2,5],[3,4],[3,5]];
+      /* 配位多面体棱与高亮环 */
+      if(showPoly){
+        var polyEdges=ck==='nacl'?[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[2,5],[3,4],[3,5]]:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
         ctx.save(); ctx.strokeStyle='rgba(125,211,252,.92)'; ctx.lineWidth=1.8;
-        octaEdges.forEach(function(ei){ ctx.beginPath(); ctx.moveTo(octaV[ei[0]].x,octaV[ei[0]].y); ctx.lineTo(octaV[ei[1]].x,octaV[ei[1]].y); ctx.stroke(); });
+        polyEdges.forEach(function(ei){ ctx.beginPath(); ctx.moveTo(polyV[ei[0]].x,polyV[ei[0]].y); ctx.lineTo(polyV[ei[1]].x,polyV[ei[1]].y); ctx.stroke(); });
         ctx.restore();
-        m.octaNeighbors.concat([m.octaCenter]).forEach(function(i){
+        polyNeighbors.concat([polyCenter]).forEach(function(i){
           var p=projected[i], cfg=ATOM[p.e], rad=frontR(p,cfg);
           ctx.beginPath(); ctx.arc(p.x,p.y,rad+4,0,Math.PI*2);
-          ctx.strokeStyle=i===m.octaCenter?'rgba(167,139,250,.95)':'rgba(125,211,252,.9)'; ctx.lineWidth=2; ctx.stroke();
+          ctx.strokeStyle=i===polyCenter?'rgba(167,139,250,.95)':'rgba(125,211,252,.9)'; ctx.lineWidth=2; ctx.stroke();
         });
       }
-      /* 点击选中的离子：金色高亮环 */
+      /* 点击选中的离子 / 原子：金色高亮环 */
       if(pickIdx!=null){
         var pk=projected[pickIdx], pcfg=ATOM[pk.e], prad=frontR(pk,pcfg);
         ctx.save(); ctx.strokeStyle='#ffd166'; ctx.lineWidth=2.4;
@@ -2196,9 +2238,9 @@ function sceneGeom(w,h){
       /* 底部提示 */
       ctx.fillStyle='rgba(139,155,176,.8)'; ctx.font='12px "Microsoft YaHei"';
       ctx.fillText('拖动旋转 · 滚轮缩放 · 当前：'+m.name+' · '+REP_INFO[mode].short,14,20);
-      if(isNacl && mode!=='lewis'){
+      if(isCrystal && mode!=='lewis'){
         ctx.fillStyle='rgba(156,222,255,.86)';
-        ctx.fillText('配位数 6 : 6 · 晶胞 a ≈ 564 pm · Na⁺—Cl⁻ d ≈ 282 pm',14,38);
+        ctx.fillText(ck==='nacl'?'配位数 6 : 6 · 晶胞 a ≈ 564 pm · Na⁺—Cl⁻ d ≈ 282 pm':'配位数 4 · 晶胞 a ≈ 357 pm · C—C d ≈ 154 pm',14,38);
       }
     }
     function shade(hex,p){
@@ -2386,13 +2428,14 @@ function sceneGeom(w,h){
       if(Object.keys(ptrs).length<2) pinch=null;
       model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag');
       var mk=models[model.key], down=model._down;
-      if(wasSingle && e.type==='pointerup' && model.key==='nacl' && down && down.id===e.pointerId && !pinch && model._screen && Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){
+      if(wasSingle && e.type==='pointerup' && crystalKind(model.key) && down && down.id===e.pointerId && !pinch && model._screen && Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){
         var rect=mCanvas.getBoundingClientRect(), cw=model._w||mCanvas.clientWidth, ch=model._h||mCanvas.clientHeight;
         var sx=((e.clientX-rect.left)/rect.width)*cw, sy=((e.clientY-rect.top)/rect.height)*ch;
-        var hit=null, bestZ=-Infinity, bestD=Infinity;
+        var hit=null, bestScore=Infinity, bestZ=-Infinity;
         model._screen.forEach(function(s,i){
           var dd=Math.hypot(sx-s.x,sy-s.y);
-          if(dd<=s.r && (s.z>bestZ+0.02 || (Math.abs(s.z-bestZ)<=0.02 && dd<bestD))){ hit=i; bestZ=s.z; bestD=dd; }
+          var score=dd/s.r;
+          if(dd<=s.r && (score<bestScore-0.002 || (Math.abs(score-bestScore)<=0.002 && s.z>bestZ))){ hit=i; bestScore=score; bestZ=s.z; }
         });
         model.picked=hit;
         updateCrystalPick(); drawModel();
