@@ -1,6 +1,6 @@
 {
   "schemaVersion": "0.1",
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "root": "E:\\Projects\\rea\\references",
   "rules": {
     "runtimeMustBeOffline": true,
@@ -18,7 +18,13 @@
       "license": "PhET public simulation license; local snapshot only",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["初速度/高度滑块", "测量卷尺", "轨迹描点", "释放/重置", "参数改变即时重置"],
+      "reusableCapabilities": [
+        "初速度/高度滑块",
+        "测量卷尺",
+        "轨迹描点",
+        "释放/重置",
+        "参数改变即时重置"
+      ],
       "landing": "phy-projectile.js：平抛频闪点、卷尺读数、上次轨迹虚线对照",
       "status": "landed"
     },
@@ -30,7 +36,13 @@
       "license": "PhET public simulation license; old subrepository archived",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["真实器材/示意电路双视图", "电流表/电压表", "开关控制电流", "电流方向动画", "数值显示"],
+      "reusableCapabilities": [
+        "真实器材/示意电路双视图",
+        "电流表/电压表",
+        "开关控制电流",
+        "电流方向动画",
+        "数值显示"
+      ],
       "landing": "phy-circuit.js：串/并联、干路 A 表、可切换 V 表、断路归零、电流光点、CSV/记录本",
       "status": "landed"
     },
@@ -42,7 +54,12 @@
       "license": "PhET public simulation license; old subrepository archived",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["反应前后对照", "剩余物/生成物", "分子计数", "限量与过量类比"],
+      "reusableCapabilities": [
+        "反应前后对照",
+        "剩余物/生成物",
+        "分子计数",
+        "限量与过量类比"
+      ],
       "landing": "chem-limit.js：4 组反应、n/系数判限量、反应前后粒子条、质量守恒校验",
       "status": "landed"
     },
@@ -54,7 +71,12 @@
       "license": "PhET public simulation license; behavior reference",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["烧杯可视化", "pH 计", "浓度滑块", "稀释/中和反馈"],
+      "reusableCapabilities": [
+        "烧杯可视化",
+        "pH 计",
+        "浓度滑块",
+        "稀释/中和反馈"
+      ],
       "landing": "chem-titration.js：实时 pH/颜色/曲线、半滴、终点判定与误差提示",
       "status": "landed"
     },
@@ -66,7 +88,11 @@
       "license": "PhET public simulation license; behavior reference",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["天平倾斜表达配平", "分子计数", "最简整数比反馈"],
+      "reusableCapabilities": [
+        "天平倾斜表达配平",
+        "分子计数",
+        "最简整数比反馈"
+      ],
       "landing": "chem-balance.js：天平倾斜、原子计数、一键配平、练习记录",
       "status": "landed"
     },
@@ -78,7 +104,11 @@
       "license": "PhET public simulation license; behavior reference",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["原子架拖拽", "拼分子", "自动判定分子式"],
+      "reusableCapabilities": [
+        "原子架拖拽",
+        "拼分子",
+        "自动判定分子式"
+      ],
       "landing": "model-builder.js：原子托盘、10 个目标分子、组成匹配后联动三维模型",
       "status": "landed"
     },
@@ -90,7 +120,12 @@
       "license": "PhET public simulation license; old repository archived",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["通用模型与真实分子并置", "电子域决定构型", "形状名称即时反馈", "低图形质量降级"],
+      "reusableCapabilities": [
+        "通用模型与真实分子并置",
+        "电子域决定构型",
+        "形状名称即时反馈",
+        "低图形质量降级"
+      ],
       "landing": "模型工具：geometry/polarity/lonePairs/电子域字段与孤对电子开关",
       "status": "landed"
     },
@@ -102,7 +137,12 @@
       "license": "GPL-2.0",
       "licenseStatus": "license-observed",
       "tier": "architecture-reference",
-      "reusableCapabilities": ["元件对象参数化", "独立读数", "放置元件→连线→运行→看读数", "元件按 Elm 组织"],
+      "reusableCapabilities": [
+        "元件对象参数化",
+        "独立读数",
+        "放置元件→连线→运行→看读数",
+        "元件按 Elm 组织"
+      ],
       "landing": "phy-circuit.js 采用自写“元件参数 + calc() + sync()”结构；未拷贝 GPL 代码",
       "status": "landed",
       "notes": "Direct reuse requires separate license compatibility review."
@@ -115,7 +155,14 @@
       "license": "Free online teaching resource; not an embeddable runtime library",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
-      "reusableCapabilities": ["药品库/试剂架", "烧杯量筒", "取液倒液混合", "物种列表", "实时现象", "任务引导"],
+      "reusableCapabilities": [
+        "药品库/试剂架",
+        "烧杯量筒",
+        "取液倒液混合",
+        "物种列表",
+        "实时现象",
+        "任务引导"
+      ],
       "landing": "chem-bench：7 种试剂、体积滑块、4 组反应、稀释、微粒列表、现象/方程式/记录表",
       "status": "partial-landed",
       "notes": "Internal operation gestures still need ordinary-browser review."
@@ -128,7 +175,13 @@
       "license": "Documented BSD-3-Clause; local license text not retained",
       "licenseStatus": "needs-verification",
       "tier": "runtime-library-candidate",
-      "reusableCapabilities": ["WebGL 分子/晶体渲染", "球棍/棍式/空间填充/表面", "标签", "hover 拾取", "旋转缩放"],
+      "reusableCapabilities": [
+        "WebGL 分子/晶体渲染",
+        "球棍/棍式/空间填充/表面",
+        "标签",
+        "hover 拾取",
+        "旋转缩放"
+      ],
       "landing": "Not bundled; current model layer is offline Canvas 2D projection",
       "status": "candidate"
     },
@@ -140,7 +193,12 @@
       "license": "Documented MIT; loader license header not detected locally",
       "licenseStatus": "needs-verification",
       "tier": "runtime-library-candidate",
-      "reusableCapabilities": ["2D 分子结构显示/编辑", "文件读写", "结构比较", "芳香性判断"],
+      "reusableCapabilities": [
+        "2D 分子结构显示/编辑",
+        "文件读写",
+        "结构比较",
+        "芳香性判断"
+      ],
       "landing": "Not bundled; future “画结构式→看 3D” candidate",
       "status": "candidate"
     },
@@ -152,7 +210,13 @@
       "license": "Documented MIT; verify before bundling",
       "licenseStatus": "needs-verification",
       "tier": "runtime-library-candidate",
-      "reusableCapabilities": ["WebGL 三维场景", "晶胞框", "配位多面体", "超胞", "晶体标签"],
+      "reusableCapabilities": [
+        "WebGL 三维场景",
+        "晶胞框",
+        "配位多面体",
+        "超胞",
+        "晶体标签"
+      ],
       "landing": "Model tool 3D layer and crystal lab bench",
       "status": "candidate"
     },
@@ -164,7 +228,11 @@
       "license": "Documented MIT; verify before bundling",
       "licenseStatus": "needs-verification",
       "tier": "runtime-library-candidate",
-      "reusableCapabilities": ["2D/3D 刚体物理", "碰撞", "弹簧约束"],
+      "reusableCapabilities": [
+        "2D/3D 刚体物理",
+        "碰撞",
+        "弹簧约束"
+      ],
       "landing": "Advanced mechanics, spring and collision demos",
       "status": "candidate"
     },
@@ -176,7 +244,11 @@
       "license": "Documented MIT; verify before bundling",
       "licenseStatus": "needs-verification",
       "tier": "runtime-library-candidate",
-      "reusableCapabilities": ["轻量 2D 物理沙盒", "碰撞", "约束"],
+      "reusableCapabilities": [
+        "轻量 2D 物理沙盒",
+        "碰撞",
+        "约束"
+      ],
       "landing": "2D collision, lever and pulley backup",
       "status": "candidate"
     },
@@ -188,7 +260,12 @@
       "license": "Documented BSD; verify before use",
       "licenseStatus": "needs-verification",
       "tier": "offline-pipeline",
-      "reusableCapabilities": ["SMILES 解析", "构象", "子结构", "描述符"],
+      "reusableCapabilities": [
+        "SMILES 解析",
+        "构象",
+        "子结构",
+        "描述符"
+      ],
       "landing": "Offline molecular data production and validation; not browser runtime",
       "status": "candidate"
     },
@@ -200,7 +277,10 @@
       "license": "Documented GPLv2",
       "licenseStatus": "license-observed",
       "tier": "offline-pipeline",
-      "reusableCapabilities": ["分子格式转换", "结构分析"],
+      "reusableCapabilities": [
+        "分子格式转换",
+        "结构分析"
+      ],
       "landing": "Offline SDF/XYZ/CIF to JSON; do not link into distributed product",
       "status": "candidate"
     },
@@ -212,20 +292,170 @@
       "license": "Avogadro 2 documented BSD-3-Clause; older version GPLv2; verify",
       "licenseStatus": "needs-verification",
       "tier": "offline-pipeline",
-      "reusableCapabilities": ["分子/晶体/生物分子建模", "坐标导出", "键长键角核对"],
+      "reusableCapabilities": [
+        "分子/晶体/生物分子建模",
+        "坐标导出",
+        "键长键角核对"
+      ],
       "landing": "Offline structure construction and verification",
       "status": "candidate"
+    },
+    {
+      "source": "oPhysics Electric Field & Potential (em4)",
+      "category": "physics-simulation",
+      "url": "https://ophysics.com/em4.html",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "free online teaching simulation; behavior reference only",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "黄/绿双探测器同屏读 E 与 φ",
+        "nC 电荷单位",
+        "按场强着色的矢量"
+      ],
+      "landing": "模型工具：点电荷模型探针读 E、φ，可调 Q(nC) 与 q₀",
+      "status": "landed"
+    },
+    {
+      "source": "PhET Charges and Fields",
+      "category": "physics-simulation",
+      "url": "https://phet.colorado.edu/en/simulation/charges-and-fields",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "PhET public simulation; behavior reference only",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "等势线/等势面",
+        "E 场传感器",
+        "网格背景",
+        "正负电荷红蓝配色"
+      ],
+      "landing": "模型工具：等势面开关、辐射电场线、红/蓝电荷配色",
+      "status": "landed"
+    },
+    {
+      "source": "VField (Vizit Solutions)",
+      "category": "vector-field-library",
+      "url": "http://www.vizitsolutions.com/portfolio/vfield/",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "open source; license text not verified; not bundled",
+      "licenseStatus": "unverified",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "沿场线布矢量",
+        "三维场线绘制",
+        "配置驱动渲染"
+      ],
+      "landing": "模型工具：按球面均匀分布的 3D 电场线并按深度分层透明度",
+      "status": "behavior-reference"
+    },
+    {
+      "source": "mysimulator.uk Electric Field (2D)",
+      "category": "physics-simulation",
+      "url": "https://www.mysimulator.uk/electromagnetism/2d-electric-field-electromagnetism/",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "public teaching page; behavior reference only",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "E=kq/r² 逐点计算",
+        "悬停读数",
+        "试探电荷受力与运动"
+      ],
+      "landing": "模型工具：F=q₀E、Ep=q₀φ 实时读数与受力箭头",
+      "status": "landed"
+    },
+    {
+      "source": "Microsoft Learn How To Create 3D Graphics Using Canvas",
+      "category": "3d-projection-reference",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/Windows/internet-explorer/ie-developer/samples/hh535759(v=vs.85)",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "public documentation; math method reference only",
+      "licenseStatus": "observed",
+      "tier": "architecture-reference",
+      "reusableCapabilities": [
+        "旋转矩阵 Rx/Ry",
+        "3D 点投影到 2D 画布"
+      ],
+      "landing": "lab-app.js sceneGeom()：yaw/pitch 旋转矩阵 + 透视因子",
+      "status": "landed"
+    },
+    {
+      "source": "Douiri Build a 3D Renderer from Scratch in a 2D Canvas",
+      "category": "3d-projection-reference",
+      "url": "https://douiri.org/blog/3d-renderer-2d-api/",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "public tutorial; method reference only",
+      "licenseStatus": "observed",
+      "tier": "architecture-reference",
+      "reusableCapabilities": [
+        "透视投影公式",
+        "视场角与焦距"
+      ],
+      "landing": "lab-app.js sceneGeom() 透视除法与深度排序",
+      "status": "landed"
+    },
+    {
+      "source": "Lumitree Isometric Art: 2.5D Worlds With Code",
+      "category": "2.5d-visual-reference",
+      "url": "https://lumitree.art/blog/isometric-art-2d5-worlds",
+      "localEvidence": "未留存（仅网页观察）",
+      "license": "public blog; method reference only",
+      "licenseStatus": "observed",
+      "tier": "architecture-reference",
+      "reusableCapabilities": [
+        "2.5D 投影立体感",
+        "投影阴影与高光"
+      ],
+      "landing": "lab-app.js：地面透视网格、落地阴影、球体径向渐变",
+      "status": "landed"
     }
   ],
   "professionalTools": [
-    {"name": "Tracker", "direction": "视频追踪、质点模型、模型叠加视频、图表拟合", "boundary": "Learn measured trajectory → data table → graph → fitting workflow; do not embed assets."},
-    {"name": "VESTA", "direction": "晶胞、超胞、配位多面体、晶面、电子密度、键搜索", "boundary": "Closed/free reference only; build Three.js crystal layer and verify against textbook."},
-    {"name": "Algodoo", "direction": "2D 物理沙盒、弹簧、铰链、电机、光学", "boundary": "Learn direct manipulation and immediate feedback; do not embed/copy resources."},
-    {"name": "GeoGebra", "direction": "动态几何/代数/函数/表格联动", "boundary": "Learn slider and object linkage; do not import assets."},
-    {"name": "DWSIM", "direction": "稳态/动态化工流程模拟", "boundary": "Reference unit operation—stream—parameter flow only."},
-    {"name": "LAMMPS / GROMACS / OpenMM / NAMD", "direction": "分子动力学、材料/粒子模拟", "boundary": "Offline trajectory or particle model verification; high school uses lightweight 2D particle models."},
-    {"name": "Cantera", "direction": "化学动力学、热力学、平衡、输运", "boundary": "Offline reaction rate/equilibrium validation; frontend uses rules or simplified model."},
-    {"name": "Gaussian / ORCA / GAMESS / Psi4 / PySCF", "direction": "量子化学几何优化、能量、轨道", "boundary": "Small offline checks only; do not embed."},
-    {"name": "COMSOL / ANSYS / Multisim / LabVIEW", "direction": "多物理场、有限元、电路、测控", "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."}
+    {
+      "name": "Tracker",
+      "direction": "视频追踪、质点模型、模型叠加视频、图表拟合",
+      "boundary": "Learn measured trajectory → data table → graph → fitting workflow; do not embed assets."
+    },
+    {
+      "name": "VESTA",
+      "direction": "晶胞、超胞、配位多面体、晶面、电子密度、键搜索",
+      "boundary": "Closed/free reference only; build Three.js crystal layer and verify against textbook."
+    },
+    {
+      "name": "Algodoo",
+      "direction": "2D 物理沙盒、弹簧、铰链、电机、光学",
+      "boundary": "Learn direct manipulation and immediate feedback; do not embed/copy resources."
+    },
+    {
+      "name": "GeoGebra",
+      "direction": "动态几何/代数/函数/表格联动",
+      "boundary": "Learn slider and object linkage; do not import assets."
+    },
+    {
+      "name": "DWSIM",
+      "direction": "稳态/动态化工流程模拟",
+      "boundary": "Reference unit operation—stream—parameter flow only."
+    },
+    {
+      "name": "LAMMPS / GROMACS / OpenMM / NAMD",
+      "direction": "分子动力学、材料/粒子模拟",
+      "boundary": "Offline trajectory or particle model verification; high school uses lightweight 2D particle models."
+    },
+    {
+      "name": "Cantera",
+      "direction": "化学动力学、热力学、平衡、输运",
+      "boundary": "Offline reaction rate/equilibrium validation; frontend uses rules or simplified model."
+    },
+    {
+      "name": "Gaussian / ORCA / GAMESS / Psi4 / PySCF",
+      "direction": "量子化学几何优化、能量、轨道",
+      "boundary": "Small offline checks only; do not embed."
+    },
+    {
+      "name": "COMSOL / ANSYS / Multisim / LabVIEW",
+      "direction": "多物理场、有限元、电路、测控",
+      "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."
+    }
   ]
 }

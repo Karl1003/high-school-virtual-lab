@@ -829,8 +829,9 @@
       enzyme:{name:'酶—底物复合物',group:'bio',en:'Enzyme–substrate complex',kind:'生物催化结构',geometry:'活性中心与底物结合',polarity:'酶促反应',bondType:'肽键 · 非共价相互作用',note:'酶通过活性中心与底物特异性结合，形成酶—底物复合物；酶在反应前后本身不变，作用是降低活化能。',watch:'酶的空间结构决定专一性；底物结合后被转化为产物，再从活性中心解离。',custom:'enzyme',legend:['酶蛋白 · 活性中心','底物 · 产物'],terms:[{zh:'酶',en:'enzyme',note:'活细胞产生、具有催化作用的有机物，绝大多数是蛋白质。'},{zh:'底物',en:'substrate',note:'酶所催化的反应物。'},{zh:'活性中心',en:'active site',note:'酶上与底物结合并催化反应的特定部位。'},{zh:'活化能',en:'activation energy',note:'分子从常态转变为容易发生反应的活跃状态所需能量。'}]},
       protein:{name:'蛋白质与肽链（多肽）',group:'bio',en:'Polypeptide chain of protein',kind:'生物大分子结构',geometry:'氨基酸脱水缩合形成的肽链',polarity:'蛋白质一级结构',bondType:'肽键（—CO—NH—）',note:'氨基酸分子之间通过脱水缩合形成肽键，许多氨基酸残基以肽键相连构成肽链；肽链盘曲折叠形成具有空间结构的蛋白质。',watch:'n 个氨基酸缩合成 1 条肽链：肽键数 = 脱去水分子数 = n − 1；若形成 m 条肽链：肽键数 = n − m；至少含游离氨基和羧基各 m 个。',custom:'protein',legend:['氨基酸残基 · R 基团','肽键（脱水缩合）'],terms:[{zh:'氨基酸',en:'amino acid',note:'组成蛋白质的基本单位，至少含一个氨基和一个羧基，连在同一个碳原子上。'},{zh:'肽键',en:'peptide bond',note:'一个氨基酸的羧基与另一个氨基酸的氨基脱水缩合形成的 —CO—NH— 键。'},{zh:'脱水缩合',en:'dehydration condensation',note:'一个分子脱去羟基、另一个分子脱去氢结合成水，同时连接成更大分子的反应。'},{zh:'多肽',en:'polypeptide',note:'由多个氨基酸残基通过肽键连接而成的链状化合物。'}]},
       atp:{name:'ATP（腺苷三磷酸）',group:'bio',en:'Adenosine triphosphate (ATP)',kind:'生物大分子结构',geometry:'腺苷 + 三个磷酸基团',polarity:'细胞内的直接能源物质',bondType:'高能磷酸键 · 磷酸二酯键',note:'ATP 由一分子腺苷和三个磷酸基团组成，结构简式 A—P～P～P；远离腺苷的高能磷酸键容易水解，释放能量供生命活动利用。',watch:'ATP ⇌ ADP + Pi + 能量：断裂的是远离腺苷的高能磷酸键；ATP 在细胞中含量少但转化极快，是细胞内的直接能源物质。',custom:'atp',legend:['腺苷（A）· 磷酸基团（P）','高能磷酸键（～）'],terms:[{zh:'腺苷三磷酸',en:'adenosine triphosphate (ATP)',note:'由腺苷和三个磷酸基团组成的高能磷酸化合物，是细胞的直接能源物质。'},{zh:'高能磷酸键',en:'high-energy phosphate bond',note:'ATP 中远离腺苷的磷酸基团之间的特殊化学键，水解时释放较多能量。'},{zh:'腺苷二磷酸',en:'adenosine diphosphate (ADP)',note:'ATP 脱去一个磷酸基团后形成的产物，可再接受能量重新合成 ATP。'},{zh:'磷酸基团',en:'phosphate group',note:'ATP 中带负电的 —PO₃²⁻ 基团，三个磷酸基团依次连接在腺苷上。'}]},
-      efield:{name:'点电荷的电场与电势',group:'phys',en:'Electric field and potential of a point charge',kind:'静电场模型',geometry:'以点电荷为中心的辐射状电场',polarity:'正电荷向外 / 负电荷向内',bondType:'库仑场（E ∝ Q/r²，φ ∝ Q/r）',note:'点电荷周围的电场沿半径方向：正电荷电场向外、电势随距离增大而降低；负电荷电场向内、电势为负且随距离增大趋近 0。等势面是以点电荷为球心的球面（剖面为同心圆）。',watch:'E=kQ/r²，φ=kQ/r；沿电场线方向电势降低；电场线越密场强越大。点击或拖动黄色探针，读取该点的场强 E 与电势 φ。',custom:'efield',probe:[0.55,-0.25],params:[{key:'q',label:'电荷量 Q',min:-6,max:6,step:0.5,value:2,unit:'nC',signed:true},{key:'showEq',label:'显示等势面',type:'check',value:true}],legend:['红色：正电荷 / 蓝色：负电荷','黄色探针：点击或拖动读 E、φ'],terms:[{zh:'电场强度',en:'electric field strength',note:'E=F/q，矢量，方向为正电荷受力方向；点电荷场 E=kQ/r²。'},{zh:'电势',en:'electric potential',note:'φ=Ep/q，标量；点电荷场 φ=kQ/r，正电荷周围为正、负电荷周围为负。'},{zh:'等势面',en:'equipotential surface',note:'电势相等的点构成的面；沿电场线方向电势逐渐降低，等势面与电场线垂直。'},{zh:'电场线',en:'electric field line',note:'为描述电场人为画出的曲线，疏密表示场强大小，切线方向表示场强方向。'}]},
-      cap:{name:'平行板电容器中的匀强电场',group:'phys',en:'Uniform electric field in a parallel-plate capacitor',kind:'匀强电场模型',geometry:'两平行金属板间的匀强电场',polarity:'左板高电势、右板低电势',bondType:'匀强电场（E = U/d）',note:'两平行金属板间形成匀强电场，电场线由带正电的极板指向带负电的极板，等势面与极板平行且等间距；板间电势沿电场线方向均匀降低。',watch:'E=U/d：增大电压 U 或减小板间距 d 都会使场强 E 增大；板间某点电势 φ=U·(d−x)/d（以负极板为零势面）。点击或拖动黄色探针读取该点 φ 与 E。',custom:'cap',probe:[0.1,-0.15],params:[{key:'u',label:'电压 U',min:2,max:12,step:1,value:6,unit:'V'},{key:'d',label:'板间距 d',min:1,max:4,step:0.5,value:2,unit:'cm'}],legend:['紫线：等势面 · 箭头：电场线','黄色探针：点击或拖动读 φ、E'],terms:[{zh:'匀强电场',en:'uniform electric field',note:'各点场强大小相等、方向相同的电场，电场线是等间距的平行直线。'},{zh:'电势差',en:'potential difference',note:'U=Ed（匀强电场），沿电场线方向电势降低。'},{zh:'电容',en:'capacitance',note:'C=Q/U，形容电容器容纳电荷的本领；平行板电容器 C=εS/(4πkd)。'},{zh:'电势能',en:'electric potential energy',note:'Ep=qφ；正电荷在电势高处电势能大，负电荷相反。'}]},
+      efield:{name:'点电荷的电场与电势',group:'phys',en:'Electric field and potential of a point charge',kind:'静电场 · 2.5D 空间模型',geometry:'以点电荷为中心的球对称三维电场',polarity:'正电荷向外 / 负电荷向内',bondType:'库仑场（E = kQ/r²，φ = kQ/r）',note:'点电荷的电场沿半径方向、球对称分布：正电荷电场向外、电势为正且随距离降低；负电荷电场向内、电势为负并随距离趋近 0。等势面是以点电荷为球心的球面（投影为同心圆），图中地板网格与 X/Y/Z 轴标出三维空间。',watch:'E = kQ/r²，φ = kQ/r（k = 9.0×10⁹ N·m²/C²）；试探电荷受力 F = q₀E（同号相斥、异号相吸），电势能 Ep = q₀φ。拖动空白处旋转三维视角，滚轮缩放，按住黄色探针拖动读数。',custom:'efield',probe:[0.55,-0.25],srx:0.34,sry:-0.55,params:[{key:'q',label:'场源电荷 Q',min:-6,max:6,step:0.5,value:2,unit:'nC',signed:true},{key:'q0',label:'试探电荷 q₀',min:-2,max:2,step:0.5,value:1,unit:'nC',signed:true},{key:'showEq',label:'显示等势面',type:'check',value:true}],legend:['红：正电荷 · 蓝：负电荷 · 黄：探针与 E','粉：受力 F · 紫虚线：等势面'],terms:[{zh:'电场强度',en:'electric field strength',note:'E=F/q，矢量，方向为正电荷受力方向；点电荷场 E=kQ/r²。'},{zh:'电势',en:'electric potential',note:'φ=Ep/q，标量；点电荷场 φ=kQ/r，正电荷周围为正、负电荷周围为负。'},{zh:'等势面',en:'equipotential surface',note:'电势相等的点构成的面；沿电场线方向电势逐渐降低，等势面与电场线垂直。'},{zh:'电场线',en:'electric field line',note:'为描述电场人为画出的曲线，疏密表示场强大小，切线方向表示场强方向。'},{zh:'电势能',en:'electric potential energy',note:'Ep=qφ，标量；电场力做正功电势能减少，做负功电势能增加。'},{zh:'试探电荷',en:'test charge',note:'电量很小的点电荷，用来探测电场；所受电场力 F=q₀E。'}]},
+      cap:{name:'平行板电容器中的匀强电场',group:'phys',en:'Uniform electric field in a parallel-plate capacitor',kind:'匀强电场 · 2.5D 空间模型',geometry:'两平行金属板之间的三维板间区域',polarity:'左板高电势、右板低电势',bondType:'匀强电场（E = U/d）',note:'两平行金属板间形成匀强电场：电场线由带正电的极板指向带负电的极板，等势面与极板平行且等间距（紫色半透明面），板间电势沿电场线方向均匀降低；板外为非匀强区。',watch:'E = U/d：增大电压 U 或减小板间距 d 都会使场强 E 增大；板间某点电势 φ = U·(d−x)/d（以负极板为零势面），板外为非匀强区。拖动空白处旋转三维视角，滚轮缩放，按住黄色探针拖动读数。',custom:'cap',probe:[0.1,-0.08],srx:0.3,sry:-0.62,params:[{key:'u',label:'电压 U',min:2,max:12,step:1,value:6,unit:'V'},{key:'d',label:'板间距 d',min:1,max:4,step:0.5,value:2,unit:'cm'}],legend:['红板 +U · 蓝板 0 V · 紫面：等势面','绿箭头：电场线 · 黄球：探针'],terms:[{zh:'匀强电场',en:'uniform electric field',note:'各点场强大小相等、方向相同的电场，电场线是等间距的平行直线。'},{zh:'电势差',en:'potential difference',note:'U=Ed（匀强电场），沿电场线方向电势降低。'},{zh:'电容',en:'capacitance',note:'C=Q/U，形容电容器容纳电荷的本领；平行板电容器 C=εS/(4πkd)。'},{zh:'电势能',en:'electric potential energy',note:'Ep=qφ；正电荷在电势高处电势能大，负电荷相反。'}]},
+      deflect:{name:'带电粒子在匀强电场中的偏转',group:'phys',en:'Deflection of a charged particle in a uniform electric field',kind:'偏转电场 · 2.5D 空间模型',geometry:'两平行极板间的偏转电场与粒子轨迹',polarity:'上板高电势（红）、下板低电势（蓝）',bondType:'类平抛运动（a = eU₂/(md)）',note:'电子经加速电压 U₁ 加速后以 v₀ 垂直进入偏转电场；板间只受竖直方向电场力，做类平抛运动：沿板方向匀速，垂直板方向初速度为 0 的匀加速。纵向位移按比例放大显示。',watch:'qU₁ = ½mv₀²；a = eU₂/(md)；t = L/v₀；偏转位移 y = U₂L²/(4U₁d)；偏转角 tanθ = U₂L/(2U₁d)。增大 U₂ 或减小 U₁、d 都会使偏转增大；若 y > d/2 则打在极板上。',custom:'deflect',srx:0.32,sry:-0.52,params:[{key:'u1',label:'加速电压 U₁',min:200,max:2000,step:100,value:800,unit:'V'},{key:'u2',label:'偏转电压 U₂',min:10,max:200,step:10,value:80,unit:'V'},{key:'len',label:'板长 L',min:2,max:8,step:1,value:4,unit:'cm'},{key:'d',label:'板间距 d',min:1,max:4,step:0.5,value:2,unit:'cm'}],legend:['红板 + · 蓝板 − · 绿箭头：偏转电场','青线：电子轨迹 · 黄虚线：出射方向'],terms:[{zh:'带电粒子的加速',en:'acceleration of a charged particle',note:'qU=½mv²，电场力做功等于动能变化；v₀=√(2qU/m)。'},{zh:'类平抛运动',en:'projectile-like motion in a uniform field',note:'初速度与受力方向垂直：沿初速度方向匀速，沿受力方向匀加速。'},{zh:'偏转位移',en:'deflection displacement',note:'y=qUL²/(2mv₀²d)=U₂L²/(4U₁d)（由 qU₁=½mv₀² 代入）。'},{zh:'偏转角',en:'deflection angle',note:'tanθ=v_y/v₀=qUL/(mv₀²d)=U₂L/(2U₁d)；出射速度反向延长线过板长中点。'}]},
       mito:{name:'线粒体（有氧呼吸场所）',group:'bio',en:'Mitochondrion',kind:'细胞器结构',geometry:'双层膜细胞器（内膜折叠成嵴）',polarity:'有氧呼吸的主要场所',bondType:'磷脂双分子层（外膜 · 内膜）',note:'线粒体由双层膜包被：外膜平整，内膜向内折叠形成嵴，嵴增大了内膜面积；内部为线粒体基质，含有少量 DNA、RNA 和核糖体。',watch:'有氧呼吸第二阶段在线粒体基质进行，第三阶段在线粒体内膜上进行；线粒体普遍存在于真核细胞中。',custom:'mito',legend:['外膜 · 内膜（嵴）· 基质','双层膜细胞器'],terms:[{zh:'线粒体',en:'mitochondrion',note:'真核细胞中进行有氧呼吸的主要场所，双层膜细胞器。'},{zh:'嵴',en:'cristae',note:'线粒体内膜向内折叠形成的褶皱，增大了内膜面积。'},{zh:'线粒体基质',en:'mitochondrial matrix',note:'内膜包围的腔内液体，含与丙酮酸和水反应相关的酶。'},{zh:'有氧呼吸',en:'aerobic respiration',note:'细胞在氧的参与下，通过多种酶的催化，把葡萄糖彻底氧化分解成 CO₂ 和 H₂O 并释放大量能量的过程。'}]}
     };
     /* 构造 3×3×3 NaCl 晶格 */
@@ -868,7 +869,7 @@
       if(m.group==='chem' && (!m.terms || !m.terms.length)) m.terms=CHEM_TERMS[k]||[];
     });
     var model={
-      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, _w:0, _h:0
+      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
     };
     var mCanvas=$('#modelCanvas'), mCtx=mCanvas.getContext('2d');
     function visibleModels(){
@@ -883,6 +884,7 @@
     function setModel(k){
       model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.mode='ball'; model.showAngle=false; model.showLone=false;
       model.params={}; model.probe=models[k].probe?models[k].probe.slice():null;
+      model.srx=models[k].srx!==undefined?models[k].srx:0; model.sry=models[k].sry!==undefined?models[k].sry:0;
       if(model.spin){ model.spin=false; $('#modelSpin').classList.remove('primary'); cancelAnimationFrame(model.raf); }
       $('#modelZoom').value='1';
       $('#modelMode').textContent='球棍模型';
@@ -925,7 +927,7 @@
         ph.hidden=false;
       }else{ ph.hidden=true; ph.innerHTML=''; }
       $('#modelBondNote').innerHTML=m.group==='phys'
-        ? '<i class="dot" style="background:#7ee787"></i>实线带箭头：电场线&nbsp;&nbsp;<i class="dot" style="background:#a78bfa"></i>紫色虚线：等势面&nbsp;&nbsp;<i class="dot" style="background:#ffd166"></i>黄色探针：点击或拖动读数'
+        ? '<i class="dot" style="background:#7ee787"></i>实线带箭头：电场线&nbsp;&nbsp;<i class="dot" style="background:#a78bfa"></i>紫色虚线/面：等势面&nbsp;&nbsp;<i class="dot" style="background:#ffd166"></i>黄球：探针（按住拖动）&nbsp;&nbsp;空白处拖动旋转 · 滚轮缩放'
         : (m.group==='bio'?'键型与相互作用见信息卡“键型”一栏（氢键、磷酸二酯键、肽键、高能磷酸键等）。':'<i class="dot" style="background:#8b9bb0"></i>共价键（原子间共用电子对）&nbsp;&nbsp;<i class="dot" style="background:#e0a84f"></i>离子键（阴阳离子间静电作用，示意为虚线感）');
     }
     function rotPt(p){
@@ -1073,14 +1075,70 @@
       ctx.fillText('ATP ⇌ ADP + Pi + 能量（水解放能，合成需能）',sx,h*0.8);
       ctx.restore();
     }
-    function fieldGeom(w,h){ var R=Math.min(w,h)*0.38; return {cx:w/2, cy:h/2, R:R}; }
-    function drawArrowHead(ctx,x,y,dx,dy,s){
-      var px=-dy, py=dx;
-      ctx.beginPath();
-      ctx.moveTo(x+dx*s, y+dy*s);
-      ctx.lineTo(x-dx*s*0.35+px*s*0.6, y-dy*s*0.35+py*s*0.6);
-      ctx.lineTo(x-dx*s*0.35-px*s*0.6, y-dy*s*0.35-py*s*0.6);
+function sceneGeom(w,h){
+      var R=Math.min(w,h)*0.36, cx=w/2, cy=h*0.53, rx=model.srx||0, ry=model.sry||0, zoom=model.zoom||1, cam=5.2;
+      var cr=Math.cos(rx), sr=Math.sin(rx), cw=Math.cos(ry), sw=Math.sin(ry);
+      function proj(x,y,z){
+        var x1=x*cw+z*sw, z1=-x*sw+z*cw;
+        var y2=y*cr-z1*sr, z2=y*sr+z1*cr;
+        var f=cam/(cam-z2);
+        return {x:cx+x1*R*zoom*f, y:cy-y2*R*zoom*f, z:z2, f:f};
+      }
+      return {R:R,cx:cx,cy:cy,proj:proj,zoom:zoom};
+    }
+    function drawFloorGrid(ctx,g,color){
+      var y=-0.95, n=5, ext=1.25, col=color||'91,142,240';
+      ctx.save(); ctx.lineWidth=1; ctx.strokeStyle='rgba('+col+',.16)';
+      for(var i=-n;i<=n;i++){
+        var t=i/n*ext;
+        var a=g.proj(t,y,-ext), b=g.proj(t,y,ext), c=g.proj(-ext,y,t), d=g.proj(ext,y,t);
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function drawAxesHUD(ctx){
+      var ox=52, oy=54, L=28;
+      var rx=model.srx||0, ry=model.sry||0;
+      var cr=Math.cos(rx), sr=Math.sin(rx), cw=Math.cos(ry), sw=Math.sin(ry);
+      function h(x,y,z){ var x1=x*cw+z*sw, z1=-x*sw+z*cw; return {x:ox+x1*L, y:oy-(y*cr-z1*sr)*L}; }
+      var axes=[['X','#ef5b5b',1,0,0],['Y','#7ee787',0,1,0],['Z','#5b8ef0',0,0,1]];
+      ctx.save(); ctx.lineWidth=1.6; ctx.font='bold 11px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      axes.forEach(function(a){
+        var p=h(a[2],a[3],a[4]);
+        ctx.strokeStyle=a[1]; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(p.x,p.y); ctx.stroke();
+        ctx.fillStyle=a[1]; ctx.fillText(a[0], ox+(p.x-ox)*1.3, oy+(p.y-oy)*1.3);
+      });
+      ctx.restore();
+    }
+    function drawSphere(ctx,x,y,r,color,hi){
+      var gr=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.12,x,y,r);
+      gr.addColorStop(0,hi||'#ffffff'); gr.addColorStop(0.28,color); gr.addColorStop(1,'#16202e');
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=1; ctx.stroke();
+    }
+    function drawArrow3D(ctx,g,p0,p1,color,width,label,headS,offX,offY){
+      var a=g.proj(p0[0],p0[1],p0[2]), b=g.proj(p1[0],p1[1],p1[2]);
+      var ox=offX||0, oy=offY||0;
+      a={x:a.x+ox,y:a.y+oy}; b={x:b.x+ox,y:b.y+oy};
+      var dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy); if(len<1) return;
+      var ux=dx/len, uy=dy/len, hs=headS||8;
+      ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=width; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x-ux*hs*0.6, b.y-uy*hs*0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b.x,b.y);
+      ctx.lineTo(b.x-ux*hs-uy*hs*0.55, b.y-uy*hs+ux*hs*0.55);
+      ctx.lineTo(b.x-ux*hs+uy*hs*0.55, b.y-uy*hs-ux*hs*0.55);
       ctx.closePath(); ctx.fill();
+      if(label){ ctx.font='bold 12px Consolas,monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=color; ctx.fillText(label, b.x+ux*9+5, b.y+uy*9-3); }
+    }
+    function quad3(ctx,proj,pts,fill,stroke,lw,dash){
+      ctx.save(); if(dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      pts.forEach(function(p,i){ var s=proj(p[0],p[1],p[2]); if(i===0) ctx.moveTo(s.x,s.y); else ctx.lineTo(s.x,s.y); });
+      ctx.closePath();
+      if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+      if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw||1.5; ctx.stroke(); }
+      ctx.restore();
     }
     function drawFieldReadout(ctx,w,lines){
       ctx.font='12px Consolas,"Microsoft YaHei"'; ctx.textAlign='right'; ctx.textBaseline='middle';
@@ -1090,88 +1148,174 @@
         ctx.fillStyle='#e8f0fb'; ctx.fillText(t, tx-2, ty);
       });
     }
+    function drawTestProbe(ctx,g,p){
+      var floor=g.proj(p[0],-0.95,0), pp=g.proj(p[0],p[1],0);
+      ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(255,209,102,.35)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(pp.x,pp.y); ctx.lineTo(floor.x,floor.y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.ellipse(floor.x,floor.y,9,4,0,0,Math.PI*2); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fill();
+      drawSphere(ctx,pp.x,pp.y,Math.max(5.5,6.5*pp.f),'#ffd166','#fff7d6');
+      mCanvas.dataset.probe=Math.round(pp.x)+','+Math.round(pp.y);
+      return pp;
+    }
     function drawEfield(ctx,w,h){
-      var q=model.params.q||0, showEq=model.params.showEq!==false;
-      var g=fieldGeom(w,h), cx=g.cx, cy=g.cy, R=g.R;
+      var q=model.params.q||0, q0=model.params.q0||0, showEq=model.params.showEq!==false;
+      var g=sceneGeom(w,h), proj=g.proj, R=g.R;
       ctx.save();
-      if(showEq){
-        ctx.lineWidth=1.2; ctx.setLineDash([5,5]);
-        [0.3,0.5,0.75,1.0].forEach(function(u){
-          ctx.strokeStyle='rgba(167,139,250,.55)';
-          ctx.beginPath(); ctx.arc(cx,cy,R*u,0,Math.PI*2); ctx.stroke();
+      drawFloorGrid(ctx,g);
+      var o=proj(0,0,0), f0=o.f;
+      var pr=model.probe||[0.55,-0.25], d=Math.hypot(pr[0],pr[1])||0.1;
+      var E=q===0?0:900*Math.abs(q)/(d*d), phi=90*q/d;
+      if(showEq && q!==0){
+        [0.32,0.56,0.82].forEach(function(u){
+          var rpx=R*u*g.zoom*f0;
+          ctx.strokeStyle='rgba(167,139,250,.5)'; ctx.lineWidth=1.1; ctx.setLineDash([5,5]);
+          ctx.beginPath(); ctx.arc(o.x,o.y,rpx,0,Math.PI*2); ctx.stroke();
           ctx.fillStyle='rgba(196,181,253,.95)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='middle';
-          var phi=90*q/u;
-          ctx.fillText((phi>0?'+':'')+Math.round(phi)+' V', cx+R*u*0.707+4, cy-R*u*0.707-2);
+          var ph=90*q/u; ctx.fillText((ph>0?'+':'')+Math.round(ph)+' V', o.x+rpx*0.707+4, o.y-rpx*0.707-2);
         });
         ctx.setLineDash([]);
       }
       if(q!==0){
-        var dir=q>0?1:-1;
-        ctx.strokeStyle='rgba(126,231,135,.62)'; ctx.fillStyle='rgba(126,231,135,.9)'; ctx.lineWidth=1.5;
-        for(var i=0;i<16;i++){
-          var a=i*Math.PI/8, ux=Math.cos(a), uy=Math.sin(a);
-          ctx.beginPath(); ctx.moveTo(cx+ux*R*0.15, cy+uy*R*0.15); ctx.lineTo(cx+ux*R, cy+uy*R); ctx.stroke();
-          drawArrowHead(ctx, cx+ux*R*0.62, cy+uy*R*0.62, ux*dir, uy*dir, 7);
+        var aq=Math.abs(q), azN=aq<=1?4:(aq<=3?6:8), elevs=aq<=1?[0]:[-52,0,52];
+        var dir=q>0?1:-1, lines=[];
+        for(var ei=0;ei<elevs.length;ei++){
+          var el=elevs[ei]*Math.PI/180, ce=Math.cos(el), se=Math.sin(el);
+          for(var ai=0;ai<azN;ai++){
+            var az=ai*Math.PI*2/azN+(ei%2?Math.PI/azN:0), ux=ce*Math.cos(az), uy=se, uz=ce*Math.sin(az);
+            var mm=proj(ux*0.55,uy*0.55,uz*0.55);
+            lines.push({u:[ux,uy,uz], z:mm.z});
+          }
+        }
+        lines.sort(function(a,b){ return a.z-b.z; });
+        var baseA=Math.min(1,0.35+aq/8);
+        lines.forEach(function(L){
+          var alpha=(L.z<0?0.28:0.72)*baseA;
+          ctx.strokeStyle='rgba(126,231,135,'+alpha.toFixed(2)+')'; ctx.fillStyle='rgba(126,231,135,'+Math.min(1,alpha+0.15).toFixed(2)+')';
+          ctx.lineWidth=L.z<0?1.1:1.5;
+          var s=proj(L.u[0]*0.15,L.u[1]*0.15,L.u[2]*0.15);
+          var m1=proj(L.u[0]*0.58,L.u[1]*0.58,L.u[2]*0.58), m2=proj(L.u[0]*0.64,L.u[1]*0.64,L.u[2]*0.64);
+          var e=proj(L.u[0]*1.02,L.u[1]*1.02,L.u[2]*1.02);
+          ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(e.x,e.y); ctx.stroke();
+          var hx=m2.x-m1.x, hy=m2.y-m1.y, hl=Math.hypot(hx,hy)||1; hx=hx/hl*dir; hy=hy/hl*dir;
+          var aS=6.5*m1.f;
+          ctx.beginPath(); ctx.moveTo(m1.x+hx*aS, m1.y+hy*aS);
+          ctx.lineTo(m1.x-hx*aS*0.4-hy*aS*0.55, m1.y-hy*aS*0.4+hx*aS*0.55);
+          ctx.lineTo(m1.x-hx*aS*0.4+hy*aS*0.55, m1.y-hy*aS*0.4-hx*aS*0.55);
+          ctx.closePath(); ctx.fill();
+        });
+      }
+      var cr=Math.max(13,R*0.085)*f0;
+      if(q>0) drawSphere(ctx,o.x,o.y,cr,'#ef5b5b','#ffd9d9');
+      else if(q<0) drawSphere(ctx,o.x,o.y,cr,'#5b8ef0','#dbe8ff');
+      else drawSphere(ctx,o.x,o.y,cr,'#8b9bb0','#e6edf6');
+      ctx.fillStyle='#fff'; ctx.font='bold '+Math.round(cr*1.05)+'px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(q>0?'+':(q<0?'−':'0'), o.x, o.y+1);
+      drawTestProbe(ctx,g,pr);
+      var r2=Math.hypot(pr[0],pr[1])||0.1;
+      if(E>0){
+        var dir=q>0?1:-1, ex=pr[0]/r2*dir, ey=pr[1]/r2*dir;
+        var lE=0.44*Math.sqrt(E/(E+3000));
+        drawArrow3D(ctx,g,[pr[0],pr[1],0],[pr[0]+ex*lE,pr[1]+ey*lE,0],'#ffd166',3,'E',8);
+        if(q0!==0){
+          var fsign=(q0>0?1:-1)*dir, Fm=Math.abs(q0)*E;
+          var fl=0.44*Math.sqrt(Fm/(Fm+3000));
+          drawArrow3D(ctx,g,[pr[0],pr[1],0],[pr[0]+pr[0]/r2*fsign*fl,pr[1]+pr[1]/r2*fsign*fl,0],'#f472b6',1.8,'F',6,0,13);
         }
       }
-      var cr=Math.max(15,R*0.1);
-      ctx.beginPath(); ctx.arc(cx,cy,cr,0,Math.PI*2);
-      ctx.fillStyle=q>0?'#ef5b5b':(q<0?'#5b8ef0':'#8b9bb0'); ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2; ctx.stroke();
-      ctx.fillStyle='#fff'; ctx.font='bold '+Math.round(cr*1.1)+'px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(q>0?'+':(q<0?'−':'0'), cx, cy+1);
-      var pr=model.probe||[0.55,-0.25], d=Math.hypot(pr[0],pr[1])||0.1;
-      var px=cx+pr[0]*R, py=cy+pr[1]*R;
-      var E=q===0?0:900*Math.abs(q)/(d*d), phi=90*q/d;
-      if(E>0){
-        var ex=pr[0]/d*(q>0?1:-1), ey=pr[1]/d*(q>0?1:-1);
-        var L=Math.min(68,16+E*0.012);
-        ctx.strokeStyle='#ffd166'; ctx.fillStyle='#ffd166'; ctx.lineWidth=2.4;
-        ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+ex*L, py+ey*L); ctx.stroke();
-        drawArrowHead(ctx, px+ex*L, py+ey*L, ex, ey, 7);
+      var linesR=['r = '+(d*10).toFixed(1)+' cm','E = '+Math.round(E)+' V/m','φ = '+(phi>0?'+':'')+Math.round(phi)+' V'];
+      if(q0!==0){
+        var Fn=Math.abs(q0*E), Ep=q0*phi;
+        linesR.push('F = '+Math.round(Fn)+' nN '+((q0*q>0)?'(斥力)':'(引力)'));
+        linesR.push('Ep = '+(Ep>0?'+':'')+Math.round(Ep)+' nJ');
       }
-      ctx.beginPath(); ctx.arc(px,py,6.5,0,Math.PI*2); ctx.fillStyle='#ffd166'; ctx.fill(); ctx.strokeStyle='#1a2332'; ctx.lineWidth=2; ctx.stroke();
-      ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='#ffe3a3';
-      ctx.fillText('P', px+10, py-10);
-      drawFieldReadout(ctx,w,['r = '+(d*10).toFixed(1)+' cm','E = '+Math.round(E)+' V/m','φ = '+(phi>0?'+':'')+Math.round(phi)+' V']);
-      if(q===0){ ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.fillStyle='#9fb0c8'; ctx.fillText('Q = 0：无电场、无电势差', cx, cy-R*0.45); }
+      drawFieldReadout(ctx,w,linesR);
+      if(q===0){ ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.fillStyle='#9fb0c8'; ctx.fillText('Q = 0：无电场、无电势差', g.cx, g.cy-R*0.45); }
+      drawAxesHUD(ctx);
       ctx.restore();
     }
     function drawCap(ctx,w,h){
-      var u=model.params.u||6, d=model.params.d||2;
-      var g=fieldGeom(w,h), cx=g.cx, cy=g.cy, R=g.R;
-      var half=0.9*d/4, xL=cx-R*half, xR=cx+R*half, top=cy-R*0.7, bot=cy+R*0.7;
+      var u=model.params.u||6, dcm=model.params.d||2;
+      var g=sceneGeom(w,h), proj=g.proj, R=g.R;
+      var gx=0.12*dcm, hy=0.55, hz=0.42, pr=model.probe||[0.1,-0.08];
       ctx.save();
-      ctx.lineWidth=5; ctx.lineCap='round';
-      ctx.strokeStyle='#ef5b5b'; ctx.beginPath(); ctx.moveTo(xL,top); ctx.lineTo(xL,bot); ctx.stroke();
-      ctx.strokeStyle='#5b8ef0'; ctx.beginPath(); ctx.moveTo(xR,top); ctx.lineTo(xR,bot); ctx.stroke();
-      ctx.font='bold 15px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillStyle='#ef5b5b'; ctx.fillText('+ '+u+' V', xL, top-18);
-      ctx.fillStyle='#5b8ef0'; ctx.fillText('0 V', xR, top-18);
-      ctx.strokeStyle='rgba(126,231,135,.7)'; ctx.fillStyle='rgba(126,231,135,.9)'; ctx.lineWidth=1.5;
-      var rows=5, gap=(bot-top)/(rows+1);
-      for(var i=1;i<=rows;i++){
-        var y=top+gap*i;
-        ctx.beginPath(); ctx.moveTo(xL+4,y); ctx.lineTo(xR-4,y); ctx.stroke();
-        for(var j=1;j<=3;j++){ var ax=xL+(xR-xL)*j/4; drawArrowHead(ctx,ax,y,1,0,6); }
+      drawFloorGrid(ctx,g);
+      quad3(ctx,proj,[[-gx,-hy,-hz],[-gx,hy,-hz],[-gx,hy,hz],[-gx,-hy,hz]],'rgba(239,91,91,.2)','#ef5b5b',2.4);
+      quad3(ctx,proj,[[gx,-hy,-hz],[gx,hy,-hz],[gx,hy,hz],[gx,-hy,hz]],'rgba(91,142,240,.2)','#5b8ef0',2.4);
+      var lp=proj(-gx,hy+0.13,0), lp2=proj(gx,hy+0.13,0);
+      ctx.font='bold 14px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle='#ef7b7b'; ctx.fillText('+ '+u+' V', lp.x, lp.y);
+      ctx.fillStyle='#7ea8ff'; ctx.fillText('0 V', lp2.x, lp2.y);
+      [-0.5,0,0.5].forEach(function(xf,idx){
+        var px=xf*gx;
+        quad3(ctx,proj,[[px,-hy,-hz],[px,hy,-hz],[px,hy,hz],[px,-hy,hz]],'rgba(167,139,250,.08)','rgba(167,139,250,.5)',1.2,[5,5]);
+        var pl=proj(px,-hy-0.08,-hz-0.26-idx*0.3), pv=Math.round(u*(1-(px+gx)/(2*gx))*10)/10;
+        ctx.fillStyle='rgba(196,181,253,.95)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(pv+' V', pl.x, pl.y);
+      });
+      var ys=[-0.34,0,0.34], zs=[-0.26,0,0.26], fl=[];
+      ys.forEach(function(y){ zs.forEach(function(z){ var m0=proj(0,y,z); fl.push({y:y,z:z,zm:m0.z}); }); });
+      fl.sort(function(a,b){ return a.zm-b.zm; });
+      fl.forEach(function(L){
+        var alpha=L.zm<0?0.3:0.75;
+        drawArrow3D(ctx,g,[-gx*0.9,L.y,L.z],[gx*0.9,L.y,L.z],'rgba(126,231,135,'+alpha+')',L.zm<0?1.1:1.6,null,6);
+      });
+      var px=pr[0], py=pr[1], inPlate=px>=-gx&&px<=gx, phi;
+      if(inPlate) phi=u*(gx-px)/(2*gx); else if(px<-gx) phi=u; else phi=0;
+      drawTestProbe(ctx,g,pr);
+      if(inPlate) drawArrow3D(ctx,g,[px,py,0],[px+0.26,py,0],'#ffd166',2.2,'E',7);
+      drawFieldReadout(ctx,w,[inPlate?'φ = '+phi.toFixed(1)+' V':'板外（非匀强区）', inPlate?('E = '+(100*u/dcm)+' V/m（'+(u/dcm).toFixed(1)+' V/cm）'):'E = 0（匀强区仅在板间）','E = U/d = '+u+' V ÷ '+dcm+' cm']);
+      drawAxesHUD(ctx);
+      ctx.restore();
+    }
+    function drawDeflect(ctx,w,h){
+      var e=1.6e-19, me=9.1e-31;
+      var U1=model.params.u1||800, U2=model.params.u2||80, Lcm=model.params.len||4, dcm=model.params.d||2;
+      var v0=Math.sqrt(2*e*U1/me), a=e*U2/(me*dcm/100), tIn=(Lcm/100)/v0;
+      var yFull=0.5*a*tIn*tIn, theta=Math.atan(a*tIn/v0), yHalf=dcm/200;
+      var hit=yFull>=yHalf, tExit=hit?Math.sqrt(2*yHalf/a):tIn, tUsed=tExit;
+      var ycm=(hit?yHalf:yFull)*100;
+      var g=sceneGeom(w,h), proj=g.proj;
+      var gy=0.1*dcm, lx=0.11*Lcm, hz=0.22, visPerCm=gy/(dcm/2);
+      ctx.save();
+      drawFloorGrid(ctx,g,'78,203,143');
+      quad3(ctx,proj,[[-lx,gy,-hz],[lx,gy,-hz],[lx,gy,hz],[-lx,gy,hz]],'rgba(239,91,91,.2)','#ef5b5b',2.2);
+      quad3(ctx,proj,[[-lx,-gy,-hz],[lx,-gy,-hz],[lx,-gy,hz],[-lx,-gy,hz]],'rgba(91,142,240,.2)','#5b8ef0',2.2);
+      var l1=proj(-lx-0.14,gy+0.1,0), l2=proj(lx-0.14,-gy-0.12,0);
+      ctx.font='bold 13px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillStyle='#ef7b7b'; ctx.fillText('+ U₂', l1.x, l1.y);
+      ctx.fillStyle='#7ea8ff'; ctx.fillText('− 0 V', l2.x, l2.y);
+      [-0.02,0.24,0.5,0.76].forEach(function(f){
+        var x=-lx+2*lx*f;
+        [-0.12,0.12].forEach(function(z){ drawArrow3D(ctx,g,[x,gy*0.88,z],[x,-gy*0.88,z],'rgba(126,231,135,.42)',1.2,null,5); });
+      });
+      var sHit=hit?tExit/tIn:1, wpts=[], i, N=28;
+      wpts.push([-lx-0.36,0,0]);
+      for(i=0;i<=N;i++){
+        var s=i/N*sHit, yv=ycm*visPerCm*(s*s)/(sHit*sHit);
+        wpts.push([-lx+2*lx*s,yv,0]);
       }
-      ctx.setLineDash([5,5]); ctx.lineWidth=1.2; ctx.strokeStyle='rgba(167,139,250,.55)';
-      ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.textBaseline='top';
-      for(var k=1;k<=5;k++){
-        var xx=xL+(xR-xL)*k/6;
-        ctx.beginPath(); ctx.moveTo(xx,top); ctx.lineTo(xx,bot); ctx.stroke();
-        ctx.fillStyle='rgba(196,181,253,.95)';
-        ctx.fillText(Math.round(u*(1-k/6))+' V', xx, bot+8);
+      var exitX=-lx+2*lx*sHit, exitY=ycm*visPerCm;
+      var tanTheta=Math.tan(theta), slope=tanTheta*visPerCm*(Lcm/(2*lx));
+      if(!hit){
+        var ext=0.42;
+        wpts.push([exitX+ext,exitY+slope*ext,0]);
+        drawArrow3D(ctx,g,[exitX,exitY,0],[exitX+ext*0.86,exitY+slope*ext*0.86,0],'rgba(255,209,102,.85)',1.4,null,7);
       }
-      ctx.setLineDash([]);
-      var pr=model.probe||[0.1,-0.15], px=cx+pr[0]*R, py=cy+pr[1]*R;
-      var inPlate=px>=xL&&px<=xR, phi;
-      if(inPlate) phi=u*(xR-px)/(xR-xL); else if(px<xL) phi=u; else phi=0;
-      ctx.strokeStyle='#ffd166'; ctx.fillStyle='#ffd166'; ctx.lineWidth=2.2;
-      ctx.beginPath(); ctx.moveTo(px-22,py); ctx.lineTo(px+22,py); ctx.stroke();
-      drawArrowHead(ctx,px+22,py,1,0,6);
-      ctx.beginPath(); ctx.arc(px,py,6.5,0,Math.PI*2); ctx.fillStyle='#ffd166'; ctx.fill(); ctx.strokeStyle='#1a2332'; ctx.lineWidth=2; ctx.stroke();
-      drawFieldReadout(ctx,w,[inPlate?'φ = '+phi.toFixed(1)+' V':'板外（非匀强区）','E = '+(100*u/d)+' V/m（'+(u/d).toFixed(1)+' V/cm）']);
+      var pts=wpts.map(function(p){ return proj(p[0],p[1],p[2]); });
+      var shPts=wpts.map(function(p){ return proj(p[0],-0.75,p[2]); });
+      ctx.strokeStyle='rgba(0,0,0,.3)'; ctx.lineWidth=2;
+      ctx.beginPath(); shPts.forEach(function(p,i){ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); }); ctx.stroke();
+      ctx.strokeStyle='rgba(34,211,238,.3)'; ctx.lineWidth=5; ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.beginPath(); pts.forEach(function(p,i){ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); }); ctx.stroke();
+      ctx.strokeStyle='#22d3ee'; ctx.lineWidth=2; ctx.stroke();
+      for(i=4;i<pts.length-1;i+=5){ var q=pts[i]; ctx.beginPath(); ctx.arc(q.x,q.y,3.2,0,Math.PI*2); ctx.fillStyle='#a5f3fc'; ctx.fill(); }
+      var st=pts[0], ep=pts[pts.length-1];
+      drawSphere(ctx,st.x,st.y,6,'#22d3ee','#e0fbff'); drawSphere(ctx,ep.x,ep.y,6,'#ffd166','#fff7d6');
+      var tHitMsg=hit?('y = '+ycm.toFixed(2)+' cm（已打在极板上）'):('y = '+ycm.toFixed(2)+' cm');
+      drawFieldReadout(ctx,w,['v₀ = '+(v0/1e6).toFixed(2)+' ×10⁶ m/s','a = '+(a/1e14).toFixed(2)+' ×10¹⁴ m/s²','t = '+(tUsed*1e9).toFixed(2)+' ns',tHitMsg,'tanθ = '+(a*tUsed/v0).toFixed(3)]);
+      ctx.fillStyle='#9fd8b8'; ctx.font='10.5px "Microsoft YaHei"'; ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText(hit ? ('满板长理论 y=U₂L²/(4U₁d)='+(yFull*100).toFixed(2)+' cm > d/2 ⇒ 打在极板上') : ('qU₁=½mv₀² · y=U₂L²/(4U₁d)='+(yFull*100).toFixed(2)+' cm · 纵向位移放大'),w-14,h-16);
+      drawAxesHUD(ctx);
       ctx.restore();
     }
     function drawMito(ctx,w,h){
@@ -1221,6 +1365,7 @@
       if(m.custom==='atp'){ drawAtp(ctx,w,h); return; }
       if(m.custom==='efield'){ drawEfield(ctx,w,h); return; }
       if(m.custom==='cap'){ drawCap(ctx,w,h); return; }
+      if(m.custom==='deflect'){ drawDeflect(ctx,w,h); return; }
       if(m.custom==='mito'){ drawMito(ctx,w,h); return; }
       var cx=w/2, cy=h/2, d=7.5;
       var scale=Math.min(w,h)/4.4*model.zoom;
@@ -1340,9 +1485,12 @@
     });
     $('#modelZoom').addEventListener('input',function(e){ model.zoom=parseFloat(e.target.value); drawModel(); });
     $('#modelReset').addEventListener('click',function(){
-      if(models[model.key].probe){
-        (models[model.key].params||[]).forEach(function(p){ model.params[p.key]=p.value; });
-        model.probe=models[model.key].probe.slice(); syncModelInfo(); drawModel(); return;
+      var mk=models[model.key];
+      if(mk.probe){
+        (mk.params||[]).forEach(function(p){ model.params[p.key]=p.value; });
+        model.probe=mk.probe.slice();
+        model.srx=mk.srx!==undefined?mk.srx:0; model.sry=mk.sry!==undefined?mk.sry:0;
+        model.zoom=1; $('#modelZoom').value='1'; syncModelInfo(); drawModel(); return;
       }
       model.rx=-.38; model.ry=.55; model.zoom=1; $('#modelZoom').value='1'; drawModel();
     });
@@ -1357,23 +1505,43 @@
       var m=models[model.key]; if(!m.probe) return;
       var w=model._w||mCanvas.clientWidth, h=model._h||mCanvas.clientHeight;
       var rect=mCanvas.getBoundingClientRect();
-      var x=(e.clientX-rect.left)/rect.width*w, y=(e.clientY-rect.top)/rect.height*h;
-      var R=Math.min(w,h)*0.38, ux=(x-w/2)/R, uy=(y-h/2)/R, d=Math.hypot(ux,uy);
+      var sx=(e.clientX-rect.left)/rect.width*w, sy=(e.clientY-rect.top)/rect.height*h;
+      var g=sceneGeom(w,h), p=model.probe, eps=0.02;
+      var p0=g.proj(p[0],p[1],0), px1=g.proj(p[0]+eps,p[1],0), py1=g.proj(p[0],p[1]+eps,0);
+      var a=(px1.x-p0.x)/eps, b=(py1.x-p0.x)/eps, c=-(px1.y-p0.y)/eps, d=-(py1.y-p0.y)/eps;
+      var det=a*d-b*c; if(Math.abs(det)<1e-6) return;
+      var dx=sx-p0.x, dy=sy-p0.y;
+      var nx=p[0]+(dx*d-b*dy)/det, ny=p[1]+(a*dy-dx*c)/det;
       if(m.custom==='efield'){
-        if(d<0.1){ if(d<0.001){ ux=0.1; uy=0; } else { ux=ux/d*0.1; uy=uy/d*0.1; } d=0.1; }
-        if(d>0.96){ ux=ux/d*0.96; uy=uy/d*0.96; }
+        var r=Math.hypot(nx,ny);
+        if(r<0.12){ if(r<1e-4){ nx=0.12; ny=0; } else { nx=nx/r*0.12; ny=ny/r*0.12; } }
+        else if(r>1.05){ nx=nx/r*1.05; ny=ny/r*1.05; }
       } else {
-        ux=Math.max(-1.05,Math.min(1.05,ux)); uy=Math.max(-0.95,Math.min(0.95,uy));
+        nx=Math.max(-1.0,Math.min(1.0,nx)); ny=Math.max(-0.72,Math.min(0.72,ny));
       }
-      model.probe=[ux,uy]; drawModel();
+      model.probe=[nx,ny]; drawModel();
     }
     mCanvas.addEventListener('pointerdown',function(e){
-      if(models[model.key].probe){ model.pDrag=true; mCanvas.setPointerCapture(e.pointerId); setProbeFromEvent(e); return; }
+      var mk=models[model.key];
+      if(mk.probe){
+        var rect=mCanvas.getBoundingClientRect(), w=model._w||mCanvas.clientWidth, h=model._h||mCanvas.clientHeight;
+        var sx=(e.clientX-rect.left)/rect.width*w, sy=(e.clientY-rect.top)/rect.height*h;
+        var pp=(mCanvas.dataset.probe||'').split(',').map(Number);
+        if(pp.length===2 && isFinite(pp[0]) && Math.hypot(sx-pp[0],sy-pp[1])<24){
+          model.pDrag=true; mCanvas.setPointerCapture(e.pointerId); setProbeFromEvent(e); return;
+        }
+      }
       model.drag=true; model.lx=e.clientX; model.ly=e.clientY; mCanvas.classList.add('drag'); mCanvas.setPointerCapture(e.pointerId);
     });
     mCanvas.addEventListener('pointermove',function(e){
       if(model.pDrag){ setProbeFromEvent(e); return; }
       if(!model.drag) return;
+      if(models[model.key].probe || models[model.key].custom){
+        model.sry+=(e.clientX-model.lx)*0.009;
+        model.srx+=(e.clientY-model.ly)*0.009;
+        model.srx=Math.max(-1.15,Math.min(1.15,model.srx));
+        model.lx=e.clientX; model.ly=e.clientY; drawModel(); return;
+      }
       model.ry+=(e.clientX-model.lx)*0.009;
       model.rx+=(e.clientY-model.ly)*0.009;
       model.rx=Math.max(-1.3,Math.min(1.3,model.rx));
