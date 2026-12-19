@@ -6,6 +6,7 @@
 <title>模型 · 化学 · 物理 · 生物微观模型</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="model-builder.css">
+<link rel="stylesheet" href="periodic.css">
 </head>
 <body>
 <header class="top">
@@ -30,7 +31,7 @@
       <div>
         <div class="kicker">模型 · 化学 · 物理 · 生物</div>
         <h1>微观粒子、晶体、生物结构与电场模型</h1>
-        <p class="sub">覆盖化学分子、离子/共价晶体，物理 2.5D 空间模型（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转），以及生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体：电场模型用 X/Y/Z 透视投影呈现立体空间，可调参数、旋转视角、滚轮缩放并拖动探针读取 E、φ、F、Ep；每个模型配中英文学术术语、观察要点和反应本质。“拼分子”练组成，“反应组合”看断键与成键。</p>
+        <p class="sub">覆盖化学分子、离子/共价晶体，物理 2.5D 空间模型（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转），以及生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体：电场模型用 X/Y/Z 透视投影呈现立体空间，可调参数、旋转视角、滚轮缩放并拖动探针读取 E、φ、F、Ep；每个模型配中英文学术术语、观察要点和反应本质。“拼分子”练组成，“反应组合”看断键与成键；“元素周期表”整表并入模型页，点任意元素看 Bohr 原子结构示意图、电子层与排布式、常见化合物与反应，重点元素的化合物可直达对应模型，模型信息卡里的组成元素也能一键跳回周期表。</p>
       </div>
       <div class="row" id="modelHeadActions"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
     </div>
@@ -38,6 +39,7 @@
       <button class="subtab on" id="modelTabView" role="tab" aria-selected="true">看模型</button>
       <button class="subtab" id="modelTabBuild" role="tab" aria-selected="false">拼分子</button>
       <button class="subtab" id="modelTabReaction" role="tab" aria-selected="false">反应组合</button>
+      <button class="subtab" id="modelTabPeriodic" role="tab" aria-selected="false">元素周期表</button>
     </div>
     <div id="modelView">
     <div class="model-groups" id="modelGroups" role="tablist" aria-label="模型分组">
@@ -169,6 +171,22 @@
         </div>
       </div>
     </div>
+  <div id="modelPeriodic" style="display:none">
+      <div class="pt-toolbar">
+        <label class="pt-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input id="ptSearch" placeholder="搜索元素 / 符号 / 原子序数 / 化合价 / 化合物 / 反应" aria-label="搜索元素、符号、化合价与化合物" autocomplete="off"></label>
+        <button class="btn small" id="ptFocus" aria-pressed="false">只看高中重点</button>
+        <span class="pt-count" id="ptCount">118 / 118</span>
+      </div>
+      <div class="model-bar pt-cats" id="ptCats" role="tablist" aria-label="元素分类"></div>
+      <div class="pt-legend" id="ptLegend"></div>
+      <div class="pt-layout">
+        <div class="card pt-grid-card">
+          <div class="pt-grid-wrap"><div class="pt-grid" id="ptGrid"></div></div>
+          <p class="note pt-hint">18 列主表 + 下行镧系/锕系：点任意元素看原子结构示意图、电子排布、常考化合物与反应；黄点 = 高中重点元素。搜索与分类只压暗不匹配元素，不打乱表位。</p>
+        </div>
+        <aside class="card pt-detail" id="ptDetail" aria-live="polite"></aside>
+      </div>
+    </div>
   </section>
 </main>
   <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
@@ -180,6 +198,8 @@
     <div class="row" style="margin-top:10px"><button class="btn small" id="nbExport">导出记录本 CSV</button><button class="btn small" id="nbClear">清空记录本</button></div>
   </aside>
 <script src="lab-app.js"></script>
+<script src="periodic-data.js"></script>
+<script src="periodic.js"></script>
 <script src="model-builder.js"></script>
 
 </body>

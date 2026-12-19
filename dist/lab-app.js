@@ -893,6 +893,7 @@
       renderModelChips(); syncModelInfo(); drawModel();
     }
     function fmtParam(p,v){ return (p.signed&&v>0?'+':'')+v+(p.unit?' '+p.unit:''); }
+    var MODEL_ELEMENTS={h2o:['H','O'],co2:['C','O'],ch4:['C','H'],nh3:['N','H'],c2h4:['C','H'],c2h2:['C','H'],c6h6:['C','H'],so2:['S','O'],bf3:['B','F'],diamond:['C'],nacl:['Na','Cl']};
     function syncModelInfo(){
       var m=models[model.key];
       if(m.params) m.params.forEach(function(p){ if(typeof model.params[p.key]==='undefined') model.params[p.key]=p.value; });
@@ -909,6 +910,7 @@
       if(m.length) info.push('<span>特征尺度</span><span>'+m.length+'</span>');
       if(m.angle) info.push('<span>键角</span><span>'+m.angle[3]+'</span>');
       info.push('<span>键型</span><span>'+(m.bondType||(m.lattice?'离子键':'共价键'))+'</span>');
+      if(MODEL_ELEMENTS[model.key]) info.push('<span>组成元素</span><span class="el-links">'+MODEL_ELEMENTS[model.key].map(function(s){ return '<button type="button" class="el-link" data-el="'+s+'" title="在元素周期表中查看 '+s+'">'+s+' · 周期表 →</button>'; }).join('')+'</span>');
       $('#modelInfo').innerHTML=info.join('');
       $('#modelTerms').innerHTML=(m.terms||[]).map(function(t){
         return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
@@ -1563,6 +1565,9 @@ function sceneGeom(w,h){
     }
     selectModelFromHash();
     window.addEventListener('hashchange',selectModelFromHash);
+    if($('#modelInfo')) $('#modelInfo').addEventListener('click',function(e){
+      var b=e.target.closest('.el-link'); if(b && window.ModelPeriodic) window.ModelPeriodic.open(b.dataset.el);
+    });
     if($('#modelSave')) $('#modelSave').addEventListener('click',function(){
       var m=models[model.key];
       LabNotebook.add({lab:'模型',experiment:m.name,summary:m.kind+'；'+(m.geometry||'')+'；'+(m.polarity||'')+'；键角 '+(m.angle?m.angle[3]:'—')+'；'+(m.length||'')});
