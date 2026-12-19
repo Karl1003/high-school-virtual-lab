@@ -356,8 +356,10 @@
   var dock=document.createElement('div');
   dock.className='coach-dock'; dock.id='coachDock'; dock.setAttribute('aria-label','实验教练栏');
   dock.innerHTML='<i class="cd-dot"></i><span class="cd-name" id="coachName"></span>'+
-    '<button class="cd-btn primary pulse" id="coachDemo" title="按标准流程自动演示当前实验">▶ 自动演示</button>'+
+    '<button class="cd-btn primary pulse" id="coachDemo" title="按标准流程自动演示当前实验（D）">▶ 自动演示</button>'+
     '<button class="cd-btn" id="coachSteps" title="标准流程分步引导（S）">📋 标准流程</button>'+
+    '<button class="cd-btn" id="coachSticky" title="旁边贴一张实验便签：当前步骤 + 易错提醒（N）">📌 便签</button>'+
+    '<button class="cd-btn" id="coachLens" title="放大细节与读数（Z；也可双击实验画面）">🔍 细节放大</button>'+
     '<button class="cd-btn" id="coachExam" title="打开考点速查（E）">📘 实验速查</button>'+
     '<button class="cd-btn" id="coachReset" title="重置当前实验（R）">↺ 重置</button>'+
     '<span class="cd-sep"></span>'+
@@ -369,12 +371,21 @@
   function toast(msg){ toastEl.textContent=msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.classList.remove('show')},2600); }
 
   var help=document.createElement('div'); help.className='coach-help'; help.id='coachHelpBox';
-  help.innerHTML='<h3>快捷键与操作提示</h3>'+
+  help.innerHTML='<h3>快捷键与鼠标操作</h3>'+
+    '<div class="help-sec">键盘</div>'+
     '<div><span>自动演示当前实验</span><kbd>D</kbd></div>'+
     '<div><span>标准流程分步引导</span><kbd>S</kbd></div>'+
+    '<div><span>旁边实验便签（当前步骤）</span><kbd>N</kbd></div>'+
+    '<div><span>放大细节 / 读数</span><kbd>Z</kbd></div>'+
     '<div><span>打开实验速查（考点/易错/本质）</span><kbd>E</kbd></div>'+
     '<div><span>重置当前实验</span><kbd>R</kbd></div>'+
-    '<div><span>关闭抽屉 / 弹层</span><kbd>Esc</kbd></div>'+
+    '<div><span>关闭抽屉 / 弹层 / 放大镜</span><kbd>Esc</kbd></div>'+
+    '<div class="help-sec">鼠标 / 触屏</div>'+
+    '<div><span>放大细节读数</span><span>双击实验画面或点 <b>🔍</b></span></div>'+
+    '<div><span>放大镜内缩放</span><span>指针在放大区上滚轮 / <kbd>+</kbd><kbd>−</kbd></span></div>'+
+    '<div><span>放大镜内平移</span><span>按住拖动 / 方向键</span></div>'+
+    '<div><span>模型画布缩放</span><span>鼠标移入画布后滚轮</span></div>'+
+    '<div><span>模型画布旋转</span><span>空白处拖动 / 方向键</span></div>'+
     '<div><span>器材热区</span><span>点击画面上的 <b>i</b> 圆点看细节</span></div>'+
     '<div><span>术语解释</span><span>悬停看注，点击/右键深读</span></div>';
   document.body.appendChild(help);
@@ -390,6 +401,21 @@
   document.body.appendChild(modal);
 
   var tipEl=document.createElement('div'); tipEl.className='term-tip'; tipEl.id='termTip'; document.body.appendChild(tipEl);
+
+  var stickyEl=document.createElement('aside'); stickyEl.className='lab-sticky'; stickyEl.id='labSticky'; stickyEl.setAttribute('aria-label','实验便签');
+  stickyEl.innerHTML='<div class="ls-tape" aria-hidden="true"></div>'+
+    '<div class="ls-head" id="lsHead"><b>📌 实验便签</b><span class="ls-pos" id="lsPos"></span><button type="button" class="ls-mini" id="lsToggle" title="展开/收起便签（N）">收起</button></div>'+
+    '<div class="ls-body" id="lsBody"></div>';
+  document.body.appendChild(stickyEl);
+
+  var lens=document.createElement('div'); lens.className='lab-lens'; lens.id='labLens';
+  lens.innerHTML='<div class="ll-card" role="dialog" aria-modal="true" aria-label="细节放大镜">'+
+    '<div class="ll-head"><div><div class="ll-kicker">细节放大 · 读数 / 关键部位</div><h2 id="llTitle"></h2></div>'+
+    '<div class="ll-ctrl"><button type="button" id="llMinus" title="缩小（−）">−</button><span id="llZoom">100%</span><button type="button" id="llPlus" title="放大（+）">+</button><button type="button" id="llReset" title="双击或复位">复位</button><button type="button" class="ll-close" id="llClose">关闭 Esc</button></div></div>'+
+    '<div class="ll-stage" id="llStage"><div class="ll-pan" id="llPan"></div></div>'+
+    '<div class="ll-foot"><p id="llCaption"></p><p class="ll-note" id="llNote"></p><p class="ll-tip">鼠标在放大区域上滚轮缩放 · 按住拖动平移 · 双击复位 · <kbd>+</kbd>/<kbd>−</kbd> 缩放 · 方向键平移 · <kbd>Esc</kbd> 关闭</p></div>'+
+    '</div>';
+  document.body.appendChild(lens);
 
   function openDeep(title,text,tags,kicker){
     q('#cmKicker').textContent=kicker||'细节本质';
@@ -464,6 +490,7 @@
         else { renderExam(); var allDone=proc2.steps.every(function(_,i){return ps2.done[i]}); toast(allDone?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); }
       });
     }
+    if(typeof renderSticky==='function') renderSticky();
   }
   function openExam(tab){ if(typeof tab==='string') examTab=tab; renderExam(); drawer.classList.add('open'); }
   function closeExam(){ drawer.classList.remove('open'); }
@@ -574,6 +601,9 @@
     var key=activeKey(); var def=LABS[key];
     q('#coachName').textContent=def?def.name:'';
     ensureHots();
+    renderSticky();
+    if(lens && lens.classList.contains('open')) closeLens();
+    if(drawer.classList.contains('open')) renderExam();
   }
 
   /* ================= 自动演示 / 重置 ================= */
@@ -641,13 +671,233 @@
     }else{ toast('当前页面暂无可演示的实验'); }
   }
 
+  /* ================= 实验便签（贴在旁边） ================= */
+  var stickyOpen=true;
+  try{ stickyOpen=localStorage.getItem('labStickyOpen')!=='0'; }catch(err){}
+  function stickySetOpen(open){
+    stickyOpen=!!open;
+    try{ localStorage.setItem('labStickyOpen',stickyOpen?'1':'0'); }catch(err){}
+    renderSticky();
+  }
+  function syncSticky(){ renderSticky(); if(drawer.classList.contains('open')) renderExam(); }
+  function renderSticky(){
+    var el=q('#labSticky'); if(!el) return;
+    var key=activeKey(), proc=PROCEDURES[key];
+    if(!proc || !proc.steps || !proc.steps.length){ el.style.display='none'; document.body.classList.remove('has-sticky'); if(q('#coachSticky')) q('#coachSticky').classList.remove('on'); return; }
+    el.style.display='';
+    el.classList.toggle('collapsed',!stickyOpen);
+    document.body.classList.add('has-sticky');
+    if(q('#coachSticky')) q('#coachSticky').classList.toggle('on',stickyOpen);
+    var ps=getProc(key), total=proc.steps.length; if(ps.cur>=total) ps.cur=total-1; if(ps.cur<0) ps.cur=0;
+    var cur=ps.cur, st=proc.steps[cur], doneN=proc.steps.filter(function(_,i){return ps.done[i]}).length;
+    q('#lsPos').textContent=doneN+' / '+total;
+    q('#lsToggle').textContent=stickyOpen?'收起':'展开';
+    q('#lsBody').innerHTML='<div class="ls-step">第 '+(cur+1)+' / '+total+' 步 · 当前步骤</div>'+
+      '<h4>'+esc(st.t)+'</h4>'+
+      '<div class="ls-row do"><b>标准操作</b><p>'+esc(st.do)+'</p></div>'+
+      '<div class="ls-row trap"><b>易错提醒</b><p>'+esc(st.trap)+'</p></div>'+
+      '<div class="ls-actions">'+
+        '<button type="button" class="btn small" id="lsPrev"'+(cur<=0?' disabled':'')+'>‹ 上一步</button>'+
+        '<button type="button" class="btn small primary" id="lsDone">'+(ps.done[cur]?'下一步 →':'完成本步 ✓')+'</button>'+
+        '<button type="button" class="btn small" id="lsNext"'+(cur>=total-1?' disabled':'')+'>下一步 ›</button>'+
+        '<button type="button" class="btn small" id="lsFull">完整流程</button>'+
+      '</div>';
+    q('#lsPrev').addEventListener('click',function(){ if(ps.cur>0){ ps.cur--; syncSticky(); } });
+    q('#lsNext').addEventListener('click',function(){ if(ps.cur<total-1){ ps.cur++; syncSticky(); } });
+    q('#lsDone').addEventListener('click',function(){
+      ps.done[ps.cur]=true;
+      if(ps.cur<total-1){ ps.cur++; syncSticky(); toast('已完成本步，自动进入下一步'); }
+      else { syncSticky(); toast(proc.steps.every(function(_,i){return ps.done[i]})?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); }
+    });
+    q('#lsFull').addEventListener('click',function(){ openExam('steps'); });
+  }
+  q('#coachSticky').addEventListener('click',function(){ stickySetOpen(!stickyOpen); });
+  q('#lsToggle').addEventListener('click',function(){ stickySetOpen(!stickyOpen); });
+  var lsDrag=null;
+  q('#lsHead').addEventListener('pointerdown',function(e){
+    if(e.target.closest('button')) return;
+    var r=stickyEl.getBoundingClientRect();
+    lsDrag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    stickyEl.classList.add('dragging'); stickyEl.style.left=r.left+'px'; stickyEl.style.top=r.top+'px'; stickyEl.style.right='auto'; stickyEl.style.bottom='auto';
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!lsDrag) return;
+    var w=stickyEl.offsetWidth||280, h=stickyEl.offsetHeight||180;
+    var x=Math.max(8,Math.min(window.innerWidth-w-8,e.clientX-lsDrag.dx));
+    var y=Math.max(8,Math.min(window.innerHeight-h-8,e.clientY-lsDrag.dy));
+    stickyEl.style.left=x+'px'; stickyEl.style.top=y+'px';
+  });
+  document.addEventListener('pointerup',function(){ if(lsDrag){ lsDrag=null; stickyEl.classList.remove('dragging'); } });
+
+  /* ================= 细节放大镜（读数/关键部位） ================= */
+  var lensState={scale:1,x:0,y:0,drag:null};
+  function applyLens(){
+    q('#llPan').style.transform='translate('+lensState.x+'px,'+lensState.y+'px) scale('+lensState.scale+')';
+    q('#llZoom').textContent=Math.round(lensState.scale*100)+'%';
+  }
+  function resetLens(){ lensState.scale=1; lensState.x=0; lensState.y=0; applyLens(); }
+  function zoomLens(f,px,py){
+    var old=lensState.scale;
+    var ns=Math.max(0.6,Math.min(4,old*f));
+    if(px!==undefined){
+      var r=q('#llStage').getBoundingClientRect(), cx=px-r.left-r.width/2, cy=py-r.top-r.height/2;
+      lensState.x=cx-(cx-lensState.x)*(ns/old);
+      lensState.y=cy-(cy-lensState.y)*(ns/old);
+    }
+    lensState.scale=ns; applyLens();
+  }
+  function panLens(dx,dy){ lensState.x+=dx; lensState.y+=dy; applyLens(); }
+  function closeLens(){ lens.classList.remove('open'); lensState.drag=null; }
+  function tx(sel){ var e=q(sel); return e?String(e.textContent||'').trim():''; }
+  function titrationLens(){
+    var v=0, vm=tx('#titV').match(/-?\d+(\.\d+)?/); if(vm) v=Math.max(0,Math.min(50,parseFloat(vm[0])));
+    var top=Math.max(0,Math.floor((v-1.1)*10)/10), span=2.2, bottom=top+span;
+    var yTop=72, yBot=308;
+    function Y(val){ return yTop+(val-top)/(bottom-top)*(yBot-yTop); }
+    var svg='<svg viewBox="0 0 640 360" class="ll-svg" role="img" aria-label="滴定管凹液面读数放大">'+
+      '<rect width="640" height="360" fill="#0d141d"/>'+
+      '<text x="28" y="26" fill="#8b9bb0" font-size="13">酸式滴定管刻度放大 · 0.1 mL 分度 · 估读到 0.01 mL</text>'+
+      '<rect x="228" y="28" width="84" height="304" rx="8" fill="rgba(159,216,255,.06)" stroke="#9fd8ff" stroke-width="2"/>'+
+      '<path d="M232 '+Y(v).toFixed(1)+' Q270 '+(Y(v)+14).toFixed(1)+' 308 '+Y(v).toFixed(1)+' L308 330 L232 330 Z" fill="rgba(120,190,245,.42)"/>';
+    var nTicks=Math.round(span*10);
+    for(var i=0;i<=nTicks;i++){
+      var val=top+i/10; if(val<0||val>50) continue;
+      var y=Y(val), major=Math.abs(val-Math.round(val))<1e-6, half=Math.abs(val*2-Math.round(val*2))<1e-6;
+      var len=major?32:(half?22:13);
+      svg+='<line x1="228" y1="'+y.toFixed(1)+'" x2="'+(228+len)+'" y2="'+y.toFixed(1)+'" stroke="'+(major?'#d7efff':'#6da8c9')+'" stroke-width="'+(major?1.8:1)+'"/>';
+      if(major) svg+='<text x="218" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#c9d6e4" font-size="15" font-family="Consolas,monospace">'+Math.round(val)+'</text>';
+    }
+    var yv=Y(v);
+    svg+='<path d="M232 '+yv.toFixed(1)+' Q270 '+(yv+14).toFixed(1)+' 308 '+yv.toFixed(1)+'" fill="none" stroke="#7ee787" stroke-width="2.4"/>'+
+      '<line x1="64" y1="'+yv.toFixed(1)+'" x2="560" y2="'+yv.toFixed(1)+'" stroke="#7ee787" stroke-width="1.2" stroke-dasharray="6 5" opacity=".85"/>'+
+      '<text x="64" y="'+(yv-10).toFixed(1)+'" fill="#7ee787" font-size="14">视线与凹液面最低处相平</text>'+
+      '<rect x="388" y="'+(yv-34).toFixed(1)+'" width="200" height="54" rx="10" fill="rgba(63,182,168,.14)" stroke="#3fb6a8"/>'+
+      '<text x="402" y="'+(yv-10).toFixed(1)+'" fill="#9fd8ff" font-size="12">当前读数（估读到 0.01 mL）</text>'+
+      '<text x="402" y="'+(yv+14).toFixed(1)+'" fill="#e9fffb" font-size="20" font-family="Consolas,monospace">'+v.toFixed(2)+' mL</text></svg>';
+    return {title:'滴定管凹液面读数放大', html:svg, caption:'当前读数 '+v.toFixed(2)+' mL · 溶液颜色：'+(tx('#titColor')||'—')+'。滴定管精确到 0.01 mL；仰视读数偏大、俯视读数偏小；接近终点时改加半滴并摇匀，红色恰好褪去且 30 s 不恢复为终点。'};
+  }
+  function springLens(){
+    var x=0, xm=tx('#sp-x').match(/-?\d+(\.\d+)?/); if(xm) x=parseFloat(xm[0]);
+    var top=Math.max(0,Math.floor((x-1)*10)/10), span=5, bottom=top+span, yTop=58, yBot=306;
+    function Y(val){ return yTop+(val-top)/(bottom-top)*(yBot-yTop); }
+    var svg='<svg viewBox="0 0 640 360" class="ll-svg" role="img" aria-label="弹簧刻度尺读数放大">'+
+      '<rect width="640" height="360" fill="#0d141d"/>'+
+      '<text x="28" y="34" fill="#8b9bb0" font-size="13">弹簧刻度尺放大 · 1 cm 大格 / 1 mm 小格 · 估读到 0.01 cm</text>'+
+      '<rect x="262" y="42" width="118" height="286" rx="8" fill="rgba(16,23,32,.95)" stroke="#9fd8ff" stroke-width="1.8"/>';
+    for(var i=0;i<=Math.round(span*10);i++){
+      var val=top+i/10; if(val<-0.01) continue;
+      var y=Y(val), major=Math.abs(val-Math.round(val))<1e-6, half=Math.abs(val*2-Math.round(val*2))<1e-6;
+      var len=major?36:(half?25:15);
+      svg+='<line x1="262" y1="'+y.toFixed(1)+'" x2="'+(262+len)+'" y2="'+y.toFixed(1)+'" stroke="'+(major?'#d7efff':'#6da8c9')+'" stroke-width="'+(major?1.8:1)+'"/>';
+      if(major) svg+='<text x="310" y="'+(y+5).toFixed(1)+'" fill="#c9d6e4" font-size="16" font-family="Consolas,monospace">'+Math.round(val)+' cm</text>';
+    }
+    var yp=Y(x);
+    svg+='<line x1="150" y1="'+yp.toFixed(1)+'" x2="520" y2="'+yp.toFixed(1)+'" stroke="#e0a84f" stroke-width="1.6" stroke-dasharray="7 5"/>'+
+      '<path d="M262 '+yp.toFixed(1)+' l-26 -6 l0 12 Z" fill="#e0a84f"/>'+
+      '<rect x="404" y="'+(yp-32).toFixed(1)+'" width="188" height="54" rx="10" fill="rgba(224,168,79,.14)" stroke="#e0a84f"/>'+
+      '<text x="418" y="'+(yp-8).toFixed(1)+'" fill="#ffcf7a" font-size="12">指针读数（伸长量）</text>'+
+      '<text x="418" y="'+(yp+16).toFixed(1)+'" fill="#fff1d6" font-size="20" font-family="Consolas,monospace">x = '+x.toFixed(1)+' cm</text>'+
+      '<text x="418" y="'+(yp+42).toFixed(1)+'" fill="#9fd8ff" font-size="13">F = '+(tx('#sp-f')||'0.00 N')+' · m = '+(tx('#sp-m')||'0 g')+'</text>'+
+      '<text x="36" y="346" fill="#8b9bb0" font-size="12">轻碰弹簧止摆，待指针静止后再读数；视线与指针和刻度尺垂直。</text></svg>';
+    return {title:'弹簧刻度尺与指针读数放大', html:svg, caption:'当前 x = '+x.toFixed(1)+' cm，F = '+(tx('#sp-f')||'0.00 N')+'。原长 l₀ 应在竖直自然下垂时测量；x = l − l₀，不要把弹簧总长 l 当成伸长量。'};
+  }
+  var LENS_DEF={
+    'phy:incline':{t:'打点计时器纸带放大',sel:'#phyTape',cap:function(){return (tx('#phyTapeInfo')||'纸带')+' · 舍去开头密集点，每 5 个时间间隔取 1 个计数点（中间隔 4 个点，T=0.1 s）；毫米刻度尺一次读数再作差，cm 换成 m。';}},
+    'phy:projectile':{t:'平抛轨迹与测量卷尺放大',sel:'#projCanvas',cap:function(){return 'v₀ '+(tx('#projV0'))+' · h '+(tx('#projH'))+' · t '+(tx('#projT'))+' · x '+(tx('#projX'))+'；频闪点间隔 0.1 s，可对照速度分解与上次轨迹虚线。';}},
+    'phy:circuit':{t:'电路实验板细节放大',sel:'#circCanvas',cap:function(){return '干路电流 I = '+(tx('#circI'))+' · 电压表 U = '+(tx('#circV'))+' · 总电阻 '+(tx('#circR'))+' · '+(tx('#circModeMetric'))+'；读数前确认电路通路、量程与电压表测量对象。';}},
+    'chem:bench':{t:'溶液台烧杯细节放大',sel:'#benchArt',cap:function(){return '烧杯内液体 '+(tx('#benchVol'))+' · 温度 '+(tx('#benchTemp'))+' · '+(tx('#benchLook'))+'；读数时视线与凹液面最低处相平。';}},
+    'chem:co2':{t:'CO₂ 制取装置细节放大',sel:'#chemArt',cap:function(){return '状态：'+(tx('#chemState')||'未开始')+'。先检查气密性，再装药品；长颈漏斗下端必须液封，导管口刚过橡皮塞即可。';}},
+    'chem:prep':{t:'容量瓶与定容细节放大',sel:'#prepArt',cap:function(){return (tx('#prepMsg')||'配制溶液')+' · 定容时视线与凹液面最低处相平；玻璃棒紧靠刻度线以下引流。';}},
+    'chem:balance':{t:'配平天平细节放大',sel:'#balCanvas',cap:function(){return '左盘 '+(tx('#balMassL'))+' · 右盘 '+(tx('#balMassR'))+' · '+(tx('#balConserve'))+'；指针居中表示两边质量相等，先配平再改系数。';}},
+    'chem:limit':{t:'限量反应粒子细节放大',sel:'#limitCanvas',cap:function(){return '限量反应物 '+(tx('#limitLim'))+' · '+(tx('#limitProdLabel')||'生成物')+' '+(tx('#limitProd'))+' · '+(tx('#limitMass'))+'；按 n/系数 最小者判断限量。';}},
+    'bio:microscope':{t:'显微镜视野细节放大',sel:'#microCanvas',cap:function(){return '放大倍数 '+(tx('#microMag'))+' · 物镜 '+(tx('#microObj'))+' · '+(tx('#microField'))+' · '+(tx('#microState'))+'；物像偏哪，装片向哪移；换高倍后只用细准焦。';}}
+  };
+  function cloneTarget(sel){
+    var el=q(sel); if(!el) return null;
+    if(el.tagName==='CANVAS'){
+      var n=document.createElement('canvas'); n.width=el.width||800; n.height=el.height||420; n.className='ll-clone';
+      try{ n.getContext('2d').drawImage(el,0,0); }catch(err){}
+      return n;
+    }
+    var card=document.createElement('div'); card.className='ll-clonehtml';
+    var c=el.cloneNode(true);
+    c.querySelectorAll('.hot-layer,.pour-stream,.hot').forEach(function(x){ x.remove(); });
+    if(c.style){ c.style.height='auto'; c.style.minHeight='0'; }
+    card.appendChild(c); return card;
+  }
+  function openLens(){
+    var key=activeKey(); if(!key) return;
+    var res=null;
+    if(key==='chem:titration') res=titrationLens();
+    else if(key==='phy:spring') res=springLens();
+    else { var def=LENS_DEF[key]; if(def){ var node=cloneTarget(def.sel); if(node) res={title:def.t,node:node,caption:def.cap()}; } }
+    if(!res) res={title:'细节放大',node:'<p class="ll-empty">当前实验暂无可放大的画面。</p>',caption:'先执行一步操作，再按 Z 或点“细节放大”。'};
+    q('#llTitle').textContent=res.title;
+    var pan=q('#llPan'); pan.innerHTML='';
+    if(typeof res.html==='string') pan.innerHTML=res.html;
+    else if(typeof res.node==='string') pan.innerHTML=res.node;
+    else if(res.node) pan.appendChild(res.node);
+    q('#llCaption').textContent=res.caption||'';
+    var proc=PROCEDURES[key], noteEl=q('#llNote');
+    if(proc&&proc.steps&&proc.steps.length){
+      var ps=getProc(key), idx=Math.min(ps.cur,proc.steps.length-1), st=proc.steps[idx];
+      noteEl.textContent='便签当前步骤（第 '+(idx+1)+' 步 · '+st.t+'）：'+st.trap; noteEl.style.display='';
+    } else { noteEl.style.display='none'; }
+    resetLens(); lens.classList.add('open');
+  }
+  q('#coachLens').addEventListener('click',function(){ if(lens.classList.contains('open')) closeLens(); else openLens(); });
+  q('#llClose').addEventListener('click',closeLens);
+  q('#llMinus').addEventListener('click',function(){ zoomLens(0.88); });
+  q('#llPlus').addEventListener('click',function(){ zoomLens(1.14); });
+  q('#llReset').addEventListener('click',resetLens);
+  q('#llStage').addEventListener('wheel',function(e){
+    if(!lens.classList.contains('open')) return;
+    e.preventDefault(); zoomLens(e.deltaY<0?1.12:0.89,e.clientX,e.clientY);
+  },{passive:false});
+  q('#llStage').addEventListener('pointerdown',function(e){
+    if(e.button!==undefined && e.button!==0) return;
+    lensState.drag={sx:e.clientX,sy:e.clientY,ox:lensState.x,oy:lensState.y};
+    q('#llStage').classList.add('dragging');
+    try{ q('#llStage').setPointerCapture(e.pointerId); }catch(err){}
+  });
+  q('#llStage').addEventListener('pointermove',function(e){
+    if(!lensState.drag) return;
+    lensState.x=lensState.drag.ox+(e.clientX-lensState.drag.sx);
+    lensState.y=lensState.drag.oy+(e.clientY-lensState.drag.sy);
+    applyLens();
+  });
+  function lensDragEnd(){ lensState.drag=null; q('#llStage').classList.remove('dragging'); }
+  q('#llStage').addEventListener('pointerup',lensDragEnd);
+  q('#llStage').addEventListener('pointercancel',lensDragEnd);
+  q('#llStage').addEventListener('dblclick',function(e){ if(e.target.closest('button')) return; resetLens(); });
+  document.addEventListener('dblclick',function(e){
+    if(e.target.closest('#labLens,#labSticky,#examDrawer,#coachDock,.coach-help')) return;
+    if(!e.target.closest('.apparatus,.canvas-wrap,#phyTape')) return;
+    if(!PROCEDURES[activeKey()]) return;
+    e.preventDefault(); openLens();
+  });
+
   /* ================= 快捷键 ================= */
   document.addEventListener('keydown',function(e){
     if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    if(e.key==='Escape'){ closeExam(); closeDeep(); help.classList.remove('open'); hideTermTip(); return; }
     var k=e.key.toLowerCase();
+    if(lens.classList.contains('open')){
+      if(e.key==='Escape'){ closeLens(); return; }
+      if(e.key==='+'||e.key==='='){ e.preventDefault(); zoomLens(1.14); return; }
+      if(e.key==='-'||e.key==='_'){ e.preventDefault(); zoomLens(0.88); return; }
+      if(e.key==='ArrowLeft'){ e.preventDefault(); panLens(-28,0); return; }
+      if(e.key==='ArrowRight'){ e.preventDefault(); panLens(28,0); return; }
+      if(e.key==='ArrowUp'){ e.preventDefault(); panLens(0,-28); return; }
+      if(e.key==='ArrowDown'){ e.preventDefault(); panLens(0,28); return; }
+      if(k==='z'){ closeLens(); return; }
+      return;
+    }
+    if(e.key==='Escape'){ closeExam(); closeDeep(); help.classList.remove('open'); hideTermTip(); return; }
     if(k==='e'){ e.preventDefault(); if(drawer.classList.contains('open')){ if(examTab==='steps'){ examTab='points'; renderExam(); } else closeExam(); } else { examTab='points'; openExam(); } }
     else if(k==='s'){ e.preventDefault(); if(drawer.classList.contains('open') && examTab==='steps') closeExam(); else openExam('steps'); }
+    else if(k==='n'){ e.preventDefault(); stickySetOpen(!stickyOpen); }
+    else if(k==='z'){ e.preventDefault(); openLens(); }
     else if(k==='d'){ e.preventDefault(); demoActive(); }
     else if(k==='r'){ e.preventDefault(); resetActive(); }
     else if(k==='?' || k==='h'){ e.preventDefault(); help.classList.toggle('open'); }
