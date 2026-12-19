@@ -119,7 +119,17 @@
       this.textContent='已保存到记录本'; this.disabled=true;
     });
   }
-  function closeDetail(){$('#catModal').classList.remove('open');document.body.style.overflow=''}
+  function closeDetail(){
+    $('#catModal').classList.remove('open');
+    document.body.style.overflow='';
+    if((location.hash||'').indexOf('#exp-')===0){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
+  }
+  function openFromHash(){
+    var h=location.hash||'';
+    if(h.indexOf('#exp-')!==0) return;
+    var id=''; try{ id=decodeURIComponent(h.slice(5)); }catch(e){ id=h.slice(5); }
+    if(labs.some(function(l){ return l.id===id; })) openDetail(id);
+  }
   $('#catModal').addEventListener('click',function(e){if(e.target===this)closeDetail()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail()});
 
@@ -155,4 +165,7 @@
   $('#tabCards').addEventListener('click',function(){switchTab('cards')});
   $('#tabInv').addEventListener('click',function(){switchTab('inv')});
   renderStats(); renderSubjects(); initSelects(); renderCards();
+  window.ExpCatalog={open:openDetail,close:closeDetail};
+  openFromHash();
+  window.addEventListener('hashchange',openFromHash);
 })();

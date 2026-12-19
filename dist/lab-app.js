@@ -58,6 +58,239 @@
       return {add:add,clear:clear,exportCsv:exportCsv,list:read,render:render,init:init};
     })();
     window.LabNotebook=LabNotebook;
+    var LabPalette=(function(){
+      var RECENT_KEY='wb-lab-palette-recent-v1', MAX=40;
+      var byId={}, items=[], shown=[], active=-1, open=false, prevFocus=null, prevOverflow='', built=false;
+      var root,input,list,countEl,trigger;
+      function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      function pageFile(){ var f=location.pathname.split('/').pop()||''; try{ return decodeURIComponent(f); }catch(e){ return f; } }
+      function go(href){ location.href=href; }
+      function setHashSilent(h){ try{ history.replaceState(null,'',h||(location.pathname+location.search)); }catch(e){} }
+      function readRecent(){ try{ var a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+      function remember(id){ try{ var a=readRecent().filter(function(x){ return x!==id; }); a.unshift(id); localStorage.setItem(RECENT_KEY,JSON.stringify(a.slice(0,5))); }catch(e){} }
+      function isModelPage(){ return pageFile()==='模型工具.html'; }
+      function openModule(mode){
+        if(isModelPage() && window.ModelLab && window.ModelLab.setMode){
+          setHashSilent(mode==='view'?'':'#'+mode);
+          window.ModelLab.setMode(mode);
+          window.scrollTo(0,0);
+          return;
+        }
+        go('模型工具.html'+(mode==='view'?'':'#'+mode));
+      }
+      function openExperiment(id){
+        if(pageFile()==='实验目录.html' && window.ExpCatalog){
+          try{ history.replaceState(null,'','#exp-'+encodeURIComponent(id)); }catch(e){}
+          window.ExpCatalog.open(id);
+          return;
+        }
+        go('实验目录.html#exp-'+encodeURIComponent(id));
+      }
+      function buildItems(){
+        items=[]; byId={};
+        function add(it){ items.push(it); byId[it.id]=it; }
+        var pages=[
+          ['实验室总台.html','实验室总台','总台 · 物理 / 化学 / 生物 / 模型 / 实验目录入口','总台 首页 导航 入口 home'],
+          ['物理实验室.html','物理实验室','斜面小车 · 弹簧形变 · 平抛运动 · 电路欧姆定律','物理 斜面 弹簧 平抛 电路 欧姆定律'],
+          ['化学实验室.html','化学实验室','溶液台 · 配制溶液 · 中和滴定 · 制取 CO₂ · 配平天平 · 限量反应','化学 溶液 配制 滴定 二氧化碳 配平 限量'],
+          ['生物实验室.html','生物实验室','高倍显微镜 · 对光 · 低倍调焦 · 移像居中 · 高倍细调','生物 显微镜 高倍 低倍 对光'],
+          ['模型工具.html','模型工具','分子、晶体、生物结构与 2.5D 电场 · 拼分子 · 反应组合 · 元素周期表','模型 分子 晶体 电场 周期表 拼分子 反应'],
+          ['实验目录.html','实验目录','100 个高中教材实验卡 · 器材药品库 · 考点与易错','实验目录 实验卡 器材 药品 库']
+        ];
+        pages.forEach(function(p){
+          add({ id:'page:'+p[0], cat:'page', catLabel:'页面', badge:'页', title:p[1], sub:p[2], exact:[p[0].toLowerCase(),p[1].toLowerCase()], hay:[p[1],p[2],p[3],p[0]].join(' '), run:function(){
+            if(pageFile()===p[0]){ close(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+            go(p[0]);
+          }});
+        });
+        var mods=[
+          ['view','看模型','化学 / 物理 / 生物模型','化学 / 物理 / 生物模型 · 结构与电场 · 联动元素周期表','模'],
+          ['build','拼分子工坊','价键拼装与自检','目标分子 · 原子托盘 · 价键自检 · 联动三维模型','拼'],
+          ['reaction','反应组合','断键成键与电荷转移','高中高频反应 · 断键成键 · 电子转移 · 能量曲线','反'],
+          ['periodic','元素周期表','全表元素与 Bohr 结构','Bohr 原子结构 · 电子排布 · 常见化合物与反应','周']
+        ];
+        mods.forEach(function(m){
+          add({ id:'module:'+m[0], cat:'module', catLabel:'模型工具', badge:m[4], title:m[1], sub:m[2]+' · '+m[3], exact:[m[0].toLowerCase(),m[1].toLowerCase()], hay:[m[1],m[2],m[3],'模型工具','模型',m[0]].join(' '), run:function(){ openModule(m[0]); }});
+        });
+        if(window.ModelCatalog && window.ModelCatalog.length){
+          var gLabel={chem:'化学模型',phys:'物理模型',bio:'生物模型'};
+          window.ModelCatalog.forEach(function(m){
+            var g=gLabel[m.group]||'模型', b=m.group==='phys'?'物':(m.group==='bio'?'生':'化');
+            add({ id:'model:'+m.key, cat:'model', catLabel:'模型', badge:b, title:m.name, sub:g+' · '+(m.kind||'')+(m.formula?' · '+m.formula:''), exact:[m.key.toLowerCase(),(m.formula||'').toLowerCase()].concat((m.aliases||[]).map(function(x){ return String(x).toLowerCase(); })).concat([(m.en||'').toLowerCase()]), hay:[m.name,m.en,m.key,m.kind,g,m.formula,(m.aliases||[]).join(' ')].join(' '), run:function(){
+              setHashSilent('#'+m.key);
+              if(window.ModelLab && window.ModelLab.openModel) window.ModelLab.openModel(m.key);
+              else if(window.ModelSelect) window.ModelSelect(m.key);
+              window.scrollTo({top:0,behavior:'smooth'});
+            }});
+          });
+        }
+        if(window.REACTION_DATA && window.REACTION_DATA.length){
+          window.REACTION_DATA.forEach(function(r){
+            add({ id:'rx:'+r.key, cat:'reaction', catLabel:'反应组合', badge:'反', title:r.title, sub:(r.equation||'')+(r.type?' · '+r.type:''), exact:[r.key.toLowerCase(),(r.title||'').toLowerCase()], hay:[r.title,r.equation,r.type,r.typeEn,r.essence,r.graph,r.key].join(' '), run:function(){
+              if(isModelPage() && window.ModelLab && window.ModelLab.openReaction){
+                setHashSilent('#reaction-'+encodeURIComponent(r.key));
+                window.ModelLab.openReaction(r.key);
+                return;
+              }
+              go('模型工具.html#reaction-'+encodeURIComponent(r.key));
+            }});
+          });
+        }
+        if(window.PERIODIC_TABLE && window.PERIODIC_TABLE.elements && window.PERIODIC_TABLE.elements.length){
+          var cats={};
+          (window.PERIODIC_TABLE.categories||[]).forEach(function(c){ cats[c.id]=c.label; });
+          window.PERIODIC_TABLE.elements.forEach(function(e){
+            add({ id:'el:'+e.s, cat:'element', catLabel:'元素', badge:e.s, title:e.n+' '+e.s, sub:'原子序数 '+e.z+' · '+(e.gl||'')+' · '+(cats[e.c]||e.c||''), exact:[e.s.toLowerCase(),e.n,String(e.z)], hay:[e.n,e.s,e.z,e.gl,cats[e.c]||'','元素 周期表 化学'].join(' '), run:function(){
+              if(isModelPage() && window.ModelPeriodic && window.ModelPeriodic.open){
+                window.ModelPeriodic.open(e.s);
+                return;
+              }
+              go('模型工具.html#periodic-'+e.s);
+            }});
+          });
+        }
+        if(window.LAB_CATALOG && window.LAB_CATALOG.labs && window.LAB_CATALOG.labs.length){
+          var subj={WL:'物理',HX:'化学',SW:'生物'};
+          window.LAB_CATALOG.labs.forEach(function(l){
+            var sj=subj[l.s]||'实验';
+            add({ id:'exp:'+l.id, cat:'experiment', catLabel:'实验卡', badge:sj.charAt(0), title:l.title, sub:sj+' · '+l.id+' · '+(l.type||''), exact:[l.id.toLowerCase(),(l.title||'').toLowerCase()], hay:[l.title,l.id,l.book,l.ch,l.type,l.rtype||'',l.see||'',l.why||'',l.essence||'',(l.purpose||[]).join(' '),(l.points||[]).join(' '),(l.traps||[]).join(' '),(l.equip||[]).join(' '),(l.materials||[]).join(' '),'实验卡 实验目录'].join(' '), run:function(){ openExperiment(l.id); }});
+          });
+        }
+        built=true;
+      }
+      function scoreItem(it,q,tokens){
+        var hay=(it.hay||it.title||'').toLowerCase(), title=(it.title||'').toLowerCase();
+        for(var i=0;i<tokens.length;i++) if(hay.indexOf(tokens[i])<0) return -1;
+        var s=10;
+        if(title===q) s+=100;
+        else if(title.indexOf(q)===0) s+=70;
+        else if(title.indexOf(q)>=0) s+=50;
+        else if(hay.indexOf(q)===0) s+=20;
+        tokens.forEach(function(t){ if(title.indexOf(t)>=0) s+=10; });
+        return s;
+      }
+      function computeShown(){
+        var q=(input.value||'').trim().toLowerCase();
+        if(!q){
+          var rec=[], seen={};
+          readRecent().forEach(function(id){ var it=byId[id]; if(it && !seen[id]){ seen[id]=1; rec.push({ id:it.id, cat:'recent', catLabel:'最近', badge:it.badge, title:it.title, sub:it.sub, hay:it.hay, run:it.run }); } });
+          var base=items.filter(function(it){ return it.cat==='page'||it.cat==='module'; });
+          return { list:rec.concat(base), total:rec.length+base.length, q:'' };
+        }
+        var tokens=q.split(/\s+/).filter(Boolean), scored=[];
+        items.forEach(function(it){
+          var s=scoreItem(it,q,tokens);
+          if(s>=0 && it.exact && it.exact.indexOf(q)>=0) s+=90;
+          if(s>=0) scored.push({ it:it, s:s });
+        });
+        scored.sort(function(a,b){ return b.s-a.s; });
+        return { list:scored.map(function(x){ return x.it; }), total:scored.length, q:q };
+      }
+      function setActive(i,scroll){
+        if(!shown.length){ active=-1; input.removeAttribute('aria-activedescendant'); return; }
+        active=(i+shown.length)%shown.length;
+        Array.prototype.forEach.call(list.children,function(el,j){
+          var on=j===active;
+          el.classList.toggle('on',on);
+          el.setAttribute('aria-selected',on?'true':'false');
+          if(on){ input.setAttribute('aria-activedescendant',el.id); if(scroll && el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
+        });
+      }
+      function render(){
+        var r=computeShown();
+        shown=r.list.slice(0,MAX); active=shown.length?0:-1;
+        if(!shown.length){
+          list.innerHTML='<div class="palette-empty">没有匹配项。试试「二氧化碳」「电解水」「量筒」「Fe」或页面名称。</div>';
+          input.removeAttribute('aria-activedescendant');
+          countEl.textContent='0 项';
+          return;
+        }
+        list.innerHTML=shown.map(function(it,i){
+          return '<div class="palette-item'+(i===0?' on':'')+'" id="paletteItem'+i+'" role="option" aria-selected="'+(i===0?'true':'false')+'" data-idx="'+i+'">'+
+            '<span class="palette-badge pb-'+it.cat+'">'+esc(it.badge)+'</span>'+
+            '<span class="palette-main"><b>'+esc(it.title)+'</b><small>'+esc(it.sub||'')+'</small></span>'+
+            '<span class="palette-cat">'+esc(it.catLabel||'')+'</span>'+
+          '</div>';
+        }).join('');
+        if(active>=0) input.setAttribute('aria-activedescendant','paletteItem0');
+        countEl.textContent=r.total>shown.length?('匹配 '+r.total+' 项 · 显示前 '+shown.length+' 项'):(r.q?'匹配 '+r.total+' 项':(r.total+' 项快捷入口'));
+      }
+      function execute(it){
+        if(!it) return;
+        remember(it.id);
+        close();
+        if(it.run) it.run();
+      }
+      function openPalette(){
+        if(open) return;
+        if(!built) buildItems();
+        open=true; prevFocus=document.activeElement; prevOverflow=document.body.style.overflow || '';
+        root.classList.add('open'); root.setAttribute('aria-hidden','false');
+        document.body.style.overflow='hidden';
+        input.value=''; render();
+        setTimeout(function(){ try{ input.focus(); input.select(); }catch(e){} },0);
+      }
+      function close(){
+        if(!open) return;
+        open=false; root.classList.remove('open'); root.setAttribute('aria-hidden','true');
+        document.body.style.overflow=prevOverflow;
+        var f=prevFocus; prevFocus=null;
+        if(f && f.focus && document.contains(f)){ try{ f.focus(); }catch(e){} }
+      }
+      function init(){
+        if(root) return;
+        var topIn=document.querySelector('.top-in');
+        trigger=document.createElement('button');
+        trigger.type='button'; trigger.id='paletteBtn'; trigger.className='btn small palette-trigger';
+        trigger.setAttribute('aria-haspopup','dialog'); trigger.setAttribute('aria-controls','paletteOverlay');
+        trigger.title='快捷搜索与跳转（Ctrl+K）';
+        trigger.innerHTML='搜索 <kbd>Ctrl K</kbd>';
+        var nb=document.getElementById('nbToggle');
+        if(nb && nb.parentNode) nb.parentNode.insertBefore(trigger,nb); else if(topIn) topIn.appendChild(trigger);
+        root=document.createElement('div');
+        root.id='paletteOverlay'; root.className='palette-overlay'; root.setAttribute('aria-hidden','true');
+        root.innerHTML='<div class="palette-dialog" role="dialog" aria-modal="true" aria-label="快捷搜索与跳转">'+
+          '<div class="palette-head"><span class="palette-ico" aria-hidden="true"></span>'+
+          '<input id="paletteInput" class="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" aria-label="搜索模型、反应组合、元素、实验卡或页面" placeholder="搜索模型 / 反应组合 / 元素 / 实验卡 / 页面…" autocomplete="off" spellcheck="false">'+
+          '<button type="button" class="palette-esc" id="paletteClose" aria-label="关闭快捷搜索">Esc</button></div>'+
+          '<div class="palette-list" id="paletteList" role="listbox" aria-label="搜索结果"></div>'+
+          '<div class="palette-foot"><span>↑↓ 选择 · Enter 打开 · Esc 关闭</span><span id="paletteCount"></span></div></div>';
+        document.body.appendChild(root);
+        input=document.getElementById('paletteInput'); list=document.getElementById('paletteList'); countEl=document.getElementById('paletteCount');
+        var closeBtn=document.getElementById('paletteClose');
+        trigger.addEventListener('click',function(){ openPalette(); });
+        root.addEventListener('click',function(e){ if(e.target===root) close(); });
+        closeBtn.addEventListener('click',function(){ close(); });
+        closeBtn.addEventListener('keydown',function(e){ if(e.key==='Tab'){ e.preventDefault(); input.focus(); } });
+        input.addEventListener('input',function(){ render(); });
+        input.addEventListener('keydown',function(e){
+          if(e.key==='ArrowDown'){ e.preventDefault(); setActive(active+1,true); }
+          else if(e.key==='ArrowUp'){ e.preventDefault(); setActive(active-1,true); }
+          else if(e.key==='Enter'){ e.preventDefault(); if(active>=0) execute(shown[active]); }
+          else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+          else if(e.key==='Tab'){ e.preventDefault(); closeBtn.focus(); }
+        });
+        list.addEventListener('click',function(e){
+          var el=e.target.closest('.palette-item'); if(!el) return;
+          var idx=Number(el.dataset.idx); if(shown[idx]) execute(shown[idx]);
+        });
+        list.addEventListener('mousemove',function(e){
+          var el=e.target.closest('.palette-item'); if(!el) return;
+          var idx=Number(el.dataset.idx); if(idx!==active) setActive(idx,false);
+        });
+        document.addEventListener('keydown',function(e){
+          if((e.ctrlKey||e.metaKey) && !e.altKey && !e.shiftKey && (e.key==='k'||e.key==='K')){
+            e.preventDefault(); e.stopPropagation();
+            if(open) close(); else openPalette();
+            return;
+          }
+          if(open && e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+        },true);
+        window.addEventListener('hashchange',function(){ if(open) close(); });
+      }
+      return { init:init, open:openPalette, close:close };
+    })();
+    window.LabPalette=LabPalette;
 
   if(document.getElementById('view-phy')){
   /* ================= 物理实验室：斜面小车 ================= */
@@ -953,6 +1186,10 @@
         });
       });
     }
+    window.ModelCatalog=Object.keys(models).map(function(k){
+      var m=models[k];
+      return {key:k,name:m.name,en:m.en||'',kind:m.kind||'',group:m.group||'chem',formula:(MODEL_STRUCT[k]&&MODEL_STRUCT[k].formula)||'',aliases:(MODEL_ALIASES[k]||[]).slice()};
+    });
     var modelLookupIndex=(function(){
       var exact={}, lower={};
       function add(tok,key){ if(tok===undefined||tok===null) return; var s=String(tok).trim(); if(!s) return; exact[s]=key; lower[s.toLowerCase()]=key; }
@@ -1806,6 +2043,7 @@ function sceneGeom(w,h){
   }
 
   LabNotebook.init();
+  LabPalette.init();
   try{ if(window.parent!==window) window.parent.postMessage({type:'lab-prototype-ready',version:'0.2.0'},'*'); }catch(e){}
 })();
 })();

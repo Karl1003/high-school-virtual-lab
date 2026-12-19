@@ -216,13 +216,10 @@
   window.ModelLab={
     setMode:setMode,
     openModel:function(k){
-      if(!document.querySelector('#modelChips .model-chip[data-key="'+k+'"]')) return;
+      if(!document.querySelector('#modelChips .model-chip[data-key="'+k+'"]') && !(window.ModelCatalog && window.ModelCatalog.some(function(m){ return m.key===k; }))) return;
+      if(window.ModelSelect) window.ModelSelect(k);
       setMode('view');
-      setTimeout(function(){
-        var chip=document.querySelector('#modelChips .model-chip[data-key="'+k+'"]');
-        if(chip) chip.click();
-        window.scrollTo({top:0,behavior:'smooth'});
-      },20);
+      window.scrollTo({top:0,behavior:'smooth'});
     },
     openReaction:function(k){
       setMode('reaction');
