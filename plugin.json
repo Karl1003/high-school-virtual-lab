@@ -1,9 +1,9 @@
 {
   "id": "gaozhong-virtual-lab",
   "name": "高中虚拟实验室",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "type": "offline-web-plugin",
-  "description": "高中物理/化学/生物可交互实验台（11 个）、20 个模型：化学 11 + 物理 2.5D 电场 3（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转——X/Y/Z 透视投影、可旋转缩放、参数可调、探针读 E/φ/F/Ep）+ 生物 6（含生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体）；拼分子工坊与反应组合微观视图（15 个反应，含钠与水、SO₂ 催化氧化、Cl₂ 与 NaOH 歧化、C 燃烧、铝热反应；化合价升降、电子转移弧线、δ+/δ− 电荷偏移与离子键标注，支持隐藏标注自测）；模型可开关“显示电荷偏移”（δ+/δ− 与键偶极箭头）；元素周期表并入模型页（118 元素全表、36 个高中重点元素，Bohr 原子结构示意图、电子排布、常考化合物与反应，与模型及反应微观演示互链）；100 个全高中实验卡目录（含模型互链）；带器材热区、中英文学术术语、考点速查、自动演示与实验记录本。",
+  "description": "高中物理/化学/生物可交互实验台（11 个）、20 个模型：化学 11 + 物理 2.5D 电场 3（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转——X/Y/Z 透视投影、可旋转缩放、参数可调、探针读 E/φ/F/Ep）+ 生物 6（含生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体）；拼分子工坊与反应组合微观视图（16 个反应，含氢气在氯气中燃烧、钠与水、SO₂ 催化氧化、Cl₂ 与 NaOH 歧化、C 燃烧、铝热反应；化合价升降、电子转移弧线、δ+/δ− 电荷偏移与离子键标注，支持隐藏标注自测，支持 #reaction-<key> 直达）；模型可开关“显示电荷偏移”；元素周期表并入模型页（118 元素全表、36 个高中重点元素，Bohr 原子结构示意图、电子排布、常考化合物与反应，与模型及反应微观演示互链）；100 个全高中实验卡目录（实验卡 v2：100 卡全含实验目的、实验本质、考点共 346 条、40 个化学实验含反应类型、3 张卡直达反应微观演示，支持目录→模型 #reaction-<key> 互链与教练层“实验目的”速查）；带器材热区、中英文学术术语、考点速查、自动演示与实验记录本。",
   "entry": "dist/实验室总台.html",
   "pages": {
     "portal": "dist/实验室总台.html",
@@ -60,7 +60,11 @@
     "ionic-bond-dashed-style",
     "model-polarity-toggle",
     "reaction-annotation-quiz-toggle",
-    "periodic-equation-to-reaction-deeplink"
+    "periodic-equation-to-reaction-deeplink",
+    "catalog-purpose-essence-rtype",
+    "catalog-reaction-deeplink",
+    "coach-purpose-tab",
+    "reaction-hash-deeplink"
   ],
   "skill": "skills/lab-interactive-builder/SKILL.md",
   "workflow": "工作流-实验室逆向与交互开发.md",

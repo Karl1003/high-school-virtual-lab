@@ -52,7 +52,7 @@
       if(state.type!=='全部'&&l.type!==state.type) return false;
       if(state.visualOnly&&!l.visual) return false;
       if(!q) return true;
-      var hay=[l.title,l.book,l.ch,l.type,l.see,l.why,(l.points||[]).join(' '),(l.traps||[]).join(' '),(l.equip||[]).join(' '),(l.materials||[]).join(' ')].join(' ').toLowerCase();
+      var hay=[l.title,l.book,l.ch,l.type,l.rtype||'',l.see,l.why,l.essence||'',(l.purpose||[]).join(' '),(l.points||[]).join(' '),(l.traps||[]).join(' '),(l.equip||[]).join(' '),(l.materials||[]).join(' ')].join(' ').toLowerCase();
       return hay.indexOf(q)>=0;
     });
   }
@@ -67,7 +67,7 @@
         '<div class="lc-top"><span class="sub-tag s-'+l.s+'">'+SUBJ[l.s]+'</span><span class="pill">'+esc(shortBook(l.book))+'</span><span class="pill">'+esc(l.type)+'</span>'+v+'</div>'+
         '<div class="lc-title">'+esc(l.title)+'</div>'+
         '<div class="lc-meta">器材：'+esc(preview||'—')+'</div>'+
-        '<div class="lc-foot"><span class="t-count">器材 '+eqN+'</span><span class="t-count">药品材料 '+matN+'</span><span class="t-count">考点 '+ptN+'</span>'+(l.steps?'<span class="t-count">'+l.steps.length+' 步</span>':'')+(l.visual?'<a class="t-count v-open" href="'+visualHref(l.visual)+'">打开'+(l.visual.type==='model'?'结构模型':'实验台')+' →</a>':'')+'</div>'+
+        '<div class="lc-foot"><span class="t-count">器材 '+eqN+'</span><span class="t-count">药品材料 '+matN+'</span><span class="t-count">考点 '+ptN+'</span>'+(l.steps?'<span class="t-count">'+l.steps.length+' 步</span>':'')+(l.visual?'<a class="t-count v-open" href="'+visualHref(l.visual)+'">打开'+(l.visual.type==='model'?'结构模型':'实验台')+' →</a>':'')+(l.rx?'<a class="t-count v-open rx-link" href="模型工具.html#reaction-'+l.rx+'">反应微观 →</a>':'')+'</div>'+
         '</div>';
     }).join('');
     $$('#catGrid .lab-card').forEach(function(c){
@@ -75,7 +75,7 @@
       c.addEventListener('click',function(e){if(e.target.closest('a'))return;open()});
       c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
     });
-    $('#catFoot').textContent='当前显示 '+list.length+' / '+labs.length+' 个实验；点卡片查看器材、材料、步骤、现象、结论、考点与易错。实验卡来自教材与既有必修一实验卡，持续补充。';
+    $('#catFoot').textContent='当前显示 '+list.length+' / '+labs.length+' 个实验；点卡片查看实验目的、实验本质、反应类型、器材、步骤、考点与易错。实验卡来自教材与既有必修一实验卡，持续补充。';
   }
   function listHtml(arr,cls){return '<div class="chip-wrap">'+(arr||[]).map(function(x){return '<span class="chip '+(cls||'')+'">'+esc(x)+'</span>'}).join('')+'</div>'}
   function ulHtml(arr){return '<ul>'+(arr||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
@@ -86,8 +86,15 @@
       var href=visualHref(l.visual);
       vBtn='<a class="btn primary small" href="'+href+'">打开'+esc(l.visual.label||'交互实验')+' →</a>';
     }
-    var html='<div class="m-head"><div><h2>'+esc(l.title)+'</h2><div class="m-meta"><span class="sub-tag s-'+l.s+'">'+SUBJ[l.s]+'</span> &nbsp;'+esc(l.book)+' · '+esc(l.ch)+' · '+esc(l.type)+' · '+esc(l.id)+(vBtn?' &nbsp;'+vBtn:'')+'</div></div><button class="btn small" id="catClose">关闭</button></div>'+
+    var rxBtn=l.rx?'<a class="btn small rx-jump" href="模型工具.html#reaction-'+l.rx+'">看反应微观演示 →</a>':'';
+    var essenceHtml='<div class="m-grid">'+
+      '<div class="m-sec"><h3>实验本质</h3><p>'+esc(l.essence||'—')+'</p></div>'+
+      '<div class="m-sec"><h3>反应类型 / 实验属性</h3><p>'+(l.rtype?esc(l.rtype):esc(SUBJ[l.s]+' · '+l.type))+'</p>'+rxBtn+'</div>'+
+    '</div>';
+    var html='<div class="m-head"><div><h2>'+esc(l.title)+'</h2><div class="m-meta"><span class="sub-tag s-'+l.s+'">'+SUBJ[l.s]+'</span> &nbsp;'+esc(l.book)+' · '+esc(l.ch)+' · '+esc(l.type)+' · '+esc(l.id)+(l.rtype?' · <span class="rx-type">'+esc(l.rtype)+'</span>':'')+(vBtn?' &nbsp;'+vBtn:'')+'</div></div><button class="btn small" id="catClose">关闭</button></div>'+
       '<div class="cat-dims">'+(l.dims||[]).map(function(d){return '<span>'+esc(d)+'</span>'}).join('')+'</div>'+
+      '<div class="m-sec"><h3>实验目的</h3>'+ulHtml(l.purpose&&l.purpose.length?l.purpose:['—'])+'</div>'+
+      essenceHtml+
       '<div class="m-grid">'+
         '<div class="m-sec"><h3>仪器设备（'+(l.equip||[]).length+'）</h3>'+listHtml(l.equip,'eq')+'</div>'+
         '<div class="m-sec"><h3>药品 / 材料（'+(l.materials||[]).length+'）</h3>'+listHtml(l.materials,'mat')+'</div>'+
@@ -98,7 +105,7 @@
         '<div class="m-sec"><h3>结论 / 原理</h3><p>'+esc(l.why||'—')+'</p></div>'+
       '</div>'+
       '<div class="m-grid">'+
-        '<div class="m-sec"><h3>考点 / 考察落点</h3>'+ulHtml(l.points&&l.points.length?l.points:['—'])+'</div>'+
+        '<div class="m-sec"><h3>考点 / 考察落点（'+(l.points||[]).length+'）</h3>'+ulHtml(l.points&&l.points.length?l.points:['—'])+'</div>'+
         '<div class="m-sec"><h3>易错提醒</h3>'+ulHtml(l.traps&&l.traps.length?l.traps:['—'])+'</div>'+
       '</div>'+
       (l.safety?'<div class="m-sec"><h3>安全提示</h3><p>'+esc(l.safety)+'</p></div>':'')+

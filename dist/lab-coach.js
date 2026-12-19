@@ -113,7 +113,9 @@
 
   var CUSTOM={
     bench:{
-      title:'溶液台：混合与现象', book:'化学 · 必修第一册', ch:'离子反应与典型反应', type:'交互实验',
+      title:'溶液台：混合与现象', book:'化学 · 必修第一册', ch:'离子反应与典型反应', type:'交互实验', rtype:'复分解反应 / 中和反应',
+      purpose:['通过混合不同试剂，观察复分解反应与中和反应的现象。','学会根据现象书写离子方程式、判断反应类型。'],
+      essence:'溶液中离子结合生成沉淀、气体或水使离子浓度减小，复分解反应得以发生；中和反应本质是 H⁺ + OH⁻ = H₂O 并放热。',
       points:['离子方程式书写：强电解质拆成离子，沉淀/气体/水保留化学式','常见现象与离子对应：气泡→CO₂；蓝色絮状沉淀→Cu(OH)₂；白色沉淀→CaCO₃','中和反应放热：温度升高，HCl + NaOH → NaCl + H₂O','CuSO₄ 溶液稀释：蓝色变浅，属于物理变化'],
       traps:['把 CuSO₄ 稀释误判为化学反应','写离子方程式时把 Cu(OH)₂、CaCO₃ 拆成离子','忽略“溶液颜色变浅”不等于发生反应'],
       why:'复分解反应的本质是溶液中离子结合生成沉淀、气体或水，使离子浓度减小；中和反应的本质是 H⁺ + OH⁻ = H₂O 并放热。',
@@ -123,7 +125,9 @@
       see:'加入试剂后出现气泡、沉淀、颜色变化或温度变化。'
     },
     co2:{
-      title:'实验室制取 CO₂', book:'化学 · 必修第一册', ch:'常见气体的实验室制法', type:'交互实验',
+      title:'实验室制取 CO₂', book:'化学 · 必修第一册', ch:'常见气体的实验室制法', type:'交互实验', rtype:'复分解反应',
+      purpose:['实验室制取并检验 CO₂，掌握固液不加热型发生装置与向上排空气法。','学会根据气体密度、溶解性选择收集方法与验满、检验操作。'],
+      essence:'CaCO₃ 与稀盐酸反应生成 CO₂，CO₂ 密度比空气大且能溶于水并与水反应，故用向上排空气法收集；燃着木条验满，澄清石灰水检验。',
       points:['反应原理：CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑','发生装置：固液不加热型，长颈漏斗下端液封','收集方法：向上排空气法，导管伸到集气瓶底部','验满：燃着木条放瓶口；检验：通入澄清石灰水','不用稀硫酸、不用碳酸钠粉末的原因'],
       traps:['长颈漏斗下端未伸入液面下，气体从漏斗口逸出','用向下排空气法或排水法收集 CO₂','把燃着木条伸入瓶内验满','用稀硫酸代替稀盐酸'],
       why:'CaCO₃ 与稀盐酸反应速率适中、便于控制；CO₂ 密度比空气大（M=44 > 29）且能溶于水并与水反应，故用向上排空气法。',
@@ -133,7 +137,9 @@
       see:'大理石表面产生大量无色气泡，集气瓶内气体逐渐收集满。'
     },
     balance:{
-      title:'化学方程式的配平 · 天平法', book:'化学 · 全高中', ch:'质量守恒定律与化学方程式', type:'交互工具',
+      title:'化学方程式的配平 · 天平法', book:'化学 · 全高中', ch:'质量守恒定律与化学方程式', type:'交互工具', rtype:'化学方程式配平（质量守恒）',
+      purpose:['用天平模型理解质量守恒定律，练习化学方程式配平。','掌握最小公倍数法、奇数配偶法、观察法与化合价升降法。'],
+      essence:'化学反应实质是原子重新组合，反应前后原子种类、数目、质量都不变；配平就是让左右两边各元素原子个数相等，系数化为最简整数比。',
       points:['配平依据：质量守恒定律——反应前后元素种类不变、各元素原子个数相等','方法：最小公倍数法（O、H）、奇数配偶法（CH₄ 燃烧）、观察法（Fe₂O₃ + CO）、化合价升降法（氧化还原）','只能改化学式前的系数，不能改右下角角标；系数要化为最简整数比','检查：元素种类 → 各原子个数 → 系数互质 → 沉淀↓/气体↑/条件'],
       traps:['H₂ + O₂ → H₂O 漏配 H₂O 前的 2（或写成 H₂ + O₂ → H₂O₂）','Fe + O₂ → Fe₃O₄ 把 Fe 配成 2、O₂ 配成 2','系数写成 4、2、4 未约成最简整数比 2、1、2','把 CH₄ 燃烧的 O₂ 系数算成 3（应为 2，O 原子总数 4）'],
       why:'化学反应的实质是原子重新组合：反应前后原子的种类、数目、质量都不变。配平就是让左右两边每种元素的原子个数相等，天平平衡正是这一守恒的直观模型。',
@@ -143,7 +149,9 @@
       see:'系数配平后，天平横梁回到水平，左右盘相对总质量相等，原子计数卡各元素左右数字一致。'
     },
     microscope:{
-      title:'用高倍显微镜观察多种细胞', book:'生物 · 必修1 分子与细胞', ch:'细胞是生命活动的基本单位 · 显微观察', type:'探究·实践',
+      title:'用高倍显微镜观察多种细胞', book:'生物 · 必修1 分子与细胞', ch:'细胞是生命活动的基本单位 · 显微观察', type:'探究·实践', rtype:'显微观察（生物实验）',
+      purpose:['练习使用高倍显微镜，学会低倍镜到高倍镜的规范操作。','观察多种细胞，说明细胞是生物体结构和功能的基本单位。'],
+      essence:'显微镜成倒立放大的虚像；放大倍数越大，视野越小、越暗、细胞越大越少；换高倍镜前必须先在低倍镜下把目标移到视野中央。',
       points:['放大倍数 = 目镜 × 物镜；目镜越长倍数越小，物镜越长倍数越大','显微镜成倒像：物像偏哪，装片向哪移；换高倍镜前先低倍镜把目标移到视野中央','低倍镜用粗准焦+细准焦；高倍镜只能用细准焦螺旋','高倍镜下细胞大、数目少、视野变暗；可换大光圈/凹面镜','细胞单行数目 ÷ 倍数；充满视野数目 ÷ 倍数²'],
       traps:['高倍镜下使用粗准焦螺旋（易压碎装片/损坏镜头）','未在低倍镜下把目标移到视野中央就换高倍镜，导致找不到物像','把“放大倍数”理解成面积或体积（实际指长度/宽度）','把“物像偏左”误判成装片向右移（应为偏哪移哪）','单行细胞除倍数，充满视野也除倍数（应除倍数平方）'],
       why:'显微镜的物镜成倒立放大的实像，经目镜再放大成倒立放大的虚像，最终看到的是上下左右均颠倒的倒像。放大倍数越大，视野范围越小，看到的细胞数目越少、视野越暗。',
@@ -153,7 +161,9 @@
       see:'低倍镜下细胞小、数目多、视野亮；换高倍镜后目标细胞变大、数目变少、视野变暗；调亮光圈后清晰可见细胞壁、细胞质与细胞核。'
     },
     circuit:{
-      title:'探究电流与电压、电阻的关系（欧姆定律）', book:'物理 · 必修第三册', ch:'电路及其应用 · 欧姆定律', type:'学生实验',
+      title:'探究电流与电压、电阻的关系（欧姆定律）', book:'物理 · 必修第三册', ch:'电路及其应用 · 欧姆定律', type:'学生实验', rtype:'电路规律探究（物理实验）',
+      purpose:['探究电流与电压、电阻的关系（欧姆定律），掌握串并联电路规律与电表使用。','学会连接电路、读取电表示数并用控制变量法归纳规律。'],
+      essence:'电压是形成电流的原因；电阻一定时 I 与 U 成正比，电压一定时 I 与 R 成反比，即 I=U/R；串联分压、并联分流。',
       points:['欧姆定律：I = U / R（纯电阻电路）；I 与 U 成正比，与 R 成反比','串联电路：I 处处相等，U = U₁ + U₂，R总 = R₁ + R₂，电压比等于电阻比','并联电路：U 处处相等，I = I₁ + I₂，1/R总 = 1/R₁ + 1/R₂，电流比等于电阻反比','电流表串联、电压表并联，不能把电流表直接接到电源两极','连接电路时开关必须断开；滑动变阻器在正式实验中用于改变/保护电路'],
       traps:['把电流表并联在待测电阻两端（会短路）','把电压表串联在电路中（电路几乎断路，电压表测电源电压）','计算并联总电阻直接 R₁ + R₂（并联总电阻小于任一支路电阻）','忘记开关断开导致短路或电表反接','认为并联支路电阻越大，该支路电流越大（应为越小）'],
       why:'电压是形成电流的原因；在电阻一定时，电流与电压成正比；在电压一定时，电流与电阻成反比。串联电路只有一条电流路径，电压按电阻正比分担；并联电路各支路两端电压相同，电流按电阻反比分配，因此 I₁R₁ = I₂R₂。',
@@ -163,7 +173,9 @@
       see:'闭合开关后电流表有示数，电压表显示被测电阻两端电压；改变电源电压时 I 随之成正比变化；串联时 U₁:U₂ = R₁:R₂，并联时 I₁:I₂ = R₂:R₁。'
     },
     limit:{
-      title:'探究限量反应物与过量计算', book:'化学 · 必修第一册', ch:'物质的量 · 化学方程式计算', type:'定量探究实验',
+      title:'探究限量反应物与过量计算', book:'化学 · 必修第一册', ch:'物质的量 · 化学方程式计算', type:'定量探究实验', rtype:'复分解 / 置换 / 化合反应（定量）',
+      purpose:['通过限量反应物实验理解化学方程式计算的计量关系。','学会判断限量反应物、过量反应物并计算生成物与剩余量。'],
+      essence:'化学反应按化学方程式的系数比消耗反应物；n/系数 较小者先耗尽（限量反应物），生成物与剩余量由限量反应物决定。',
       points:['判断限量反应物：比较 n(A)/ν(A) 与 n(B)/ν(B)，比值较小者先耗尽，是限量反应物；另一为过量反应物','生成物物质的量 = 最小比值 × 生成物化学计量数；质量 m = n·M；标况气体 V = n × 22.4 L/mol','剩余量 = 投料量 − 消耗量；只有过量反应物会剩余，限量反应物完全反应','化学计量数之比 = 物质的量之比 = 微粒个数之比（同温同压下气体体积比）','质量守恒校验：反应前投料总质量 = 生成物总质量 + 剩余物总质量'],
       traps:['直接比较两种反应物的物质的量大小，不除以各自化学计量数','用过量反应物的量计算生成物（应按限量反应物计算）','对液体水误用 22.4 L/mol（气体摩尔体积只适用于标准状况下的气体）','忽略剩余物判断：反应后剩余的是过量反应物，不是限量反应物','把质量与物质的量混用，忘记 m = n·M 换算'],
       why:'化学反应按化学方程式的系数比消耗反应物：系数比就是物质的量之比。当投料比与系数比不一致时，先按 n/系数 判断谁先耗尽（限量反应物），反应进度由限量反应物决定，另一种反应物必然有剩余；生成物与剩余量都据此计算。',
@@ -276,6 +288,7 @@
     if(!l) return null;
     return {
       title:l.title, book:l.book, ch:l.ch, type:l.type,
+      rtype:l.rtype||'', purpose:l.purpose||[], essence:l.essence||'', rx:l.rx||'',
       points:l.points||[], traps:l.traps||[], why:l.why||'', see:l.see||'',
       steps:l.steps||[], equip:l.equip||[], materials:l.materials||[], safety:l.safety||''
     };
@@ -285,15 +298,16 @@
     var key=activeKey(); var def=LABS[key]; var data=examData(key);
     if(!def||!data){ q('#examTitle').textContent='未找到实验信息'; q('#examBody').innerHTML=''; return; }
     q('#examTitle').textContent=data.title||def.name;
-    q('#examSub').textContent=[data.book,data.ch,data.type].filter(Boolean).join(' · ');
-    var tabs=[['points','考点落点'],['traps','易错提醒'],['why','原理本质'],['steps','标准流程'],['equip','器材药品']];
+    q('#examSub').textContent=[data.book,data.ch,data.type,data.rtype].filter(Boolean).join(' · ');
+    var tabs=[['purpose','实验目的'],['points','考点落点'],['traps','易错提醒'],['why','原理本质'],['steps','标准流程'],['equip','器材药品']];
     q('#examTabs').innerHTML=tabs.map(function(t){return '<button class="exam-tab '+(examTab===t[0]?'on':'')+'" data-et="'+t[0]+'">'+t[1]+'</button>'}).join('');
     qa('#examTabs .exam-tab').forEach(function(b){b.addEventListener('click',function(){examTab=b.dataset.et; renderExam();})});
     var body='';
     function ul(arr){return '<ul>'+arr.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
-    if(examTab==='points'){ body='<div class="exam-block"><h3>高频考点 · 逐条对应操作</h3>'+(data.points.length?ul(data.points):'<p>暂无</p>')+'</div>'; if(data.see) body+='<div class="exam-block"><h3>应看到的现象</h3><p>'+esc(data.see)+'</p></div>'; }
+    if(examTab==='purpose'){ body='<div class="exam-block"><h3>实验目的 · 要达成什么</h3>'+(data.purpose&&data.purpose.length?ul(data.purpose):'<p>暂无</p>')+'</div><div class="exam-block"><h3>实验本质 · 核心原理</h3><p>'+esc(data.essence||data.why||'—')+'</p></div>'+(data.rtype?'<div class="exam-block"><h3>反应类型 / 实验属性</h3><p>'+esc(data.rtype)+'</p></div>':'')+(data.rx?'<div class="exam-block"><a class="btn small" href="模型工具.html#reaction-'+data.rx+'">看反应微观演示 →</a></div>':''); }
+    else if(examTab==='points'){ body='<div class="exam-block"><h3>高频考点 · 逐条对应操作</h3>'+(data.points.length?ul(data.points):'<p>暂无</p>')+'</div>'; if(data.see) body+='<div class="exam-block"><h3>应看到的现象</h3><p>'+esc(data.see)+'</p></div>'; }
     else if(examTab==='traps'){ body='<div class="exam-block"><h3>易错点 · 扣分高发</h3>'+(data.traps.length?ul(data.traps):'<p>暂无</p>')+'</div>'; }
-    else if(examTab==='why'){ body='<div class="exam-block"><h3>原理本质</h3><p>'+esc(data.why||'—')+'</p></div>'; if(data.safety) body+='<div class="exam-block"><h3>安全提示</h3><p>'+esc(data.safety)+'</p></div>'; }
+    else if(examTab==='why'){ body='<div class="exam-block"><h3>实验本质</h3><p>'+esc(data.essence||'—')+'</p></div><div class="exam-block"><h3>原理展开</h3><p>'+esc(data.why||'—')+'</p></div>'+(data.rtype?'<div class="exam-block"><h3>反应类型 / 实验属性</h3><p>'+esc(data.rtype)+'</p></div>':'')+(data.rx?'<div class="exam-block"><a class="btn small" href="模型工具.html#reaction-'+data.rx+'">看反应微观演示 →</a></div>':'')+(data.safety?'<div class="exam-block"><h3>安全提示</h3><p>'+esc(data.safety)+'</p></div>':''); }
     else if(examTab==='steps'){ body='<div class="exam-block"><h3>标准操作流程</h3><ol>'+(data.steps.length?data.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join(''):'<li>暂无</li>')+'</ol></div>'; }
     else { body='<div class="exam-block"><h3>仪器设备（'+(data.equip||[]).length+'）</h3><div class="exam-chips">'+(data.equip||[]).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div><div class="exam-block"><h3>药品 / 材料（'+(data.materials||[]).length+'）</h3><div class="exam-chips">'+(data.materials||[]).map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'; }
     q('#examBody').innerHTML=body;

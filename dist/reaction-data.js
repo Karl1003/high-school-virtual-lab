@@ -349,6 +349,38 @@ window.REACTION_DATA = [
     etransfer: [{ from: 1, to: 0, label: 'e⁻' }]
   },
   {
+    key: 'h2cl2',
+    title: '氢气在氯气中燃烧',
+    en: 'Combustion of hydrogen in chlorine',
+    type: '化合反应 · 氧化还原',
+    typeEn: 'Combination reaction · Redox reaction',
+    equation: 'H₂ + Cl₂ —点燃→ 2HCl',
+    essence: 'H—H 键与 Cl—Cl 键断裂，H 与 Cl 形成极性共价键 H—Cl；H 失电子被氧化、Cl 得电子被还原，燃烧不一定需要氧气参与。',
+    graph: '苍白色火焰，瓶口出现白雾（HCl 遇空气中水蒸气形成盐酸小液滴）；H₂ 必须先验纯，Cl₂ 有毒需在通风处进行。',
+    redox: {
+      oxidant: 'Cl₂（Cl 0→−1，得 2e⁻，被还原）',
+      reductant: 'H₂（H 0→+1，失 2e⁻，被氧化）',
+      oxProduct: 'HCl（H 为 +1）',
+      redProduct: 'HCl（Cl 为 −1）',
+      transfer: '2e⁻（H₂ 失 2e⁻，Cl₂ 得 2e⁻）'
+    },
+    chargeNote: 'H₂、Cl₂ 均为非极性共价键（电子对不偏移）；生成 HCl 后 Cl 电负性大于 H，共用电子对偏向 Cl：Cl δ−、H δ+，H—Cl 为极性共价键，HCl 为极性分子。',
+    terms: [
+      { zh: '化合反应', en: 'combination reaction', note: '由两种或两种以上物质生成一种新物质的反应。' },
+      { zh: '极性共价键', en: 'polar covalent bond', note: '不同种非金属原子间共用电子对偏向电负性较大原子的共价键。' },
+      { zh: '氧化还原反应', en: 'redox reaction', note: '有电子转移（化合价升降）的反应；H₂ 被氧化、Cl₂ 被还原。' }
+    ],
+    nodes: [
+      { e: 'H', r: [-.72, -.12], p: [-.62, .12], ox: '0', ox2: '+1', ch: '', ch2: 'δ+' },
+      { e: 'H', r: [-.72, .12], p: [.38, -.12], ox: '0', ox2: '+1', ch: '', ch2: 'δ+' },
+      { e: 'Cl', r: [.25, -.12], p: [-.32, .12], ox: '0', ox2: '−1', ch: '', ch2: 'δ−' },
+      { e: 'Cl', r: [.25, .12], p: [.66, -.12], ox: '0', ox2: '−1', ch: '', ch2: 'δ−' }
+    ],
+    oldBonds: [[0, 1], [2, 3]],
+    newBonds: [[0, 2], [1, 3]],
+    etransfer: [{ from: 0, to: 2, label: 'e⁻' }, { from: 1, to: 3, label: 'e⁻' }]
+  },
+  {
     key: 'carbon',
     title: '碳在氧气中充分燃烧',
     en: 'Complete combustion of carbon in oxygen',

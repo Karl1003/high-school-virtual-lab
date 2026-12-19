@@ -227,8 +227,11 @@
       var key=h.indexOf('build-')===0?h.slice(6):'';
       for(var i=0;i<TARGETS.length;i++) if(TARGETS[i].key===key){ selectTarget(i); break; }
       window.scrollTo(0,0);
-    }else if(h==='reaction'){
+    }else if(h==='reaction' || h.indexOf('reaction-')===0){
       setMode('reaction');
+      var rk=h.indexOf('reaction-')===0?decodeURIComponent(h.slice(9)):'';
+      if(rk) setTimeout(function(){ if(window.ModelReaction && window.ModelReaction.open) window.ModelReaction.open(rk); },30);
+      window.scrollTo(0,0);
     }else if(h && !document.querySelector('#modelChips .model-chip[data-key="'+h+'"]')){
       /* 保留默认模型 */
     }else if(h){ setMode('view'); }
