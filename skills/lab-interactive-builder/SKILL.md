@@ -41,6 +41,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 - 结构：在对应实验室 HTML 加 `<section class="view" id="...">` 子页 + 子页按钮 `data-phy/data-chem`，`lab-app.js` 的 subtab 切换显示并调用脚本 `draw()`。
 - 脚本：每个实验独立 `*.js`（如 `phy-projectile.js`、`chem-titration.js`、`chem-balance.js`、`model-builder.js`），导出 `window.Xxx.draw/reset/onShow` 供切换钩子调用；不要塞进 `lab-app.js`。
 - 细节：`lab-coach.js` 统一提供底部教练栏、器材热区、术语括号注、深读弹层、实验速查抽屉、自动演示、快捷键。
+- 先预测：每个交互实验在 `lab-coach.js` 的 `PREDICT` 中配 1 道本质判断题（`q/options/answer/explain`）；选择写入 `localStorage` 的 `labPredict:<实验键>`，便签顶部显示「我的预测」；完成全部标准流程步骤自动揭晓，也可手动揭晓/重新预测；快捷键 `P`。新增实验台必须同步补一条预测，测试要求 4 选项且答案下标正确。
 - 倾倒动效：`.apparatus.pouring .pour-stream`，按钮点击时加类 900 ms。
 - 工具型实验台（非教材实验，如配平天平、拼分子）：不改 100 条实验卡口径，在页面内新增 subtab/模式切换 + 独立 CSS/JS；在 `实验目录` 顶部加“交互实验台直达”按钮，并在 `plugin.json` 的 `hashRoutes/capabilities` 登记。
 
@@ -77,7 +78,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `实验室原型/lab-shell.css` | 基础布局/组件样式 |
 | `实验室原型/lab-scene.css` | 实验室场景、热区、术语注、教练栏、速查抽屉、弹层 |
 | `实验室原型/lab-app.js` | LabTools / LabNotebook / 物理斜面与弹簧、化学溶液台与 CO₂、模型工具 |
-| `实验室原型/lab-coach.js` | 教练栏、热区、术语、速查、自动演示、快捷键、倾倒动效 |
+| `实验室原型/lab-coach.js` | 教练栏、热区、术语、速查、自动演示、快捷键、先预测（`PREDICT`）、倾倒动效 |
 | `实验室原型/phy-projectile.js` | 平抛运动多维实验台（卷尺 + 上次轨迹对照） |
 | `实验室原型/phy-circuit.js` + `phy-circuit.css` | 电路 · 欧姆定律（串联/并联、A/V 表、开关断路、电流光点、数据表/CSV/记录本） |
 | `实验室原型/chem-prep.js` | 配制一定物质的量浓度溶液（6 步） |

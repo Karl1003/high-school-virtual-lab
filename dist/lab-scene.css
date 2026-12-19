@@ -274,3 +274,33 @@ body{padding-bottom:86px}
   .ll-controls{padding:8px 10px}
   .ll-foot{padding:8px 10px}
 }
+/* ---------- 先预测（v1.1.0） ---------- */
+.ls-pred{margin:0 0 7px;padding:6px 8px;border:1px dashed rgba(110,80,20,.45);border-radius:7px;background:rgba(255,255,255,.36);font-size:11.5px;line-height:1.5;color:#3d321b}
+.ls-pred b{display:block;font-size:11px;color:#6b5220;margin-bottom:1px}
+.ls-pred p{margin:0;font-size:11.5px;color:#3d321b}
+.ls-pred.ok{border-color:rgba(42,143,131,.55);background:rgba(42,143,131,.1)}
+.ls-pred.bad{border-color:rgba(192,100,47,.55);background:rgba(192,100,47,.1)}
+.cm-card .pred-q{font-size:14px;color:#e6edf3;line-height:1.7;margin-bottom:10px}
+.pred-opts{display:grid;gap:7px;margin:8px 0 12px}
+.pred-opt{text-align:left;border:1px solid #2a3644;background:#0f151d;color:#dbe6f1;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55;transition:.15s;display:flex;gap:8px;align-items:flex-start}
+.pred-opt:hover{border-color:#4a5e75;background:#142030}
+.pred-opt.sel{border-color:rgba(224,168,79,.7);background:rgba(224,168,79,.12)}
+.pred-opt.ok{border-color:rgba(78,203,143,.65);background:rgba(78,203,143,.1)}
+.pred-opt.bad{border-color:rgba(239,107,107,.6);background:rgba(239,107,107,.1)}
+.pred-opt:disabled{cursor:default;opacity:.92}
+.pred-opt i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#1a2636;border:1px solid #2f4052;font-style:normal;font-size:11px;color:#b9c8d9;margin-top:1px}
+.pred-note{color:#8b9bb0;font-size:12px;margin:6px 0}
+.pred-result{margin:10px 0;padding:9px 11px;border-radius:10px;font-size:13px;border:1px solid #2a3644;background:#0f151d;color:#c9d6e4}
+.pred-result.ok{border-color:rgba(78,203,143,.55);background:rgba(78,203,143,.1);color:#c9f7e3}
+.pred-result.bad{border-color:rgba(239,107,107,.5);background:rgba(239,107,107,.1);color:#ffd1d1}
+.pred-explain{margin:8px 0 12px;padding:9px 11px;border-left:3px solid #3fb6a8;background:#0f151d;border-radius:0 8px 8px 0}
+.pred-explain b{display:block;color:#bff3df;font-size:13px;margin-bottom:3px}
+.pred-explain p{margin:0;font-size:13px;color:#c9d6e4}
+.pred-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+@media(max-width:720px){
+  .coach-dock{gap:5px;padding:6px 7px}
+  .cd-btn{padding:5px 8px;font-size:11px}
+  body{padding-bottom:132px}
+  .cm-card{padding:14px}
+  .pred-opt{font-size:12.5px;padding:8px 10px}
+}

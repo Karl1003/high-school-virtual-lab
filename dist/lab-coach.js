@@ -306,6 +306,87 @@
     }
   };
 
+  /* ================= 实验前预测（先想后做，完成后对照） ================= */
+  var PREDICT={
+    'phy:incline':{q:'同一斜面上，已平衡摩擦力（或忽略摩擦）后，仅增大小车质量，小车的加速度如何变化？',options:['变大','变小','不变','无法判断'],answer:2,explain:'a = g(sinθ − μcosθ)，质量 m 在分子分母中被约去；同一斜面上质量不同的小车加速度相同。只有改变拉力 F 并保持 m 不变时，才用 a = F/m 讨论加速度与质量的关系。'},
+    'phy:spring':{q:'若 F-x 图像的横轴误用“弹簧总长 l”而不是“伸长量 x”，图线与横轴的交点表示什么？',options:['劲度系数 k','0','弹簧原长 l₀','弹性限度'],answer:2,explain:'F = k(l − l₀)：当 F = 0 时 l = l₀，所以图线与横轴交点是原长；图线斜率仍是劲度系数 k。用伸长量 x 作横轴时图线才过原点。'},
+    'phy:projectile':{q:'平抛频闪照片中，竖直方向相邻点间距差 Δy 恒定，说明什么？',options:['水平方向匀速','竖直方向匀加速，Δy = gT²','空气阻力为零','初速度为零'],answer:1,explain:'水平方向相邻点间距相等说明水平匀速；竖直方向相邻位移差 Δy = gT² 恒定说明竖直匀加速，这也是求 g 的依据。'},
+    'phy:circuit':{q:'并联电路中，若其他支路不变，某支路电阻增大，该支路电流与干路电流如何变化？',options:['支路电流增大，干路电流增大','支路电流减小，干路电流减小','支路电流减小，干路电流增大','都不变'],answer:1,explain:'并联各支路电压相等，I = U/R：支路电阻增大 → 该支路电流减小；干路电流等于各支路电流之和，所以干路电流也减小。'},
+    'chem:bench':{q:'向 CuSO₄ 溶液中加水稀释，蓝色变浅，这属于什么变化？',options:['化学变化，生成新物质','物理变化，只改变浓度','复分解反应','中和反应'],answer:1,explain:'稀释只改变 CuSO₄ 的浓度，没有生成新物质，属于物理变化；不能因为“颜色变浅”就判断发生了化学反应。'},
+    'chem:co2':{q:'实验室制取 CO₂ 时，长颈漏斗下端未伸入液面以下，会有什么后果？',options:['CO₂ 从漏斗口逸出，收集不到','反应速率过快','生成 SO₂','无法验满但能收集满'],answer:0,explain:'长颈漏斗下端必须伸入液面以下形成液封，否则生成的 CO₂ 会沿漏斗口逸出，导致收集不到或收集很慢。'},
+    'chem:prep':{q:'配制一定物质的量浓度溶液，定容时俯视刻度线，所配浓度将如何？',options:['偏高','偏低','不变','无法判断'],answer:0,explain:'俯视时视线斜向下，实际加水量少于刻度线，V 偏小；由 c = n/V 可知 c 偏高。仰视则 V 偏大、c 偏低。'},
+    'chem:titration':{q:'酸式滴定管未用标准盐酸润洗（其他操作正确），测得待测 NaOH 浓度将如何？',options:['偏高','偏低','不变','先高后低'],answer:0,explain:'滴定管内残留的水会稀释标准盐酸，使 c(HCl) 实际变小，消耗的 V(HCl) 偏大；按 c(NaOH)=c(HCl)V(HCl)/V(NaOH) 计算，结果偏高。'},
+    'chem:balance':{q:'某方程式配平后左右系数为 4、2、4（其他均正确），应如何判断？',options:['已配平且最简','已配平但未约简','未配平','不是反应'],answer:1,explain:'4、2、4 是 2、1、2 的 2 倍，原子个数相等但系数有公因数，必须约成最简整数比 2、1、2。'},
+    'chem:limit':{q:'判断限量反应物时，应比较什么？',options:['投料物质的量 n 的大小','n 与化学计量数 ν 的比值 n/ν','投料质量的大小','容器体积的大小'],answer:1,explain:'反应按化学计量数之比消耗：n(A)/ν(A) 与 n(B)/ν(B) 中比值较小者先耗尽，是限量反应物；不能直接比较 n 或质量。'},
+    'bio:microscope':{q:'视野中物像偏左上方，要把它移到视野中央，装片应向哪个方向移动？',options:['右下方','左上方','右上方','左下方'],answer:1,explain:'显微镜成上下左右均颠倒的倒像，移动口诀是“偏哪移哪”：物像偏左上方，装片就向左上方移动。'}
+  };
+  var PRED_PREFIX='labPredict:';
+  function getPred(key){
+    try{ var o=JSON.parse(localStorage.getItem(PRED_PREFIX+key)||'null'); if(o && typeof o.choice==='number' && o.choice>=0 && o.choice<4) return o; }catch(err){}
+    return null;
+  }
+  function setPred(key,o){ try{ localStorage.setItem(PRED_PREFIX+key,JSON.stringify(o)); }catch(err){} }
+  function clearPred(key){ try{ localStorage.removeItem(PRED_PREFIX+key); }catch(err){} }
+  function syncPredictButton(){
+    var b=q('#coachPredict'); if(!b) return;
+    var key=activeKey(), P=PREDICT[key], saved=P?getPred(key):null;
+    b.classList.toggle('on',!!saved);
+    b.textContent=saved?(saved.revealed?'🎯 预测对照':'🎯 预测已记'):'🎯 先预测';
+    b.title=P?'实验前先预测，做完对照：'+P.q+'（P）':'当前实验暂无预测题';
+    b.setAttribute('aria-pressed',saved?'true':'false');
+  }
+  function revealIfComplete(key){
+    var P=PREDICT[key]; if(!P) return;
+    var saved=getPred(key); if(!saved || saved.revealed) return;
+    saved.revealed=true; setPred(key,saved);
+    renderSticky(); syncPredictButton();
+    toast('标准流程完成：已揭晓预测，按 P 查看对照');
+  }
+  function openPredictionModal(){
+    var key=activeKey(), P=PREDICT[key], def=LABS[key];
+    if(!P){ toast('当前实验暂无预测题'); return; }
+    var saved=getPred(key), revealed=!!(saved&&saved.revealed), ok=revealed&&saved.choice===P.answer;
+    q('#cmKicker').textContent='实验前预测 · 先想后做';
+    q('#cmTitle').textContent=(def?def.name:'当前实验');
+    var html='<p class="pred-q">'+esc(P.q)+'</p><div class="pred-opts">';
+    P.options.forEach(function(opt,i){
+      var cls='pred-opt';
+      if(revealed){ if(i===P.answer) cls+=' ok'; else if(i===saved.choice) cls+=' bad'; }
+      else if(saved&&saved.choice===i) cls+=' sel';
+      html+='<button type="button" class="'+cls+'" data-pred-opt="'+i+'"'+(revealed?' disabled':'')+'><i>'+String.fromCharCode(65+i)+'</i><span>'+esc(opt)+'</span></button>';
+    });
+    html+='</div>';
+    if(!saved){
+      html+='<p class="pred-note">先选一个答案记下来，再去做实验；标准流程全部完成后会自动揭晓，也可以随时点“揭晓正解”对照。</p>';
+    }else if(!revealed){
+      html+='<div class="pred-result">已记录你的预测：<b>'+esc(P.options[saved.choice])+'</b>。完成标准流程后自动揭晓，或现在主动揭晓。</div><div class="pred-actions"><button type="button" class="btn small" id="predClose">回到实验 →</button><button type="button" class="btn small primary" id="predReveal">揭晓正解并对照</button><button type="button" class="btn small" id="predReset">重新预测</button></div>';
+    }else{
+      html+='<div class="pred-result '+(ok?'ok':'bad')+'">'+(ok?'✅ 预测正确：与实际结果一致。':'❌ 预测与正解不同：需要回到实验里验证关键一步。')+'</div>'+
+        '<div class="pred-explain"><b>正解：'+String.fromCharCode(65+P.answer)+' · '+esc(P.options[P.answer])+'</b><p>'+esc(P.explain)+'</p></div>'+
+        '<div class="pred-actions"><button type="button" class="btn small" id="predReset">重新预测</button></div>';
+    }
+    q('#cmBody').innerHTML=html;
+    modal.classList.add('open');
+    qa('#cmBody [data-pred-opt]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var i=Number(b.dataset.predOpt), old=getPred(key);
+        setPred(key,{choice:i,revealed:false});
+        openPredictionModal(); renderSticky(); syncPredictButton();
+        toast('预测已记录：'+P.options[i]+'（做完流程后对照）');
+      });
+    });
+    if(q('#predClose')) q('#predClose').addEventListener('click',closeDeep);
+    if(q('#predReveal')) q('#predReveal').addEventListener('click',function(){
+      var cur=getPred(key); if(!cur) return;
+      cur.revealed=true; setPred(key,cur);
+      openPredictionModal(); renderSticky(); syncPredictButton();
+      toast(cur.choice===P.answer?'预测正确：与实际结果一致':'预测与正解不同，看解析并回到实验验证');
+    });
+    if(q('#predReset')) q('#predReset').addEventListener('click',function(){
+      clearPred(key); openPredictionModal(); renderSticky(); syncPredictButton();
+    });
+  }
+
   /* ================= 术语词典 ================= */
   var TERMS={
     '润洗':{tip:'用待装液少量多次冲洗仪器内壁，防止残留水稀释溶液。',detail:'滴定管、移液管使用前必须用待装液润洗 2～3 次；锥形瓶只用水洗净，绝不能润洗。考点：酸式滴定管未润洗 → 标准液被稀释 → 消耗体积偏大 → 待测浓度偏大。',tags:['滴定','误差分析']},
@@ -360,6 +441,7 @@
   dock.innerHTML='<i class="cd-dot"></i><span class="cd-name" id="coachName"></span>'+
     '<button class="cd-btn primary pulse" id="coachDemo" title="按标准流程自动演示当前实验（D）">▶ 自动演示</button>'+
     '<button class="cd-btn" id="coachSteps" title="标准流程分步引导（S）">📋 标准流程</button>'+
+    '<button class="cd-btn" id="coachPredict" title="实验前先预测：做完再对照（P）">🎯 先预测</button>'+
     '<button class="cd-btn" id="coachSticky" title="旁边贴一张实验便签：当前步骤 + 易错提醒（N）">📌 便签</button>'+
     '<button class="cd-btn" id="coachLens" title="放大细节与读数（Z；也可双击实验画面）">🔍 细节放大</button>'+
     '<button class="cd-btn" id="coachExam" title="打开考点速查（E）">📘 实验速查</button>'+
@@ -377,6 +459,7 @@
     '<div class="help-sec">键盘</div>'+
     '<div><span>自动演示当前实验</span><kbd>D</kbd></div>'+
     '<div><span>标准流程分步引导</span><kbd>S</kbd></div>'+
+    '<div><span>先预测 / 揭晓对照</span><kbd>P</kbd></div>'+
     '<div><span>旁边实验便签（当前步骤）</span><kbd>N</kbd></div>'+
     '<div><span>放大细节 / 读数</span><kbd>Z</kbd></div>'+
     '<div><span>打开实验速查（考点/易错/本质）</span><kbd>E</kbd></div>'+
@@ -431,6 +514,7 @@
   function closeDeep(){ modal.classList.remove('open'); }
   q('#cmClose').addEventListener('click',closeDeep);
   modal.addEventListener('click',function(e){if(e.target===modal) closeDeep();});
+  q('#coachPredict').addEventListener('click',openPredictionModal);
 
   function examData(key){
     var def=LABS[key]; if(!def) return null;
@@ -490,7 +574,7 @@
       if(q('#procDone')) q('#procDone').addEventListener('click',function(){
         ps2.done[ps2.cur]=true;
         if(ps2.cur<proc2.steps.length-1){ ps2.cur++; renderExam(); }
-        else { renderExam(); var allDone=proc2.steps.every(function(_,i){return ps2.done[i]}); toast(allDone?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); }
+        else { allDone=proc2.steps.every(function(_,i){return ps2.done[i]}); toast(allDone?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); if(typeof revealIfComplete==='function') revealIfComplete(key); }
       });
     }
     if(typeof renderSticky==='function') renderSticky();
@@ -603,6 +687,7 @@
   function refresh(){
     var key=activeKey(); var def=LABS[key];
     q('#coachName').textContent=def?def.name:'';
+    syncPredictButton();
     ensureHots();
     renderSticky();
     if(lens && lens.classList.contains('open')) closeLens();
@@ -695,7 +780,12 @@
     var cur=ps.cur, st=proc.steps[cur], doneN=proc.steps.filter(function(_,i){return ps.done[i]}).length;
     q('#lsPos').textContent=doneN+' / '+total;
     q('#lsToggle').textContent=stickyOpen?'收起':'展开';
-    q('#lsBody').innerHTML='<div class="ls-step">第 '+(cur+1)+' / '+total+' 步 · 当前步骤</div>'+
+    var P=PREDICT[key], savedP=P?getPred(key):null, predHtml='';
+    if(savedP){
+      var okP=savedP.choice===P.answer;
+      predHtml='<div class="ls-pred'+(savedP.revealed?(okP?' ok':' bad'):'')+'"><b>🎯 我的预测</b><p>'+esc(P.options[savedP.choice])+(savedP.revealed?' · '+(okP?'正确':'与正解不同（'+esc(P.options[P.answer])+'）'):' · 做完后揭晓')+'</p></div>';
+    }
+    var bodyHtml=predHtml+'<div class="ls-step">第 '+(cur+1)+' / '+total+' 步 · 当前步骤</div>'+
       '<h4>'+esc(st.t)+'</h4>'+
       '<div class="ls-row do"><b>标准操作</b><p>'+esc(st.do)+'</p></div>'+
       '<div class="ls-row why"><b>为什么这样做</b><p>'+esc(st.why||'按标准操作完成，减少系统误差与安全隐患。')+'</p></div>'+
@@ -706,12 +796,14 @@
         '<button type="button" class="btn small" id="lsNext"'+(cur>=total-1?' disabled':'')+'>下一步 ›</button>'+
         '<button type="button" class="btn small" id="lsFull">完整流程</button>'+
       '</div>';
+    if(!q('#lsBody')) return;
+    q('#lsBody').innerHTML=bodyHtml;
     q('#lsPrev').addEventListener('click',function(){ if(ps.cur>0){ ps.cur--; syncSticky(); } });
     q('#lsNext').addEventListener('click',function(){ if(ps.cur<total-1){ ps.cur++; syncSticky(); } });
     q('#lsDone').addEventListener('click',function(){
       ps.done[ps.cur]=true;
       if(ps.cur<total-1){ ps.cur++; syncSticky(); toast('已完成本步，自动进入下一步'); }
-      else { syncSticky(); toast(proc.steps.every(function(_,i){return ps.done[i]})?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); }
+      else { syncSticky(); var allDone=proc.steps.every(function(_,i){return ps.done[i]}); toast(allDone?'标准流程全部完成，可打开考点速查复盘':'已标记完成'); if(allDone) revealIfComplete(key); }
     });
     q('#lsFull').addEventListener('click',function(){ openExam('steps'); });
   }
@@ -1015,6 +1107,7 @@
     if(e.key==='Escape'){ closeExam(); closeDeep(); help.classList.remove('open'); hideTermTip(); return; }
     if(k==='e'){ e.preventDefault(); if(drawer.classList.contains('open')){ if(examTab==='steps'){ examTab='points'; renderExam(); } else closeExam(); } else { examTab='points'; openExam(); } }
     else if(k==='s'){ e.preventDefault(); if(drawer.classList.contains('open') && examTab==='steps') closeExam(); else openExam('steps'); }
+    else if(k==='p'){ e.preventDefault(); if(modal.classList.contains('open') && q('#cmKicker').textContent.indexOf('预测')>=0){ closeDeep(); } else { closeDeep(); openPredictionModal(); } }
     else if(k==='n'){ e.preventDefault(); stickySetOpen(!stickyOpen); }
     else if(k==='z'){ e.preventDefault(); openLens(); }
     else if(k==='d'){ e.preventDefault(); demoActive(); }

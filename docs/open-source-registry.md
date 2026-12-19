@@ -1,4 +1,4 @@
-# 开源项目 · 专业软件 · 逆向成果注册表（v0.1）
+# 开源项目 · 专业软件 · 逆向成果注册表（v0.4）
 
 > 用途：集中记录实验室与模型工具可复用的开源项目、专业软件、本地证据、许可边界、已落地落点和后续候选。后续新增参考源先入本表，再写逆向拆解文档。
 > 机器可读镜像：`open-source-registry.json`（来源、许可状态、候选落点与边界）；产品包不收录第三方源码、图片、音频、题库或专有素材。
@@ -75,6 +75,18 @@
 | 河南省职业教育公共服务平台《量筒的使用要点及实验操作》 | `读数规范-权威来源核对.md` | 公开 PDF，`http://zzdsj.jyt.henan.gov.cn/upload/01/2020/12/21/befec3cb3bc942b9ab5c45f741099b0a.pdf` | 量筒平视凹液面最低处；仰视读数偏小、俯视读数偏大；一次量取选最小规格；不能加热/作反应容器/配溶液 | 修正 `chem:bench` 步骤 2 旧错误；`cylinderLens()` 三视线示意；`TERMS['量筒读数']` | 已核对并落地 |
 | 台湾大学化学系教学网《量筒》 | `读数规范-权威来源核对.md` | 公开 PDF，`https://teaching.ch.ntu.edu.tw/gclab/wp-content/uploads/tech-%E9%87%8F%E7%AD%92.pdf` | 水溶液读凹液面底部、水银读凸液面最高点；量筒放水平桌面、视线与液面平齐 | `cylinderLens()` caption 与底部说明“汞读凸液面最高处” | 已核对并落地 |
 | 酸碱中和滴定读数误差分析（学科网 / 江苏省化学化工学会讲义） | `读数规范-权威来源核对.md` | 公开教学资料，`https://m.zxxk.com/soft/58744183.html`、`http://www.jsccn.com/web/upload/2022/05/07/16518842184414632gf.pdf` | 量筒与滴定管刻度方向相反导致误差方向相反；初读仰视末读俯视 → 结果偏小，反向偏大 | 复核 `TERMS['凹液面']` 分仪器表述与误差分析步骤 | 已核对并落地 |
+
+### 2.6 专项仿真实例与学习结构参考（v0.4）
+
+| 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| PhET Circuit Construction Kit: DC（模型 / 实现文档） | phet-source-v11/circuit-construction-kit-dc__doc_model.md；circuit-construction-kit-dc__implementation-notes.md；circuit-construction-kit-common__doc_model.md；circuit-construction-kit-common__implementation-notes.md | PhET 公开仿真；只参考模型文档，不复制源码或素材 | 改进节点分析 MNA + 基尔霍夫定律；理想电流表零电阻 / 理想电压表无穷大电阻；电池默认理想、可设内阻（最小 1e-4 Ω）；导线有电阻率（最小 1e-10 Ω·m）；生活化视图 / 原理图双视图；>15 A 短路火焰警告；暂停 / 单步分析 | phy:circuit：理想电表明示、>15 A 短路警告、内阻开关、单步快照候选；电磁学专题挂接 | 已观察待落地 |
+| PhET Balancing Chemical Equations（模型文档） | phet-source-v11/balanced-chemical-equations__doc_model.md | PhET 公开仿真；只参考模型文档，不复制源码或素材 | 每项同时存最小配平系数与用户系数；用户系数 = N × 最小系数且同一 N≥1 判平衡；N=1 判已配平且最简；N>1 判未约简；N=0 视觉为空但不是反应，必须排除 | chem:balance：三档判定（未配平 / 已配平未约简 / 已配平且最简）与 N=0 提示候选；无机专题易错 | 已观察待落地 |
+| PhET Build an Atom（模型 / 实现文档） | phet-source-v11/build-an-atom__doc_model.md；build-an-atom__implementation-notes.md | PhET 公开仿真；只参考模型文档，不复制源码或素材 | NumberAtom 只存粒子数 / ParticleAtom 含粒子实例；质子数决定元素；仅 10 个质子覆盖前两周期；电子先内层 2 再外层 8；可切换电子云模型；半衰期 >100 亿年判稳定，不稳定核不裂解 | 模型工具周期表 / 原子结构：点击元素呈现质子数、2/8 排布、常见化合物；后续电子云小开关；结构化学专题 | 已观察待落地 |
+| PhET Molecule Shapes（模型 / 实现文档） | phet-source-v11/molecule-shapes__doc_model.md；molecule-shapes__implementation-notes.md | PhET 公开仿真；只参考模型文档，不复制源码或素材 | 空间位数 = 成键数 + 孤对电子数；孤对电子先填且排斥更大；五配位三角双锥：径向 1–3 / 轴向 1–2；Model 视图为简化弹簧 + 斥力动画；Real 视图取 PubChem 最佳键角；每帧 SVD 回归最匹配理想构型 | 模型工具 VSEPR 2D 投影：孤对电子占位、键角标签、模型/实测双视图候选；结构化学专题 | 已观察待落地 |
+| PhET Gene Expression Essentials（模型 / 实现文档） | phet-source-v11/gene-expression-essentials__doc_model.md；gene-expression-essentials__implementation-notes.md | PhET 公开仿真；只参考模型文档，不复制源码或素材 | 简化边界：类原核、基因 <100 bp、核糖体预组装、不显示氨基酸/tRNA/折叠；AttachmentStateMachine：未附着 → 移向附着位 → 已附着；每个附着位单分子独占；多细胞屏用转录因子水平、聚合酶亲和力等参数产生表达差异 | 生物模型（DNA / 蛋白质 / 中心法则）：简化声明、单占位附着动画候选；遗传专题情境题 | 已观察待落地 |
+| LabXchange 虚拟实验笔记本 | 无本地快照（公开网页观察；URL 与结论记录于 专题2.0/逆向拆解-开源产品与实验方法-20261219.md） | 公开教学网站；只提炼流程结构，不转载页面素材 | 七段式记录本：Context → Materials → Predictions → Protocol → Results → Reflection → Summary；先预测后实验、结果与预测对照；文本难度 1–3 级；Restart step；步骤打勾只表示完成、不代表正确；实验设计 input → technique → output 链 | 实验室 v1.1.0 先预测交互（已落地）；教练深读七段式结构（候选） | 已观察并落地（先预测） |
+| OpenStax 教材章节结构 | 无本地快照（公开教材观察；Physics_-_WEB.pdf 与 biology-2e 章节结构） | 开放教材；只借鉴章节骨架，不搬运正文 | Introduction → 编号小节；每节列 Learning Objectives；Key Terms / Section Summary / Key Equations；Chapter Review / Test Prep | 专题 2.0 蓝图：核心问题（学习目标）→ 主线链 → 方法/公式 → 真题锚点 → 复盘 → 缺口 | 已观察并落地（设计） |
 
 ## 3. 已写逆向拆解文档
 
