@@ -65,7 +65,13 @@
           <div class="legend" id="modelLegend"></div>
         </div>
         <div class="model-bar" id="modelProjBar" style="margin-top:12px">
-          <button class="btn small primary" id="modelMode">球棍模型</button>
+          <div class="rep-switch" id="modelRepSwitch" role="group" aria-label="三维表示法">
+            <span class="rep-label">表示法</span>
+            <button class="btn small rep-btn primary on" data-rep="ball" aria-pressed="true" title="球棍模型 Ball-and-stick：看连接顺序与键角（快捷键 1）">球棍</button>
+            <button class="btn small rep-btn" data-rep="space" aria-pressed="false" title="比例模型 Space-filling：看原子相对大小与占位（快捷键 2）">比例</button>
+            <button class="btn small rep-btn" data-rep="stick" aria-pressed="false" title="棍状模型 Stick：看共价键骨架（快捷键 3）">棍状</button>
+            <button class="btn small rep-btn" data-rep="overlay" aria-pressed="false" title="叠层模型 Overlay：半透明比例模型 + 内部球棍（快捷键 4）">叠层</button>
+          </div>
           <button class="btn small" id="modelAngle">显示键角/键长</button>
           <button class="btn small" id="modelLone">显示孤对电子</button>
           <button class="btn small" id="modelPolar">显示电荷偏移</button>
@@ -74,7 +80,7 @@
           <label class="note" style="display:flex;align-items:center;gap:7px">缩放
             <input type="range" id="modelZoom" min="0.55" max="1.9" value="1" step="0.01" aria-label="模型缩放比例" style="width:110px">
           </label>
-        <p class="note" id="modelCanvasHint" style="margin:8px 0 0"><b>鼠标移入画布后</b>：滚轮缩放 · 拖动旋转 · 双击复位（鼠标移出画布，滚轮恢复页面滚动）；<b>键盘</b>：方向键旋转 · +/− 缩放 · 空格 自动旋转 · R 复位；<b>触屏</b>：双指捏合缩放 · 单指拖动旋转；物理 2.5D 电场模型可拖动探针读 E、φ、F、Ep。</p>
+        <p class="note" id="modelCanvasHint" style="margin:8px 0 0"><b>鼠标移入画布后</b>：滚轮缩放 · 拖动旋转 · 双击复位（鼠标移出画布，滚轮恢复页面滚动）；<b>键盘</b>：方向键旋转 · +/− 缩放 · 空格 自动旋转 · R 复位 · 1–4 切换表示法（球棍/比例/棍状/叠层）；<b>触屏</b>：双指捏合缩放 · 单指拖动旋转；物理 2.5D 电场模型可拖动探针读 E、φ、F、Ep。</p>
         </div>
         <div class="model-params" id="modelParams" hidden></div>
       </div>
@@ -86,6 +92,22 @@
         <div class="card soft" style="margin-top:14px">
           <h3>观察要点</h3>
           <p class="note" id="modelWatch" style="margin:0"></p>
+        </div>
+        <div class="card soft rep-explain" id="repExplainCard" style="margin-top:12px">
+          <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">表示法讲堂</h3><span class="pill" id="repExplainTitle">球棍模型</span></div>
+          <p class="note" id="repExplainText" style="margin:0"></p>
+          <div class="rep-focus-limit">
+            <div><b>看什么</b><span id="repFocus"></span></div>
+            <div><b>局限 / 易错</b><span id="repLimit"></span></div>
+          </div>
+          <div class="rep-table" id="repCompare" role="table" aria-label="四种三维表示法对照">
+            <div class="rep-row rep-head" role="row"><span>表示法</span><span>突出</span><span>局限</span></div>
+            <div class="rep-row" data-rep="ball" role="row"><b>球棍 Ball-and-stick</b><span>连接顺序、键角、构型</span><span>球大小非真实半径</span></div>
+            <div class="rep-row" data-rep="space" role="row"><b>比例 Space-filling</b><span>原子相对大小、占位外形</span><span>遮挡键与键角</span></div>
+            <div class="rep-row" data-rep="stick" role="row"><b>棍状 Stick</b><span>共价键骨架、环与支链</span><span>不表示原子体积</span></div>
+            <div class="rep-row" data-rep="overlay" role="row"><b>叠层 Overlay</b><span>占位与内部骨架对应</span><span>半透明仅为示意</span></div>
+          </div>
+          <p class="note rep-more" id="repMore" style="margin:8px 0 0">其他表示：<b>结构式 / 结构简式</b>看连接顺序，<b>电子式</b>看最外层电子与孤对，<b>晶体</b>看晶格重复排列；三维表示法侧重空间构型与原子相对大小，不能互相替代。</p>
         </div>
         <div class="card soft" style="margin-top:12px">
           <h3>学术术语 · Bilingual Terms</h3>

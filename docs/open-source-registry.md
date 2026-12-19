@@ -1,4 +1,4 @@
-# 开源项目 · 专业软件 · 逆向成果注册表（v0.7）
+# 开源项目 · 专业软件 · 逆向成果注册表（v0.8）
 
 > 用途：集中记录实验室与模型工具可复用的开源项目、专业软件、本地证据、许可边界、已落地落点和后续候选。后续新增参考源先入本表，再写逆向拆解文档。
 > 机器可读镜像：`open-source-registry.json`（来源、许可状态、候选落点与边界）；产品包不收录第三方源码、图片、音频、题库或专有素材。
@@ -32,7 +32,7 @@
 | PhET Reactants, Products and Leftovers | `phet-reactants-products-leftovers.html`，2,905,635 B；`gh-phet-rpl-README.md` | 旧仓库归档说明 | 反应前 / 后对照、剩余物与生成物、分子计数、生活类比帮助理解限量反应 | `chem-limit.js`：4 组反应、`n/系数` 判限量、反应前后粒子条、过量 / 剩余 / 质量守恒校验 | 已观察并落地 |
 | PhET Acid-Base Solutions | `phet-acid-base-solutions.html`，4,682,720 B | 单页面快照；行为参考 | 烧杯可视化、pH 计、浓度滑块、稀释 / 中和反馈 | `chem-titration.js`：实时 pH / 颜色 / 曲线、5 mL / 1 mL / 半滴、终点判定与误差提示 | 已观察并落地 |
 | PhET Balancing Chemical Equations | `phet-balancing-chemical-equations.html`，3,141,234 B | 单页面快照；行为参考 | 天平倾斜表达配平、分子计数、最简整数比反馈 | `chem-balance.js`：天平倾斜、原子计数、一键配平、练习记录 | 已观察并落地 |
-| PhET Build a Molecule | `phet-build-a-molecule.html`，8,799,212 B | 单页面快照；行为参考 | 原子架拖拽、拼分子、自动判定分子式 | `model-builder.js`：原子托盘、10 个目标分子、组成匹配后联动三维模型 | 已观察并落地 |
+| PhET Build a Molecule | `phet-build-a-molecule.html`，8,799,212 B | 单页面快照；行为参考 | 原子架拖拽、拼分子、自动判定分子式；3D 视图 Space Filling / Ball and Stick 切换、分子名称与多表征关联 | `model-builder.js`：原子托盘、10 个目标分子、组成匹配后联动三维模型；v1.5.0 借鉴 3D 视图切换，落地四种三维表示法 + 表示法讲堂 | 已观察并落地（v1.5.0 表示法） |
 | PhET Molecule Shapes | `phet-molecule-shapes.html`，4,113,954 B；`molecule-shapes/` 目录含 README 与 `doc/` | 旧仓库 `https://github.com/phetsims/molecule-shapes.git`，已归档说明；文档记录 VSEPR / 电子域 / 孤对电子交互 | 通用模型与真实分子并置、电子域决定构型、形状名称即时反馈、低图形质量降级 | 模型工具：`geometry`、`polarity`、`lonePairs`、电子域字段与孤对电子开关 | 已观察并落地 |
 | PhET Molarity | `phet-molarity.html`，3,476,128 B；`phet-source/molarity__doc_model.md`、`molarity__doc_implementation-notes.md`、`molarity__README.md` | `phetsims/molarity` 公开仓库文档 + 官方单页快照；只参考不复制 | 浓度模型 `M = min(饱和浓度, n/V)`；超过饱和生成沉淀 `n(沉淀)=n/V−饱和浓度`；粒子数按 `particlesPerMole` 放大；可访问性描述器（PDOM + aria-live）与模型属性分离 | v0.9.9 登记为 `chem:bench` 后续“饱和 / 析出”定量模型候选（现为定性演示，不强行套公式）；`aria-live` 放大镜字幕候选 | 已观察待落地 |
 | PhET States of Matter / Under Pressure | `phet-states-of-matter.html`，2,955,600 B；`phet-under-pressure.html`，1,664,467 B | 官方单页快照；本版仅留存，未拆解源码 | 粒子分布、物态变化、气体压强与温度 / 体积联动 | 模型工具后续“粒子分布 / 气体压强”候选 | 已留存待观察 |
@@ -48,7 +48,7 @@
 | 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | ChemCollective Virtual Lab | `chemcollective-vlab.html`，34,415 B；`chemcollective-vlab-2.html`，12,102 B | 免费在线教学虚拟实验室；非可嵌入运行库；仅公开页面行为参考 | 药品库 / 试剂架、烧杯量筒、取液倒液混合、物种列表、实时现象、任务引导 | `chem-bench`：7 种试剂、1–20 mL 体积滑块、4 组反应、稀释、微粒列表、现象 / 方程式 / 记录表 | 外壳已观察；内部操作手势仍待普通浏览器复核 |
-| 3Dmol.js | `3dmol-min.js`，513,481 B | 文件头提示许可证见 `3Dmol-min.js.LICENSE.txt`；本地未保留该许可证文本，引入前必须补核。文档记录为 BSD-3-Clause | WebGL 分子 / 晶体渲染：球棍、棍式、空间填充、表面、标签、hover 拾取、旋转 / 缩放 | 暂未引入；当前模型层为离线 Canvas 2D 投影。后续大分子 / 晶胞模型可评估 | 候选待核验 |
+| 3Dmol.js | `3dmol-min.js`，513,481 B | 文件头提示许可证见 `3Dmol-min.js.LICENSE.txt`；本地未保留该许可证文本，引入前必须补核。文档记录为 BSD-3-Clause | WebGL 分子 / 晶体渲染：球棍、棍式、空间填充、表面、标签、hover 拾取、旋转 / 缩放 | v1.5.0 借鉴 styles 分类（sphere/stick/line/cartoon/surface）与标签思路，落地离线 Canvas 球棍/比例/棍状/叠层四表示法与表示法讲堂；WebGL 库本身未引入，后续大分子 / 晶胞模型可评估 | 已观察并部分落地（v1.5.0 多表征） |
 | Kekule.js | `kekule.js`，33,250 B | 本地为 loader，未检出许可证头；许可需到官方仓库 / 包元数据补核。文档记录为 MIT | 2D 分子结构显示 / 编辑、文件读写、结构比较、芳香性判断 | 暂未引入；后续“画结构式 → 看 3D”候选 | 候选待核验 |
 
 ### 2.4 电场可视化与 2.5D 投影参考（v0.9.1）
@@ -94,6 +94,17 @@
 | --- | --- | --- | --- | --- | --- |
 | dsh-chem（DSH 化学绘图插件） | 无本地快照（公开仓库 README、docs/UI-SPEC.md、docs/ELEMENT-UX.md 观察） | MIT；只借鉴交互与信息架构，不复制代码/词表/文档正文 | SMILES 作为确定结构输入；命名四段 + 名称回读比 InChIKey；满价原子拒绝加键并解释原因；原子卡片 → 编辑器 → 元素选择器三层交互；380px 窄栏优先、100ms 三态反馈、失败给“为什么 + 怎么办”；17 工具常驻约 3.4k token 的成本提示 | v1.2.0 模型结构卡（已落地）；v1.3.0 模型摘要条、结构/名称直达（本地别名表，未命中不猜测）、拼分子价键自检（已落地）；v1.4.0 全局 Ctrl+K 命令面板（页面/模型/反应/元素/实验卡，本地最近访问，实验卡 #exp-<id> 深链）；候选：完整 IUPAC 命名回读、模型摘要问题数、命令别名与最近排序 | 已观察并落地（v1.4.0 命令面板） |
 
+### 2.8 分子多表征与表示法讲堂参考（v1.5.0）
+
+| 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| NGL Viewer | 无本地快照（公开 API Manual 与 Bioinformatics 2018 34(21):3755 论文观察） | 需核对 LICENSE；仅借鉴公开表示法分类与元素着色，不复制代码/素材 | spacefill / ball+stick / licorice / line / point；按元素着色与半径调节；电子密度 / 静电势体渲染（候选）；晶体晶胞 / 生物组装实例化（候选） | v1.5.0 落地 Canvas 2D 球棍 / 比例 / 棍状 / 半透明叠层四表示法与表示法讲堂；体渲染与晶胞暂不引入 | 已观察并部分落地（v1.5.0） |
+| Mol* / MolViewSpec | 无本地快照（公开文档观察） | 需核对 LICENSE；仅借鉴公开表示法分类与多 component 信息架构，不复制代码/素材 | 多 component 独立表示（蛋白 cartoon + 配体 ball-and-stick）；cartoon/backbone/ball_and_stick/line/spacefill/surface/putty；color/focus | v1.5.0 借鉴“同一对象多表示、聚焦当前表示”的信息架构用于四表示法切换与对照讲堂；大分子分层表示候选 | 已观察待评估（大分子分层表示候选） |
+| Avogadro（Display Types） | Display Types 文档与 J Cheminform 2012, 4:17 公开论文观察 | Avogadro 2 文档记录 BSD-3-Clause；旧版 GPLv2；引入前必须核许可证，只借鉴交互与表示法分类 | wireframe / stick / ball-and-stick / Van der Waals(CPK) / 透明 Van der Waals + stick 叠层；另有 dipole/label/surface/orbital/hbond/axes | v1.5.0 直接落地棍状模型、叠层模型（半透明比例球 + 内部球棍）与“占位 ↔ 骨架”对照讲解；仍只作离线建模与核对 | 已观察并部分落地（v1.5.0 表示法） |
+| CineMol | 无本地快照（Journal of Cheminformatics 2024 论文观察） | 需核对论文/代码许可证；仅借鉴样式枚举与 SVG 导出思路 | SpaceFilling / BallAndStick / Tube / Wireframe 样式枚举；Cartoon / Glossy 外观分级；SVG 导出 | v1.5.0 借鉴样式枚举与外观/样式分离：表示法只改几何、不改元素配色；SVG 导出候选 | 已观察待评估 |
+| Jmol / JSmol 表示法指南（Biomodel / UW-Eau Claire / CLU） | 无本地快照（公开教学页观察） | 公开教学说明；仅借鉴术语与用途/局限表述，不复制图片/代码 | wireframe / sticks / ball-and-stick / spacefill(CPK) / backbone / trace / ribbon 区分；球棍不反映真实大小与形状、比例模型难看清结构；CPK 配色 | v1.5.0 表示法讲堂的术语、看什么/局限口径按公开教学说明改写为高中口径；不复制图片 | 已观察并落地（v1.5.0 讲堂） |
+| TeachEngineering「Modeling Molecules」 | 无本地快照（公开教学活动观察） | 公开教学活动说明；仅借鉴教学对照框架 | 同一分子比较 VSEPR / space-filling / ball-and-stick；每种模型的 benefits / limitations；配合 Lewis 点结构 | v1.5.0 表示法讲堂采用“突出 / 局限 / 易错”对照与“二维表示不能替代三维表示”说明 | 已观察并落地（v1.5.0 讲堂） |
+
 ## 3. 已写逆向拆解文档
 
 | 文档 | 覆盖来源 | 位置 |
@@ -105,8 +116,8 @@
 | `逆向拆解-v0.9.9-读数放大镜与开源参考.md` | 读数规范核对（量筒/滴定管/容量瓶）；PhET Molarity 模型、PhET Projectile Motion 文档、PhET States of Matter / Under Pressure 快照；Tracker TapeMeasure/Ruler 源码模式；量筒放大镜落地 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 | `读数规范速查.md` | 学生/教师可查的量筒、滴定管、容量瓶读数规范与误差方向表 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 | `逆向拆解-v1.0.0-多轨迹对照与交互读数.md` | 平抛多轨迹对照（PhET 模型文档落地：5 条上限、参数签名去重、清空/列表）；量筒放大镜视线滑块与视差计算公式 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
-
 | `逆向拆解-dsh-chem-化学结构输入与面板交互-20261219.md` | dsh-chem：SMILES 结构输入、命名回读、价键拒绝、三层原子交互、窄栏优先；v1.2.0 落地结构卡，v1.3.0 落地摘要条 / 结构直达 / 拼分子价键自检，v1.4.0 落地 Ctrl+K 命令面板 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
+| `逆向拆解-分子多表征与表示法讲堂-20261219.md` | NGL / 3Dmol.js / Mol* / Avogadro / CineMol / Jmol 指南 / PhET Build a Molecule / TeachEngineering；v1.5.0 四表示法切换与表示法讲堂 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
 
 ## 4. 后续候选库与软件（未全部留存源码）
 
@@ -117,12 +128,12 @@
 | Three.js | WebGL 三维场景、晶胞框、配位多面体、超胞、晶体标签 | 文档记录 MIT；引入前补许可证与体积 | 模型工具 3D 层、晶体实验台 | 3Dmol.js 不擅长的自定义几何可用它补足 |
 | cannon-es | 2D / 3D 刚体物理、碰撞、弹簧约束 | 文档记录 MIT；待核 | 力学进阶台、弹簧 / 碰撞演示 | 当前力学台为自写运动学模型 |
 | Matter.js | 轻量 2D 物理沙盒 | 文档记录 MIT；待核 | 2D 碰撞、杠杆、滑轮备选 | 只作轻量 2D 备选 |
-| NGL Viewer | 大型生物大分子 / 轨迹可视化 | 文档记录 MIT；待核 | 生物大分子高级模型 | 高中小分子当前用不上其体量 |
-| Mol* | 现代 Web 大分子查看器 | 文档记录 MIT；待核 | 未来大分子查看 / 结构选择 | React / 类型依赖较重，首期不引入 |
+| NGL Viewer | 大型生物大分子 / 轨迹可视化 | 文档记录 MIT；待核 | 生物大分子高级模型 | v1.5.0 已借鉴其表示法分类；运行时本身未引入 |
+| Mol* | 现代 Web 大分子查看器 | 文档记录 MIT；待核 | 未来大分子查看 / 结构选择 | v1.5.0 借鉴多表示信息架构；React / 类型依赖较重，首期不引入 |
 | RDKit | SMILES 解析、构象、子结构、描述符 | 文档记录 BSD；待核 | 离线分子数据生产 / 校验 | 只进离线管线，不进浏览器运行时 |
 | Open Babel | 分子格式转换、结构分析 | 文档记录 GPLv2；待核 | 离线 SDF / XYZ / CIF 转 JSON | GPL 工具不链入分发产品 |
-| Avogadro | 分子 / 晶体 / 生物分子建模 | Avogadro 2 文档记录 BSD-3-Clause；旧版 GPLv2；待核 | 离线搭结构、导坐标、核对键长键角 | 只作离线建模与核对 |
-| Jmol / JSmol | 分子 / 晶体查看、脚本、多语言 | 文档记录 LGPL；待核 | 晶体 / 材料查看备选 | 体积与脚本体系偏重 |
+| Avogadro | 分子 / 晶体 / 生物分子建模 | Avogadro 2 文档记录 BSD-3-Clause；旧版 GPLv2；待核 | 离线搭结构、导坐标、核对键长键角 | v1.5.0 已借鉴 Display Types 的棍状/叠层表示法；仍只作离线建模与核对 |
+| Jmol / JSmol | 分子 / 晶体查看、脚本、多语言 | 文档记录 LGPL；待核 | 晶体 / 材料查看备选 | v1.5.0 已借鉴其表示法术语与局限说明；体积与脚本体系偏重，不引入 |
 
 ### 4.2 专业软件 / 离线校验参考
 

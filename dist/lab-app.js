@@ -1104,6 +1104,31 @@
     var model={
       key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', showAngle:false, showLone:false, showPolar:false, spin:false, drag:false, lx:0, ly:0, raf:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
     };
+    var REP_INFO={
+      ball:{short:'球棍模型',title:'球棍模型 · Ball-and-stick',text:'用小球表示原子、短棍表示共价键（双键画两根棍、三键画三根棍）；原子不按真实半径比例绘制。',focus:'原子间连接顺序、键角与空间构型（V 形、直线形、正四面体形、平面三角形等）。',limit:'小球大小不代表真实原子半径，不能据此比较原子大小或分子体积；多个原子重叠时容易遮挡。'},
+      space:{short:'比例模型',title:'比例模型 · Space-filling (CPK)',text:'按范德华半径把每个原子画成彼此重叠的球，球与球的交叠反映原子实际占据的空间范围。',focus:'原子相对大小、分子真实占位与整体外形轮廓；比较 H、C、O 等原子在空间中的占比。',limit:'球互相遮挡，化学键和键角不易看清；球半径来自范德华半径（不是电子云边界），颜色只表示元素种类。'},
+      stick:{short:'棍状模型',title:'棍状模型 · Stick / licorice',text:'保留共价键骨架：用粗棍表示键，并按两端元素着色；原子只保留小端点与元素符号。',focus:'共价键骨架、成键方向、键角、环与支链的连接方式；适合看有机物的碳骨架。',limit:'不表示原子体积和真实占位，不能用于比较原子大小；H 原子在很多软件中会被省略，本页保留端点符号。'},
+      overlay:{short:'叠层模型',title:'叠层模型 · Translucent overlay',text:'外层是半透明的比例模型（按范德华半径的球），内部叠加球棍模型（小球 + 短棍），把“占位”和“成键骨架”放在同一视角下对照。',focus:'外层真实占位与内部共价骨架如何对应；理解“同一个分子，两种表示法各看什么”。',limit:'半透明球只是教学示意，不是电子云或真实边界；内外层重叠处需旋转模型才能看清成键方向。'}
+    };
+    function syncRepUI(){
+      var m=models[model.key], sw=$('#modelRepSwitch'), card=$('#repExplainCard');
+      var molecular=!m.custom;
+      if(sw) sw.hidden=!molecular;
+      if(card) card.hidden=!molecular;
+      if(!molecular) return;
+      if(!REP_INFO[model.mode]) model.mode='ball';
+      $$('#modelRepSwitch .rep-btn').forEach(function(b){
+        var on=b.dataset.rep===model.mode;
+        b.classList.toggle('on',on); b.classList.toggle('primary',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      var info=REP_INFO[model.mode];
+      if($('#repExplainTitle')) $('#repExplainTitle').textContent=info.title;
+      if($('#repExplainText')) $('#repExplainText').textContent=info.text;
+      if($('#repFocus')) $('#repFocus').textContent=info.focus;
+      if($('#repLimit')) $('#repLimit').textContent=info.limit;
+      $$('#repCompare .rep-row[data-rep]').forEach(function(r){ r.classList.toggle('on',r.dataset.rep===model.mode); });
+    }
     var mCanvas=$('#modelCanvas'), mCtx=mCanvas.getContext('2d');
     function visibleModels(){
       return Object.keys(models).filter(function(k){ return model.group==='all' || models[k].group===model.group; });
@@ -1115,12 +1140,12 @@
       }).join('');
     }
     function setModel(k){
-      model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.mode='ball'; model.showAngle=false; model.showLone=false; model.showPolar=false;
+      model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.showAngle=false; model.showLone=false; model.showPolar=false;
+      if(!REP_INFO[model.mode]) model.mode='ball';
       model.params={}; model.probe=models[k].probe?models[k].probe.slice():null;
       model.srx=models[k].srx!==undefined?models[k].srx:0; model.sry=models[k].sry!==undefined?models[k].sry:0;
       if(model.spin){ model.spin=false; $('#modelSpin').classList.remove('primary'); cancelAnimationFrame(model.raf); }
       $('#modelZoom').value='1';
-      $('#modelMode').textContent='球棍模型';
       $('#modelAngle').textContent='显示键角/键长';
       $('#modelLone').textContent='显示孤对电子';
       if($('#modelPolar')) $('#modelPolar').textContent='显示电荷偏移';
@@ -1288,6 +1313,7 @@
       $('#modelAngle').disabled=!(m.angle||m.length);
       $('#modelLone').disabled=!(m.lonePairs&&m.lonePairs.length);
       $('#modelProjBar').style.display=m.custom?'none':'flex';
+      syncRepUI();
       var ph=$('#modelParams');
       if(m.params&&m.params.length){
         ph.innerHTML=m.params.map(function(p){
@@ -1487,6 +1513,23 @@ function sceneGeom(w,h){
       gr.addColorStop(0,hi||'#ffffff'); gr.addColorStop(0.28,color); gr.addColorStop(1,'#16202e');
       ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=1; ctx.stroke();
+    }
+    function hexA(hex,a){
+      var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+      return 'rgba('+r+','+g+','+b+','+a+')';
+    }
+    function drawGhost(ctx,x,y,r,color){
+      var gr=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);
+      gr.addColorStop(0,'rgba(255,255,255,.42)');
+      gr.addColorStop(0.36,hexA(color,.3));
+      gr.addColorStop(1,hexA(color,.1));
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=1; ctx.stroke();
+    }
+    function labelInk(hex){
+      var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+      var lum=0.299*r+0.587*g+0.114*b;
+      return lum<128?'rgba(245,250,255,.96)':'rgba(13,17,23,.88)';
     }
     function drawArrow3D(ctx,g,p0,p1,color,width,label,headS,offX,offY){
       var a=g.proj(p0[0],p0[1],p0[2]), b=g.proj(p1[0],p1[1],p1[2]);
@@ -1738,6 +1781,7 @@ function sceneGeom(w,h){
       if(m.custom==='cap'){ drawCap(ctx,w,h); return; }
       if(m.custom==='deflect'){ drawDeflect(ctx,w,h); return; }
       if(m.custom==='mito'){ drawMito(ctx,w,h); return; }
+      var mode=REP_INFO[model.mode]?model.mode:'ball';
       var cx=w/2, cy=h/2, d=7.5;
       var scale=Math.min(w,h)/4.4*model.zoom;
       var projected=atoms.map(function(a){
@@ -1745,39 +1789,84 @@ function sceneGeom(w,h){
         var f=d/(d-r[2]*0.45);
         return {x:cx+r[0]*scale*f, y:cy-r[1]*scale*f, z:r[2], e:a.e, f:f};
       });
+      function frontR(p,cfg){
+        if(mode==='space') return Math.max(10,cfg.size*1.35*scale*0.62*p.f);
+        if(mode==='stick') return m.key==='nacl'?Math.max(7,cfg.r*scale*0.62*p.f):Math.max(5,7*model.zoom*p.f);
+        return Math.max(7,cfg.r*scale*0.62*p.f);
+      }
+      /* 原子：按 z 排序，远处先画 */
+      var order=projected.map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return a.p.z-b.p.z});
+      /* 叠层模型：先铺半透明比例球（范德华半径占位） */
+      if(mode==='overlay'){
+        order.forEach(function(o){
+          var p=o.p, cfg=ATOM[p.e], rad=Math.max(10,cfg.size*1.35*scale*0.62*p.f);
+          drawGhost(ctx,p.x,p.y,rad,cfg.c);
+        });
+      }
       /* 键 */
       bonds.forEach(function(b){
         var p=projected[b[0]], q=projected[b[1]], type=b[2];
-        var bothSpace=false;
+        var avgF=(p.f+q.f)/2;
         if(type==='i'){
-          ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(224,168,79,.75)'; ctx.lineWidth=2.2;
+          ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(224,168,79,.75)'; ctx.lineWidth=mode==='stick'?2.6:2.2;
           ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke(); ctx.restore();
-        }else{
-          ctx.strokeStyle='rgba(190,205,220,.75)'; ctx.lineWidth=Math.max(4,7*model.zoom*((p.f+q.f)/2));
-          if(model.mode==='ball'){ ctx.lineWidth=Math.max(3,4.5*model.zoom*((p.f+q.f)/2)); }
-          ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+          return;
+        }
+        if(mode==='stick'){
+          var cp=ATOM[p.e], cq=ATOM[q.e];
+          var bw=Math.max(5.5,9.5*model.zoom*avgF);
+          var grad=ctx.createLinearGradient(p.x,p.y,q.x,q.y);
+          grad.addColorStop(0,shade(cp.c,8)); grad.addColorStop(0.5,shade(cp.c,22));
+          grad.addColorStop(0.5,shade(cq.c,22)); grad.addColorStop(1,shade(cq.c,8));
+          ctx.save(); ctx.strokeStyle=grad; ctx.lineCap='round';
           if(type==='d'||type==='t'){
-            ctx.strokeStyle='rgba(230,237,243,.9)'; ctx.lineWidth=2;
             var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1;
-            var gap=type==='t'?5.5:4.5;
-            var ox=-dy/len*gap, oy=dx/len*gap;
-            ctx.beginPath(); ctx.moveTo(p.x+ox,p.y+oy); ctx.lineTo(q.x+ox,q.y+oy);
-            ctx.moveTo(p.x-ox,p.y-oy); ctx.lineTo(q.x-ox,q.y-oy); ctx.stroke();
+            var ux=-dy/len, uy=dx/len;
+            var offs=type==='t'?[-bw*0.42,0,bw*0.42]:[-bw*0.28,bw*0.28];
+            var subW=type==='t'?Math.max(2.4,bw*0.4):Math.max(2.8,bw*0.46);
+            ctx.lineWidth=subW;
+            offs.forEach(function(off){
+              var ox=ux*off, oy=uy*off;
+              ctx.beginPath(); ctx.moveTo(p.x+ox,p.y+oy); ctx.lineTo(q.x+ox,q.y+oy); ctx.stroke();
+            });
+          }else{
+            ctx.lineWidth=bw;
+            ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
           }
+          ctx.restore();
+          return;
+        }
+        ctx.strokeStyle='rgba(190,205,220,.75)'; ctx.lineWidth=Math.max(4,7*model.zoom*avgF);
+        if(mode==='ball'||mode==='overlay'){ ctx.lineWidth=Math.max(3,4.5*model.zoom*avgF); }
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+        if(type==='d'||type==='t'){
+          ctx.strokeStyle='rgba(230,237,243,.9)'; ctx.lineWidth=2;
+          var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1;
+          var gap=type==='t'?5.5:4.5;
+          var ox=-dy/len*gap, oy=dx/len*gap;
+          ctx.beginPath(); ctx.moveTo(p.x+ox,p.y+oy); ctx.lineTo(q.x+ox,q.y+oy);
+          ctx.moveTo(p.x-ox,p.y-oy); ctx.lineTo(q.x-ox,q.y-oy); ctx.stroke();
         }
       });
-      /* 原子：按 z 排序，远处先画 */
-      var order=projected.map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return a.p.z-b.p.z});
+      /* 前景原子：球棍球 / 比例球 / 叠层内部小球 / 棍状端点 */
       order.forEach(function(o){
-        var p=o.p, cfg=ATOM[p.e];
-        var rad=(model.mode==='space'?cfg.size*1.35:cfg.r)*scale*0.62*p.f;
-        rad=Math.max(model.mode==='space'?10:7,rad);
+        var p=o.p, cfg=ATOM[p.e], rad=frontR(p,cfg);
+        if(mode==='stick'){
+          ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,Math.PI*2);
+          ctx.fillStyle=cfg.c; ctx.fill();
+          ctx.strokeStyle='rgba(255,255,255,.42)'; ctx.lineWidth=1.2; ctx.stroke();
+          ctx.fillStyle=labelInk(cfg.c);
+          ctx.font='bold '+Math.max(8,Math.min(11,rad*1.45))+'px Consolas,monospace';
+          ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(cfg.label,p.x,p.y+0.5);
+          ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+          return;
+        }
         var g=ctx.createRadialGradient(p.x-rad*.35,p.y-rad*.4,rad*.15,p.x,p.y,rad);
         g.addColorStop(0,'#ffffff'); g.addColorStop(.25,cfg.c); g.addColorStop(1,shade(cfg.c,-42));
         ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
         ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1; ctx.stroke();
-        if(model.mode!=='space' || model.key==='nacl'){
-          ctx.fillStyle='rgba(13,17,23,.82)'; ctx.font='bold '+Math.max(9,Math.min(13,rad*.9))+'px Consolas,monospace';
+        if(mode!=='space' || model.key==='nacl'){
+          ctx.fillStyle=labelInk(cfg.c); ctx.font='bold '+Math.max(9,Math.min(13,rad*.9))+'px Consolas,monospace';
           ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(cfg.label,p.x,p.y+0.5);
           ctx.textAlign='left'; ctx.textBaseline='alphabetic';
         }
@@ -1820,7 +1909,7 @@ function sceneGeom(w,h){
             var dx=q.x-p.x, dy=q.y-p.y, len=Math.hypot(dx,dy)||1;
             var ux=dx/len, uy=dy/len, nx=-uy*8, ny=ux*8;
             var cfgP=ATOM[p.e], cfgQ=ATOM[q.e];
-            var rp=Math.max(8,(model.mode==='space'?cfgP.size*1.35:cfgP.r)*scale*0.62*p.f), rq=Math.max(8,(model.mode==='space'?cfgQ.size*1.35:cfgQ.r)*scale*0.62*q.f);
+            var rp=Math.max(4,frontR(p,cfgP)), rq=Math.max(4,frontR(q,cfgQ));
             var sx=p.x+ux*(rp+4)+nx, sy=p.y+uy*(rp+4)+ny, ex=q.x-ux*(rq+6)+nx, ey=q.y-uy*(rq+6)+ny;
             if(Math.hypot(ex-sx,ey-sy)<9) return;
             ctx.strokeStyle='rgba(255,207,122,.92)'; ctx.fillStyle='rgba(255,207,122,.95)'; ctx.lineWidth=1.8;
@@ -1831,7 +1920,7 @@ function sceneGeom(w,h){
         if(pol){
           Object.keys(pol.score).forEach(function(i){
             var idx=Number(i), s=pol.score[i], p=projected[idx], cfg=ATOM[p.e];
-            var rad=Math.max(model.mode==='space'?10:7,(model.mode==='space'?cfg.size*1.35:cfg.r)*scale*0.62*p.f);
+            var rad=frontR(p,cfg);
             var txt=s>0?'δ−':'δ+', ly=p.y-rad-10;
             ctx.font='bold 12px Consolas,"Microsoft YaHei"'; var tw=ctx.measureText(txt).width+9;
             ctx.fillStyle='rgba(10,14,20,.84)'; ctx.beginPath(); ctx.roundRect(p.x-tw/2,ly-11,tw,15,5); ctx.fill();
@@ -1843,7 +1932,7 @@ function sceneGeom(w,h){
       }
       /* 底部提示 */
       ctx.fillStyle='rgba(139,155,176,.8)'; ctx.font='12px "Microsoft YaHei"';
-      ctx.fillText('拖动旋转 · 滚轮缩放 · 当前：'+m.name,14,20);
+      ctx.fillText('拖动旋转 · 滚轮缩放 · 当前：'+m.name+' · '+REP_INFO[mode].short,14,20);
     }
     function shade(hex,p){
       var n=parseInt(hex.slice(1),16), r=(n>>16)+p, g=((n>>8)&255)+p, b=(n&255)+p;
@@ -1864,9 +1953,12 @@ function sceneGeom(w,h){
     $('#modelChips').addEventListener('click',function(e){
       var b=e.target.closest('.model-chip'); if(!b) return; setModel(b.dataset.key);
     });
-    $('#modelMode').addEventListener('click',function(){
-      model.mode=model.mode==='ball'?'space':'ball';
-      $('#modelMode').textContent=model.mode==='ball'?'球棍模型':'比例模型';
+    $('#modelRepSwitch').addEventListener('click',function(e){
+      var b=e.target.closest('.rep-btn'); if(!b) return;
+      var rep=b.dataset.rep;
+      if(!REP_INFO[rep] || rep===model.mode) return;
+      model.mode=rep;
+      syncRepUI();
       drawModel();
     });
     $('#modelAngle').addEventListener('click',function(){
@@ -1922,6 +2014,13 @@ function sceneGeom(w,h){
       else if(e.key==='-'||e.key==='_'){ model.zoom=Math.max(.55,model.zoom-0.08); $('#modelZoom').value=String(model.zoom); }
       else if(e.key===' '){ $('#modelSpin').click(); }
       else if(e.key==='r'||e.key==='R'){ resetView(); }
+      else if(e.key>='1' && e.key<='4'){
+        if(!mk.custom){
+          var reps=['ball','space','stick','overlay'];
+          var nextRep=reps[Number(e.key)-1];
+          if(nextRep && nextRep!==model.mode){ model.mode=nextRep; syncRepUI(); }
+        }
+      }
       else { handled=false; }
       if(handled){ e.preventDefault(); if(e.key!==' ' && e.key!=='r' && e.key!=='R') drawModel(); }
     });

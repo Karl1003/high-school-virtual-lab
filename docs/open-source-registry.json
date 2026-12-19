@@ -111,9 +111,11 @@
       "reusableCapabilities": [
         "原子架拖拽",
         "拼分子",
-        "自动判定分子式"
+        "自动判定分子式",
+        "Space Filling / Ball and Stick 切换",
+        "分子名称与多表征关联"
       ],
-      "landing": "model-builder.js：原子托盘、10 个目标分子、组成匹配后联动三维模型",
+      "landing": "model-builder.js：原子托盘、10 个目标分子、组成匹配后联动三维模型；v1.5.0 借鉴 3D 视图 Space Filling / Ball and Stick 切换与多表征关联，落地四种三维表示法 + 表示法讲堂",
       "status": "landed"
     },
     {
@@ -184,10 +186,12 @@
         "球棍/棍式/空间填充/表面",
         "标签",
         "hover 拾取",
-        "旋转缩放"
+        "旋转缩放",
+        "球棍/棍状/空间填充/线框分类",
+        "标签与样式分离"
       ],
-      "landing": "Not bundled; current model layer is offline Canvas 2D projection",
-      "status": "candidate"
+      "landing": "v1.5.0 借鉴 styles 分类（sphere/stick/line/cartoon/surface）与标签思路，落地离线 Canvas 球棍/比例/棍状/叠层四表示法与表示法讲堂；WebGL 库本身未引入",
+      "status": "已观察并部分落地（v1.5.0 多表征）"
     },
     {
       "source": "Kekule.js",
@@ -299,10 +303,12 @@
       "reusableCapabilities": [
         "分子/晶体/生物分子建模",
         "坐标导出",
-        "键长键角核对"
+        "键长键角核对",
+        "透明范德华球 + 棍叠层",
+        "wireframe/stick/ball-and-stick/CPK 分类"
       ],
-      "landing": "Offline structure construction and verification",
-      "status": "candidate"
+      "landing": "v1.5.0 借鉴 Display Types 的 wireframe/stick/ball-and-stick/Van der Waals/透明 Van der Waals + stick 叠层，落地棍状、叠层与表示法讲堂；仍只作离线建模与核对，不引入运行时",
+      "status": "已观察并部分落地（v1.5.0 表示法）"
     },
     {
       "source": "oPhysics Electric Field & Potential (em4)",
@@ -669,6 +675,87 @@
       ],
       "landing": "v1.2.0 已落地模型结构卡（分子式 / 相对分子质量 / SMILES 可复制）；v1.3.0 已落地模型摘要条、结构/名称直达（本地 20 模型别名表，命中/未收录状态，未命中不猜测）与拼分子价键自检（托盘显示价键数、奇数价键提示、满额/非目标原子拒绝并说明原因与改法，NaCl 走离子键 1:1 分支）；v1.4.0 已落地全局 Ctrl+K 命令面板（页面 / 模型 / 反应 / 元素 / 实验卡，本地最近访问，实验卡 #exp-<id> 深链）；候选：完整 IUPAC 命名回读、模型摘要问题数、命令别名与最近排序",
       "status": "已观察并落地（v1.4.0 命令面板）"
+    },
+    {
+      "source": "NGL Viewer",
+      "category": "rendering-library",
+      "url": "http://nglviewer.org/ngl/api/manual/",
+      "localEvidence": "无本地快照（公开 API Manual 与 Bioinformatics 2018 34(21):3755 论文观察）",
+      "license": "需核对 LICENSE；仅借鉴公开表示法分类与元素着色，不复制代码/素材",
+      "licenseStatus": "observed",
+      "tier": "rendering-reference",
+      "reusableCapabilities": [
+        "spacefill / ball+stick / licorice / line / point",
+        "按元素着色与半径调节",
+        "电子密度 / 静电势体渲染（候选）",
+        "晶体晶胞 / 生物组装实例化（候选）"
+      ],
+      "landing": "v1.5.0 落地 Canvas 2D 球棍 / 比例 / 棍状 / 半透明叠层四表示法与表示法讲堂；体渲染与晶胞暂不引入",
+      "status": "已观察并部分落地（v1.5.0）"
+    },
+    {
+      "source": "Mol* / MolViewSpec",
+      "category": "rendering-library",
+      "url": "https://molstar.org/mol-view-spec-docs/tree-schema/",
+      "localEvidence": "无本地快照（公开文档观察）",
+      "license": "需核对 LICENSE；仅借鉴公开表示法分类与多 component 信息架构，不复制代码/素材",
+      "licenseStatus": "observed",
+      "tier": "rendering-reference",
+      "reusableCapabilities": [
+        "多 component 独立表示（蛋白 cartoon + 配体 ball-and-stick）",
+        "cartoon/backbone/ball_and_stick/line/spacefill/surface/putty",
+        "color/focus 状态切换"
+      ],
+      "landing": "v1.5.0 借鉴“同一对象多表示、聚焦当前表示”的信息架构用于四表示法切换与对照讲堂；大分子分层表示列为候选，未引入 WebGL",
+      "status": "已观察待评估（大分子分层表示候选）"
+    },
+    {
+      "source": "CineMol",
+      "category": "rendering-reference",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11119572/",
+      "localEvidence": "无本地快照（Journal of Cheminformatics 2024 论文观察）",
+      "license": "需核对论文/代码许可证；仅借鉴样式枚举与 SVG 导出思路",
+      "licenseStatus": "observed",
+      "tier": "rendering-reference",
+      "reusableCapabilities": [
+        "SpaceFilling / BallAndStick / Tube / Wireframe 样式枚举",
+        "Cartoon / Glossy 外观分级",
+        "SVG 矢量导出"
+      ],
+      "landing": "v1.5.0 借鉴样式枚举与外观/样式分离：表示法只改几何、不改元素配色；SVG 导出候选",
+      "status": "已观察待评估"
+    },
+    {
+      "source": "Jmol / JSmol 表示法指南（Biomodel / UW-Eau Claire / CLU）",
+      "category": "rendering-reference",
+      "url": "https://biomodel.web.uah.es/Jmol/jmolguia/modelostipos.html",
+      "localEvidence": "无本地快照（公开教学页观察）",
+      "license": "公开教学说明；仅借鉴术语与用途/局限表述，不复制图片/代码",
+      "licenseStatus": "observed",
+      "tier": "pedagogy-reference",
+      "reusableCapabilities": [
+        "wireframe / sticks / ball-and-stick / spacefill(CPK) / backbone / trace / ribbon 区分",
+        "球棍不反映真实大小与形状、比例模型难看清结构",
+        "CPK 配色历史与元素着色"
+      ],
+      "landing": "v1.5.0 表示法讲堂的术语、看什么/局限口径按公开教学说明改写为高中口径；不复制图片",
+      "status": "已观察并落地（v1.5.0 讲堂）"
+    },
+    {
+      "source": "TeachEngineering「Modeling Molecules」",
+      "category": "pedagogy-reference",
+      "url": "https://www.teachengineering.org/activities/fiu_models_activity1",
+      "localEvidence": "无本地快照（公开教学活动观察）",
+      "license": "公开教学活动说明；仅借鉴教学对照框架",
+      "licenseStatus": "observed",
+      "tier": "pedagogy-reference",
+      "reusableCapabilities": [
+        "同一分子比较 VSEPR / space-filling / ball-and-stick",
+        "每种模型的 benefits / limitations 对照",
+        "配合 Lewis 点结构"
+      ],
+      "landing": "v1.5.0 表示法讲堂采用“突出 / 局限 / 易错”对照与“二维表示不能替代三维表示”说明",
+      "status": "已观察并落地（v1.5.0 讲堂）"
     }
   ],
   "professionalTools": [
@@ -718,7 +805,7 @@
       "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."
     }
   ],
-  "version": "0.7",
+  "version": "0.8",
   "docs": [
     {
       "source": "逆向拆解-v1.0.0-多轨迹对照与交互读数.md",
@@ -731,6 +818,12 @@
       "category": "reverse-engineering-note",
       "localEvidence": "专题2.0/逆向拆解-dsh-chem-化学结构输入与面板交互-20261219.md",
       "reuse": "dsh-chem 结构输入、命名回读、价键拒绝、三层原子交互与窄栏优先；v1.2.0 落地模型结构卡，v1.3.0 落地摘要条 / 结构直达 / 拼分子价键自检，v1.4.0 落地 Ctrl+K 命令面板与实验卡深链"
+    },
+    {
+      "source": "逆向拆解-分子多表征与表示法讲堂-20261219.md",
+      "category": "reverse-engineering-note",
+      "localEvidence": "专题2.0/逆向拆解-分子多表征与表示法讲堂-20261219.md",
+      "reuse": "NGL / 3Dmol.js / Mol* / Avogadro / CineMol / Jmol 指南 / PhET Build a Molecule / TeachEngineering 的分子多表征观察；v1.5.0 落地四表示法切换与表示法讲堂"
     }
   ]
 }

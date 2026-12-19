@@ -113,3 +113,5 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 - **结构直达不猜测**：模型结构查询只匹配本地 `MODEL_ALIASES` 别名表，命中显示来源与结构编码，未命中明确“未收录，不猜测”，不伪装成解析器；分组筛选下切换模型需同步重置分组并渲染 chips。
 
 - **全局命令面板（Ctrl+K）**：由 `lab-app.js` 的 `LabPalette` 统一注入，所有页面共用顶栏按钮与覆盖层；快捷键用捕获阶段监听 `Ctrl/⌘+K`，输入框中仍可打开；`↑↓` 选择、`Enter` 执行、`Esc` 关闭并恢复 `prevFocus`，`Tab` 不逃出对话框；数据在每次打开时延迟构建（兼容 `experiments-data.js` / `periodic-data.js` / `reaction-data.js` 在 `lab-app.js` 之后加载）；模型跳转走 `ModelSelect`（跨分组），实验卡跳转走 `实验目录.html#exp-<id>`，`catalog.js` 用 `openFromHash()` 打开并在 `closeDetail()` 清理 hash；空查询展示最近访问（localStorage，最多 5 项）；搜索排序对 key / 元素符号 / 别名精确命中加权。
+
+- **模型多表征（v1.5.0）**：`lab-app.js` 的 `REP_INFO` 作为四种三维表示法的单源口径（`ball` 球棍 / `space` 比例 / `stick` 棍状 / `overlay` 叠层）；`overlay` 先按 z 序画半透明范德华球再画球棍；`stick` 用两端元素渐变粗棍、双/三键画 2/3 根平行棍并保留小端点元素符号；元素标签墨色按亮度自适应。切换控件 `#modelRepSwitch` 使用 `aria-pressed` 与 `#repExplainCard` 讲堂同步（标题含英文术语、“看什么 / 局限 / 易错”、四行对照表、二维表示提示）；`setModel` 保留 `model.mode`，生物/电场 `custom` 模型隐藏切换与讲堂；键盘 `1–4` 切换。讲解口径不得把球棍半径说成真实原子半径、不得把比例球说成电子云边界。
