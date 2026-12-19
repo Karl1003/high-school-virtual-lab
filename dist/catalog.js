@@ -22,7 +22,7 @@
       var n=labs.filter(function(l){return l.s===k}).length;
       html+='<div class="cat-stat" data-subj="'+k+'" style="cursor:pointer"><b>'+n+'</b><span>'+SUBJ[k]+' · 必修+选必</span></div>';
     });
-    html+='<div class="cat-stat"><b>'+visual+'</b><span>3D/交互入口</span></div>';
+    html+='<div class="cat-stat"><b>'+visual+'</b><span>模型/交互入口</span></div>';
     html+='<div class="cat-stat"><b>'+Object.keys(eq).length+'</b><span>仪器设备种类</span></div>';
     html+='<div class="cat-stat"><b>'+Object.keys(mat).length+'</b><span>药品材料种类</span></div>';
     $('#catStats').innerHTML=html;
@@ -60,14 +60,14 @@
     var list=filtered();
     if(!list.length){$('#catGrid').innerHTML='<div class="cat-empty" style="grid-column:1/-1">没有匹配的实验，试试清空关键词或切换筛选。</div>';return;}
     $('#catGrid').innerHTML=list.map(function(l){
-      var v=l.visual?'<span class="sub-tag v-tag">'+(l.visual.type==='model'?'3D 模型':'交互实验')+'</span>':'';
+      var v=l.visual?'<span class="sub-tag v-tag">'+(l.visual.type==='model'?'结构模型':'交互实验')+'</span>':'';
       var eqN=(l.equip||[]).length, matN=(l.materials||[]).length, ptN=(l.points||[]).length;
       var preview=(l.equip||[]).slice(0,3).join(' · ')+(eqN>3?' 等':'');
       return '<div class="lab-card" data-id="'+esc(l.id)+'" tabindex="0" role="button">'+
         '<div class="lc-top"><span class="sub-tag s-'+l.s+'">'+SUBJ[l.s]+'</span><span class="pill">'+esc(shortBook(l.book))+'</span><span class="pill">'+esc(l.type)+'</span>'+v+'</div>'+
         '<div class="lc-title">'+esc(l.title)+'</div>'+
         '<div class="lc-meta">器材：'+esc(preview||'—')+'</div>'+
-        '<div class="lc-foot"><span class="t-count">器材 '+eqN+'</span><span class="t-count">药品材料 '+matN+'</span><span class="t-count">考点 '+ptN+'</span>'+(l.steps?'<span class="t-count">'+l.steps.length+' 步</span>':'')+(l.visual?'<a class="t-count v-open" href="'+visualHref(l.visual)+'">打开'+(l.visual.type==='model'?' 3D 模型':'实验台')+' →</a>':'')+'</div>'+
+        '<div class="lc-foot"><span class="t-count">器材 '+eqN+'</span><span class="t-count">药品材料 '+matN+'</span><span class="t-count">考点 '+ptN+'</span>'+(l.steps?'<span class="t-count">'+l.steps.length+' 步</span>':'')+(l.visual?'<a class="t-count v-open" href="'+visualHref(l.visual)+'">打开'+(l.visual.type==='model'?'结构模型':'实验台')+' →</a>':'')+'</div>'+
         '</div>';
     }).join('');
     $$('#catGrid .lab-card').forEach(function(c){
