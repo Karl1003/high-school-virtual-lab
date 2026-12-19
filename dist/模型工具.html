@@ -88,6 +88,12 @@
           </label>
         <p class="note" id="modelCanvasHint" style="margin:8px 0 0"><b>鼠标移入画布后</b>：滚轮缩放 · 拖动旋转 · 双击复位（鼠标移出画布，滚轮恢复页面滚动）；<b>键盘</b>：方向键旋转 · +/− 缩放 · 空格 自动旋转 · R 复位 · 1–5 切换表示法（球棍/比例/棍状/叠层/电子式）；<b>触屏</b>：双指捏合缩放 · 单指拖动旋转；物理 2.5D 电场模型可拖动探针读 E、φ、F、Ep。</p>
         </div>
+        <div class="model-bar crystal-bar" id="crystalBar" hidden>
+          <span class="rep-label">晶体</span>
+          <button class="btn small primary on" id="naclCellToggle" aria-pressed="true" title="显示或隐藏晶胞边界：立方体，边长 a ≈ 564 pm">晶胞框</button>
+          <button class="btn small" id="naclOctaToggle" aria-pressed="false" title="以体心 Cl⁻ 为中心显示 6 配位正八面体（周围 6 个最近 Na⁺）">八面体配位</button>
+          <span class="note">点击晶格中的离子看均摊法</span>
+        </div>
         <div class="model-params" id="modelParams" hidden></div>
       </div>
       <div class="card">
@@ -98,6 +104,17 @@
         <div class="card soft" style="margin-top:14px">
           <h3>观察要点</h3>
           <p class="note" id="modelWatch" style="margin:0"></p>
+        </div>
+        <div class="card soft crystal-card" id="crystalCard" hidden>
+          <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">晶体解析</h3><span class="pill">NaCl · 面心立方</span></div>
+          <div class="crystal-stats">
+            <div><b>6 : 6</b><span>配位数 Na⁺ : Cl⁻</span></div>
+            <div><b>4 : 4</b><span>晶胞内 Na⁺ : Cl⁻</span></div>
+            <div><b>282 pm</b><span>最近 Na⁺—Cl⁻</span></div>
+            <div><b>564 pm</b><span>晶胞边长 a</span></div>
+          </div>
+          <p class="crystal-pick" id="crystalPickInfo">点击晶格中的任意离子，查看它在晶胞中的位置（顶点 / 棱心 / 面心 / 体心）、被几个晶胞共用、对本晶胞贡献多少（均摊法）。</p>
+          <p class="note crystal-formula">均摊法：顶点 ×1/8 · 棱心 ×1/4 · 面心 ×1/2 · 体心 ×1 → Na⁺ = 8×1/8 + 6×1/2 = 4；Cl⁻ = 12×1/4 + 1 = 4；最简比 1 : 1 → 化学式 NaCl。<br>八面体配位：以体心 Cl⁻ 为中心，6 个最近 Na⁺ 位于正八面体六个顶点；反之每个 Na⁺ 也被 6 个 Cl⁻ 包围。</p>
         </div>
         <div class="card soft rep-explain" id="repExplainCard" style="margin-top:12px">
           <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">表示法讲堂</h3><span class="pill" id="repExplainTitle">球棍模型</span></div>
