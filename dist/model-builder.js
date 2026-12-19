@@ -179,6 +179,15 @@
         if(chip) chip.click();
         window.scrollTo({top:0,behavior:'smooth'});
       },20);
+    },
+    openReaction:function(k){
+      setMode('reaction');
+      setTimeout(function(){
+        if(window.ModelReaction && window.ModelReaction.open(k)) return;
+        var chip=document.querySelector('#rxChips .model-chip[data-key="'+k+'"]');
+        if(chip) chip.click();
+        window.scrollTo({top:0,behavior:'smooth'});
+      },20);
     }
   };
   $('#atomPalette').addEventListener('click',function(e){
@@ -260,7 +269,7 @@
     ],oldBonds:[[0,1],[0,2],[0,3],[0,4],[5,6]],newBonds:[[0,1],[0,2],[0,3],[0,5],[4,6]]},
     {key:'enzyme',title:'酶催化分解底物',en:'Enzyme-catalyzed breakdown of substrate',type:'酶促反应',typeEn:'Enzyme-catalyzed reaction',equation:'底物 —酶→ 产物',essence:'酶通过活性中心结合底物，降低活化能；反应前后酶的结构和质量不变，底物转化为产物。',graph:'活化能（activation energy）曲线：有酶时反应能垒更低；酶不改变化学平衡，只缩短达到平衡的时间。',generic:true,terms:[{zh:'酶促反应',en:'enzyme-catalyzed reaction',note:'由酶催化完成的化学反应。'},{zh:'活化能',en:'activation energy',note:'反应物分子变为活跃状态所需的最低能量。'},{zh:'专一性',en:'specificity',note:'一种酶通常只催化一种或一类底物。'}]}
   ];
-  var rxState={rx:0,step:0,timer:null};
+  var rxState={rx:0,step:0,timer:null,quiz:false};
   var rxCv=$('#rxCanvas'), rxCtx=rxCv?rxCv.getContext('2d'):null;
   function rxNodePos(n,step){
     var spread=step===1?.14:(step===2?.12:0);
@@ -332,7 +341,7 @@
     if(step===1) bond(rx.oldBonds,'rgba(190,205,220,.45)',3,true);
     if(step===2) bond(rx.newBonds,'rgba(126,231,135,.55)',3,true);
     if(step===3) bond(rx.newBonds,'rgba(126,231,135,.85)',4,false);
-    if(step<=1) polarArrows(rx.oldBonds,chKey); else polarArrows(rx.newBonds,chKey);
+    if(step<=1 && !rxState.quiz) polarArrows(rx.oldBonds,chKey); else if(step>=2 && !rxState.quiz) polarArrows(rx.newBonds,chKey);
     rx.nodes.forEach(function(n,i){
       var p=pts[i], r=15, end=n.e==='H'?'#c9d1d9':'#334155', g=ctx.createRadialGradient(p[0]-5,p[1]-6,2,p[0],p[1],r);
       g.addColorStop(0,'#fff'); g.addColorStop(.3,rxAtomColor(n.e)); g.addColorStop(1,end);
@@ -342,7 +351,7 @@
       ctx.fillStyle=dark?'#0d1117':'#fff'; ctx.font='bold '+(n.e.length>1?10:11)+'px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(n.e,p[0],p[1]); ctx.textBaseline='alphabetic';
     });
-    rx.nodes.forEach(function(n,i){
+    if(!rxState.quiz) rx.nodes.forEach(function(n,i){
       var p=pts[i];
       var ch=n[chKey]||'';
       if(ch) rxPill(ctx,p[0],p[1]-24,ch,rxChColor(ch),'bold 11.5px Consolas,"Microsoft YaHei"',.82);
@@ -355,7 +364,7 @@
         rxPill(ctx,p[0],p[1]+28,txt,col,'bold 10.5px Consolas,"Microsoft YaHei"',.78);
       }
     });
-    if((step===1||step===2) && rx.etransfer && rx.etransfer.length){
+    if((step===1||step===2) && !rxState.quiz && rx.etransfer && rx.etransfer.length){
       ctx.save(); ctx.globalAlpha=step===2?.55:1;
       rx.etransfer.forEach(function(tr,idx){
         var a=pts[tr.from], b=pts[tr.to];
@@ -384,7 +393,10 @@
     var labels=['反应物 Reactants','旧键断裂 · 电子转移 Bond breaking & e⁻ transfer','新键形成 · 电子转移完成 Bond forming','生成物 Products'];
     ctx.fillStyle='#9fb0c4'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
     ctx.fillText(labels[step],w/2,22);
-    if(rx.redox || rx.chargeNote){
+    if(rxState.quiz){
+      ctx.fillStyle='rgba(255,207,122,.92)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
+      ctx.fillText('自测模式：先判断化合价升降、电子转移方向与 δ+/δ− 电荷偏移，再点「显示标注」核对',14,40);
+    }else if(rx.redox || rx.chargeNote){
       ctx.fillStyle='rgba(159,176,196,.72)'; ctx.font='11px "Microsoft YaHei"'; ctx.textAlign='left';
       ctx.fillText('δ+/δ− 电荷偏移（箭头指向 δ−）· 化合价 ↑升 ↓降 · 橙弧线 e⁻ 电子转移',14,40);
     }
@@ -450,7 +462,17 @@
     $('#rxDemo').addEventListener('click',rxDemo);
     $('#rxReset').addEventListener('click',function(){ clearInterval(rxState.timer); selectRx(rxState.rx); });
     $('#rxStep').addEventListener('input',function(e){ clearInterval(rxState.timer); setRxStep(Number(e.target.value)); });
+    if($('#rxQuiz')) $('#rxQuiz').addEventListener('click',function(){
+      rxState.quiz=!rxState.quiz;
+      $('#rxQuiz').classList.toggle('primary',rxState.quiz);
+      $('#rxQuiz').setAttribute('aria-pressed',rxState.quiz?'true':'false');
+      $('#rxQuiz').textContent=rxState.quiz?'显示标注':'隐藏标注 · 自测';
+      drawRx();
+    });
   }
-  window.ModelReaction={onShow:function(){ drawRx(); }};
+  window.ModelReaction={onShow:function(){ drawRx(); }, open:function(key){
+    for(var i=0;i<RX.length;i++) if(RX[i].key===key){ selectRx(i); return true; }
+    return false;
+  }};
   window.ModelBuilder={addAtom:addAtom, clear:clearTray, setMode:setMode};
 })();

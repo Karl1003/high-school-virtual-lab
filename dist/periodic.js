@@ -8,6 +8,17 @@
   var SHELL_NAMES=['K','L','M','N','O','P','Q'];
   var MODEL_OF={'H₂O':'h2o','CO₂':'co2','CH₄':'ch4','NH₃':'nh3','SO₂':'so2','NaCl':'nacl'};
   var QUICK=['H','C','N','O','Na','Mg','Al','Si','Cl','Fe','Cu','Ag'];
+  var RX_OF_EQ={
+    '2H₂ + O₂ = 2H₂O':'h2o',
+    '2H₂O₂ = 2H₂O + O₂↑':'h2o2',
+    'Fe + CuSO₄ = FeSO₄ + Cu':'fecu',
+    'Zn + 2HCl = ZnCl₂ + H₂↑':'znhcl',
+    '2Na + 2H₂O = 2NaOH + H₂↑':'nah2o',
+    '2SO₂ + O₂ ⇌ 2SO₃':'so2o2',
+    'Cl₂ + 2NaOH = NaCl + NaClO + H₂O':'cl2naoh',
+    'C + O₂ = CO₂':'carbon',
+    'HCl + NaOH = NaCl + H₂O':'neutral'
+  };
   var byZ={}, byS={};
   DATA.elements.forEach(function(e){ byZ[e.z]=e; byS[e.s]=e; });
   var catMap={};
@@ -108,7 +119,8 @@
         +'</div>'+(s.pi?'<p>'+esc(s.pi)+'</p>':'')+'</div>';
     }).join('');
     var eqs=(e.eq||[]).map(function(x){
-      var tags=(x.t?'<em>'+esc(x.t)+'</em>':'')+(x.cn?'<em>条件：'+esc(x.cn)+'</em>':'')+(x.me?'<em>'+esc(x.me)+'</em>':'');
+      var rk=RX_OF_EQ[x.e]||'';
+      var tags=(x.t?'<em>'+esc(x.t)+'</em>':'')+(x.cn?'<em>条件：'+esc(x.cn)+'</em>':'')+(x.me?'<em>'+esc(x.me)+'</em>':'')+(rk?'<button type="button" class="pt-go pt-go-rx" data-rx="'+rk+'">看微观演示 →</button>':'');
       return '<div class="pt-eq"><div class="pt-eq-top"><code>'+esc(x.e)+'</code>'+tags+'</div>'
         +(x.io?'<div class="pt-ionic">离子方程式：'+esc(x.io)+'</div>':'')
         +(x.pi?'<p>'+esc(x.pi)+'</p>':'')+'</div>';
@@ -202,6 +214,9 @@
       var go=ev.target.closest('.pt-go');
       if(go && go.dataset.model && window.ModelLab && window.ModelLab.openModel){
         window.ModelLab.openModel(go.dataset.model);
+      }
+      if(go && go.dataset.rx && window.ModelLab && window.ModelLab.openReaction){
+        window.ModelLab.openReaction(go.dataset.rx);
       }
     });
     syncToggles();
