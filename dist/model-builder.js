@@ -210,6 +210,18 @@
       {e:'H',r:[.58,-.18],p:[.28,-.18]},{e:'H',r:[.78,-.35],p:[.62,-.18]},
       {e:'O',r:[-.18,.25],p:[-.42,.18]},{e:'O',r:[.18,.25],p:[.42,.18]}
     ],oldBonds:[[0,1],[2,3],[4,5]],newBonds:[[4,0],[4,1],[5,2],[5,3]]},
+    {key:'h2o2',title:'过氧化氢分解制氧气',en:'Decomposition of hydrogen peroxide to oxygen',type:'分解反应 · 氧化还原',typeEn:'Decomposition reaction · Redox reaction',equation:'2H₂O₂ —MnO₂→ 2H₂O + O₂↑',essence:'H₂O₂ 中的 O—O 键断裂，一部分氧原子与氢结合成 H₂O，另一部分氧原子结合成 O₂；MnO₂ 作催化剂，反应前后质量和化学性质不变。',graph:'分解反应（decomposition）：一种物质生成两种或两种以上物质；催化剂只改变反应速率，不改变生成物的量。可用带火星木条检验 O₂（复燃）。',terms:[{zh:'分解反应',en:'decomposition reaction',note:'由一种物质生成两种或两种以上其他物质的反应。'},{zh:'催化剂',en:'catalyst',note:'改变化学反应速率而反应前后质量和化学性质都不变的物质。'},{zh:'质量守恒定律',en:'law of conservation of mass',note:'参加反应的各物质质量总和等于反应后生成的各物质质量总和。'}],nodes:[
+      {e:'H',r:[-.9,-.3],p:[-.85,.3]},{e:'O',r:[-.75,0],p:[-.65,0]},
+      {e:'O',r:[-.55,0],p:[.65,0]},{e:'H',r:[-.4,-.3],p:[-.45,.3]},
+      {e:'H',r:[.4,-.3],p:[-.25,.3]},{e:'O',r:[.55,0],p:[-.05,0]},
+      {e:'O',r:[.75,0],p:[.85,0]},{e:'H',r:[.9,-.3],p:[.15,.3]}
+    ],oldBonds:[[0,1],[1,2],[2,3],[4,5],[5,6],[6,7]],newBonds:[[1,0],[1,3],[5,4],[5,7],[2,6]]},
+    {key:'fecu',title:'铁与硫酸铜溶液的置换反应',en:'Displacement of copper by iron in copper sulfate solution',type:'置换反应 · 氧化还原',typeEn:'Single-displacement reaction · Redox reaction',equation:'Fe + CuSO₄ → FeSO₄ + Cu',essence:'Fe 原子失去电子变成 Fe²⁺ 进入溶液，Cu²⁺ 得到电子被还原为 Cu 析出；金属活动性 Fe > Cu，所以铁能置换出铜。',graph:'置换反应（displacement）：单质 + 化合物 → 新单质 + 新化合物；溶液颜色由蓝色变浅绿色，铁表面覆盖红色铜。',terms:[{zh:'置换反应',en:'displacement reaction',note:'一种单质与一种化合物反应，生成另一种单质和另一种化合物的反应。'},{zh:'金属活动性顺序',en:'metal activity series',note:'按金属活动性强弱排列的顺序，活动性强的金属能把活动性弱的金属从其盐溶液中置换出来。'},{zh:'氧化还原反应',en:'redox reaction',note:'有电子转移（化合价升降）的反应，Fe 被氧化、Cu²⁺ 被还原。'}],nodes:[
+      {e:'Fe',r:[-.8,-.1],p:[-.3,.08]},{e:'Cu',r:[.12,.1],p:[.8,-.3]},
+      {e:'S',r:[.45,.1],p:[.15,.12]},{e:'O',r:[.3,-.2],p:[.05,-.2]},
+      {e:'O',r:[.6,-.2],p:[.25,-.2]},{e:'O',r:[.4,.35],p:[.1,.4]},
+      {e:'O',r:[.75,.35],p:[.35,.4]}
+    ],oldBonds:[[1,2],[2,3],[2,4],[2,5],[2,6]],newBonds:[[0,2],[2,3],[2,4],[2,5],[2,6]]},
       {key:'neutral',title:'盐酸与氢氧化钠中和反应',en:'Neutralization of hydrochloric acid with sodium hydroxide',type:'中和反应 · 复分解反应',typeEn:'Neutralization · Double-displacement reaction',equation:'HCl + NaOH → NaCl + H₂O',essence:'H⁺ 与 OH⁻ 结合生成 H₂O，Na⁺ 与 Cl⁻ 留在溶液中；反应前后原子种类、数目不变。',graph:'放热反应，pH 由酸性/碱性趋近 7。属于酸与碱的复分解反应，离子本质为 H⁺ + OH⁻ → H₂O。',terms:[{zh:'中和反应',en:'neutralization reaction',note:'酸与碱反应生成盐和水的反应。'},{zh:'复分解反应',en:'double-displacement reaction',note:'两种化合物互相交换成分，生成另外两种化合物的反应。'},{zh:'离子方程式',en:'ionic equation',note:'用实际参加反应的离子符号表示反应的式子。'}],nodes:[
       {e:'H',r:[-.82,-.2],p:[-.5,-.2]},{e:'Cl',r:[-.55,.12],p:[.82,.12]},
       {e:'Na',r:[.55,.12],p:[.55,.12]},{e:'O',r:[.82,-.2],p:[-.18,.12]},{e:'H',r:[.98,.18],p:[.18,-.2]}
@@ -227,7 +239,7 @@
     var base=step>=2?n.p:n.r;
     return [base[0]+(base[0]>0?spread:-spread), base[1]+(spread*.35)];
   }
-  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':e==='Na'?'#a78bfa':'#f2f5f8'; }
+  function rxAtomColor(e){ return e==='O'?'#ef5b5b':e==='C'?'#6b7380':e==='Cl'?'#4ecb8f':e==='N'?'#5b8ef0':e==='Na'?'#a78bfa':e==='S'?'#e0b84f':e==='Fe'?'#d95f3b':e==='Cu'?'#b87333':'#f2f5f8'; }
   function drawRx(){
     if(!rxCv || $('#modelReaction').style.display==='none') return;
     var size=T.fitCanvas(rxCv), w=size.w, h=size.h, ctx=rxCtx;
@@ -255,20 +267,21 @@
     if(step===2) bond(rx.newBonds,'rgba(126,231,135,.55)',3,true);
     if(step===3) bond(rx.newBonds,'rgba(126,231,135,.85)',4,false);
     rx.nodes.forEach(function(n,i){
-      var p=pts[i], r=15, end=n.e==='H'?'#c9d1d9':'#334155', g=ctx.createRadialGradient(p[0]-5,p[0]-6,2,p[0],p[1],r);
+      var p=pts[i], r=15, end=n.e==='H'?'#c9d1d9':'#334155', g=ctx.createRadialGradient(p[0]-5,p[1]-6,2,p[0],p[1],r);
       g.addColorStop(0,'#fff'); g.addColorStop(.3,rxAtomColor(n.e)); g.addColorStop(1,end);
       ctx.beginPath(); ctx.arc(p[0],p[1],r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
       ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.stroke();
-      ctx.fillStyle=n.e==='H'?'#0d1117':'#fff'; ctx.font='bold 11px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      var dark=n.e==='H'||n.e==='S'||n.e==='Na';
+      ctx.fillStyle=dark?'#0d1117':'#fff'; ctx.font='bold '+(n.e.length>1?10:11)+'px Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(n.e,p[0],p[1]); ctx.textBaseline='alphabetic';
     });
     var labels=['反应物 Reactants','旧键断裂 Bond breaking','新键形成 Bond forming','生成物 Products'];
     ctx.fillStyle='#9fb0c4'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
-    ctx.fillText(labels[step],w/2,h-18);
+    ctx.fillText(labels[step],w/2,22);
   }
   function renderRxChips(){
     $('#rxChips').innerHTML=RX.map(function(r,i){
-      return '<button class="model-chip '+(i===rxState.rx?'on':'')+'" data-rx="'+i+'">'+r.title+'</button>';
+      return '<button class="model-chip '+(i===rxState.rx?'on':'')+'" data-rx="'+i+'" data-key="'+r.key+'">'+r.title+'</button>';
     }).join('');
   }
   function syncRx(){
@@ -281,7 +294,7 @@
     $('#rxTerms').innerHTML=rx.terms.map(function(t){
       return '<div class="term-item"><b>'+t.zh+'</b><span class="en">'+t.en+'</span><p>'+t.note+'</p></div>';
     }).join('');
-    $('#rxLegend').innerHTML='<span><i class="dot" style="background:#becddc"></i>旧键 / 反应物</span><span><i class="dot" style="background:#7ee787"></i>新键 / 生成物</span>';
+    $('#rxLegend').innerHTML='<span><i class="dot" style="background:#becddc"></i>旧键 / 反应物</span><span><i class="dot" style="background:#7ee787"></i>新键 / 生成物</span>'+(rx.nodes?rx.nodes.filter(function(n,i,arr){return arr.findIndex(function(x){return x.e===n.e})===i}).map(function(n){return '<span><i class="dot" style="background:'+rxAtomColor(n.e)+'"></i>'+n.e+'</span>';}).join(''):'');
   }
   function setRxStep(step){
     rxState.step=Math.max(0,Math.min(3,step));
