@@ -8,7 +8,7 @@ const src = path.resolve(bundle, '..', '实验室原型');
 const dist = path.join(bundle, 'dist');
 const runtime = [
   '实验室总台.html', '实验目录.html', '物理实验室.html', '化学实验室.html', '生物实验室.html', '模型工具.html',
-  'lab-shell.css', 'lab-scene.css', 'chem-balance.css', 'model-builder.css', 'periodic.css', 'bio-microscope.css', 'phy-circuit.css', 'chem-limit.css',
+  'lab-shell.css', 'lab-scene.css', 'lab-bases.css', 'chem-balance.css', 'model-builder.css', 'periodic.css', 'bio-microscope.css', 'phy-circuit.css', 'chem-limit.css',
   'lab-app.js', 'lab-coach.js', 'chem-prep.js', 'chem-titration.js', 'chem-balance.js', 'chem-limit.js',
   'phy-projectile.js', 'phy-circuit.js', 'bio-microscope.js', 'model-builder.js', 'reaction-data.js', 'periodic-data.js', 'periodic.js', 'catalog.js', 'experiments-data.js'
 ];
