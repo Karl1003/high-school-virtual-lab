@@ -14,7 +14,7 @@
       "source": "PhET Projectile Motion",
       "category": "physics-simulation",
       "url": "https://phet.colorado.edu/",
-      "localEvidence": "phet-projectile-motion.html",
+      "localEvidence": "phet-projectile-motion.html; phet-source/projectile-motion__doc_model.md; phet-source/projectile-motion__doc_implementaton-notes.md; phet-source/projectile-motion__README.md",
       "license": "PhET public simulation license; local snapshot only",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
@@ -23,9 +23,13 @@
         "测量卷尺",
         "轨迹描点",
         "释放/重置",
-        "参数改变即时重置"
+        "轨迹最多保留 5 条",
+        "相同参数连续发射视为同一轨迹",
+        "矢量长度不对应单位",
+        "缩放不改变物理量",
+        "高速宏观物体二次阻力"
       ],
-      "landing": "phy-projectile.js：平抛频闪点、卷尺读数、上次轨迹虚线对照",
+      "landing": "phy-projectile.js：平抛频闪点、卷尺读数、上次轨迹虚线对照；v0.9.9 登记参数签名去重与多轨迹对照候选，保持理想无阻力边界",
       "status": "landed"
     },
     {
@@ -304,16 +308,17 @@
       "source": "oPhysics Electric Field & Potential (em4)",
       "category": "physics-simulation",
       "url": "https://ophysics.com/em4.html",
-      "localEvidence": "未留存（仅网页观察）",
-      "license": "free online teaching simulation; behavior reference only",
+      "localEvidence": "ophysics-em4.html; ophysics-index.html",
+      "license": "Free online teaching simulation; GeoGebra iframe; behavior reference only",
       "licenseStatus": "observed",
       "tier": "interaction-reference",
       "reusableCapabilities": [
-        "黄/绿双探测器同屏读 E 与 φ",
+        "黄色场强探测器 + 绿色电势探测器",
+        "按场强着色矢量",
         "nC 电荷单位",
-        "按场强着色的矢量"
+        "同屏对照 E 与 φ"
       ],
-      "landing": "模型工具：点电荷模型探针读 E、φ，可调 Q(nC) 与 q₀",
+      "landing": "点电荷模型：黄色探针同时读 E 与 φ，可调 Q（nC）与试探电荷 q0",
       "status": "landed"
     },
     {
@@ -409,6 +414,123 @@
       ],
       "landing": "lab-app.js：地面透视网格、落地阴影、球体径向渐变",
       "status": "landed"
+    },
+    {
+      "source": "PhET Molarity",
+      "category": "chemistry-simulation",
+      "url": "https://phet.colorado.edu/en/simulation/molarity",
+      "localEvidence": "phet-molarity.html; phet-source/molarity__doc_model.md; phet-source/molarity__doc_implementation-notes.md; phet-source/molarity__README.md",
+      "license": "PhET public simulation license; docs from phetsims/molarity, reference only",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "M = min(饱和浓度, n/V)",
+        "超过饱和生成沉淀 n(沉淀)=n/V−饱和浓度",
+        "粒子数按 particlesPerMole 放大",
+        "可访问性 describers + aria-live 与模型属性分离"
+      ],
+      "landing": "v0.9.9 登记为 chem:bench 后续饱和/析出定量模型候选；当前溶液台保持定性演示；aria-live 放大镜字幕候选",
+      "status": "candidate"
+    },
+    {
+      "source": "PhET States of Matter / Under Pressure",
+      "category": "particle-and-gas-simulation",
+      "url": "https://phet.colorado.edu/",
+      "localEvidence": "phet-states-of-matter.html; phet-under-pressure.html",
+      "license": "PhET public simulation license; snapshots only, not analyzed in v0.9.9",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "粒子分布",
+        "物态变化",
+        "气体压强与温度/体积联动"
+      ],
+      "landing": "模型工具后续粒子分布/气体压强候选",
+      "status": "observed"
+    },
+    {
+      "source": "Open Source Physics Tracker (SwingJS)",
+      "category": "measurement-open-source",
+      "url": "https://github.com/OpenSourcePhysics/tracker",
+      "localEvidence": "tracker-source/TapeMeasure.java (51970 B); tracker-source/Ruler.java (11361 B); tracker-source/CoordAxes.java (23959 B)",
+      "license": "GPL-3.0; reference only, no source copied into product",
+      "licenseStatus": "verified-spdx",
+      "tier": "structural-reference",
+      "reusableCapabilities": [
+        "卷尺校准尺/拉长双模式",
+        "readOnly 只读观察视图",
+        "Ruler.getFormattedValue 按最小分度数量级自适应小数位",
+        "像素/世界坐标分开格式化"
+      ],
+      "landing": "cylinderLens()/titrationLens()：只读放大视图；按仪器精度显示 0.1 mL / 1 mL / 0.01 mL；量筒主次刻度与 5 mL 标数；后续纸带量尺候选",
+      "status": "landed"
+    },
+    {
+      "source": "陕西师范大学基础实验教学中心《分析化学实验讲义》",
+      "category": "reading-standard",
+      "url": "https://jcsy.snnu.edu.cn/info/1169/1581.htm",
+      "localEvidence": "读数规范-权威来源核对.md",
+      "license": "Public teaching handout; rules quoted briefly with attribution",
+      "licenseStatus": "observed",
+      "tier": "authoritative-reference",
+      "reusableCapabilities": [
+        "滴定管平视凹液面最低点",
+        "俯视读数偏小、仰视读数偏大",
+        "读数前静置 0.5～1 min",
+        "深色溶液读液面上沿",
+        "蓝带滴定管读凹液面交点",
+        "0.01 mL 估读"
+      ],
+      "landing": "lab-coach.js 滴定步骤、滴定放大镜 caption、TERMS[滴定管读数]",
+      "status": "landed"
+    },
+    {
+      "source": "河南省职业教育公共服务平台《量筒的使用要点及实验操作》",
+      "category": "reading-standard",
+      "url": "http://zzdsj.jyt.henan.gov.cn/upload/01/2020/12/21/befec3cb3bc942b9ab5c45f741099b0a.pdf",
+      "localEvidence": "读数规范-权威来源核对.md",
+      "license": "Public teaching PDF; rules quoted briefly with attribution",
+      "licenseStatus": "observed",
+      "tier": "authoritative-reference",
+      "reusableCapabilities": [
+        "量筒平视凹液面最低处",
+        "仰视读数偏小、俯视读数偏大",
+        "一次量取选最小规格",
+        "不能加热/作反应容器/配溶液"
+      ],
+      "landing": "修正 chem:bench 步骤 2 旧错误；cylinderLens() 三视线示意；TERMS[量筒读数]",
+      "status": "landed"
+    },
+    {
+      "source": "台湾大学化学系教学网《量筒》",
+      "category": "reading-standard",
+      "url": "https://teaching.ch.ntu.edu.tw/gclab/wp-content/uploads/tech-%E9%87%8F%E7%AD%92.pdf",
+      "localEvidence": "读数规范-权威来源核对.md",
+      "license": "Public teaching PDF; rules quoted briefly with attribution",
+      "licenseStatus": "observed",
+      "tier": "authoritative-reference",
+      "reusableCapabilities": [
+        "水溶液读凹液面底部",
+        "水银读凸液面最高点",
+        "量筒放水平桌面、视线与液面平齐"
+      ],
+      "landing": "cylinderLens() caption 与底部说明“汞读凸液面最高处”",
+      "status": "landed"
+    },
+    {
+      "source": "酸碱中和滴定读数误差分析（学科网 / 江苏省化学化工学会）",
+      "category": "reading-standard",
+      "url": "https://m.zxxk.com/soft/58744183.html",
+      "localEvidence": "读数规范-权威来源核对.md",
+      "license": "Public teaching materials; rules quoted briefly with attribution",
+      "licenseStatus": "observed",
+      "tier": "authoritative-reference",
+      "reusableCapabilities": [
+        "量筒与滴定管刻度方向相反导致误差方向相反",
+        "初读仰视末读俯视 → 结果偏小，反向偏大"
+      ],
+      "landing": "复核 TERMS[凹液面] 分仪器表述与误差分析步骤",
+      "status": "landed"
     }
   ],
   "professionalTools": [
@@ -457,5 +579,6 @@
       "direction": "多物理场、有限元、电路、测控",
       "boundary": "Learn workflow: geometry → material/parameter → boundary → solve → post-process; do not import licensing-heavy stack."
     }
-  ]
+  ],
+  "version": "0.2"
 }

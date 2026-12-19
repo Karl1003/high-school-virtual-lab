@@ -27,13 +27,15 @@
 
 | 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| PhET Projectile Motion | `phet-projectile-motion.html`，4,772,153 B | PhET 仿真公开许可；单文件快照，未复制源码进产品包 | 滑块控制初速度 / 高度、测量卷尺、轨迹描点、释放 / 重置、参数改变即时重置 | `phy-projectile.js`：平抛频闪点、卷尺读数、上次轨迹虚线对照 | 已观察并落地 |
+| PhET Projectile Motion | `phet-projectile-motion.html`，4,772,153 B；`phet-source/projectile-motion__doc_model.md`、`projectile-motion__doc_implementaton-notes.md`、`projectile-motion__README.md` | PhET 仿真公开许可；单文件快照 + 官方模型/实现文档，未复制源码进产品包 | 滑块控制初速度 / 高度、测量卷尺、轨迹描点、释放 / 重置、参数改变即时重置；官方文档补充：最多保留 5 条轨迹、相同参数连续发射视为同一轨迹、矢量长度不对应单位、缩放不改物理量、高速宏观用二次阻力 | `phy-projectile.js`：平抛频闪点、卷尺读数、上次轨迹虚线对照；v0.9.9 登记“参数签名去重 + 多轨迹对照”候选，坚持理想无阻力边界 | 已观察并落地 |
 | PhET Circuit Construction Kit: DC | `phet-circuit-construction-kit-dc.html`，3,949,778 B；`gh-phet-cck-dc-README.md`；`github-repo-meta.json` | 旧仓库归档说明；旧子仓库不再维护，开发迁入总 monorepo | 真实器材 / 示意电路双视图、电流表 / 电压表、开关闭合决定电流、电流方向动画、数值显示开关 | `phy-circuit.js`：串 / 并联、干路 A 表、可切换 V 表、断路读数归零、电流光点、CSV / 记录本 | 已观察并落地 |
 | PhET Reactants, Products and Leftovers | `phet-reactants-products-leftovers.html`，2,905,635 B；`gh-phet-rpl-README.md` | 旧仓库归档说明 | 反应前 / 后对照、剩余物与生成物、分子计数、生活类比帮助理解限量反应 | `chem-limit.js`：4 组反应、`n/系数` 判限量、反应前后粒子条、过量 / 剩余 / 质量守恒校验 | 已观察并落地 |
 | PhET Acid-Base Solutions | `phet-acid-base-solutions.html`，4,682,720 B | 单页面快照；行为参考 | 烧杯可视化、pH 计、浓度滑块、稀释 / 中和反馈 | `chem-titration.js`：实时 pH / 颜色 / 曲线、5 mL / 1 mL / 半滴、终点判定与误差提示 | 已观察并落地 |
 | PhET Balancing Chemical Equations | `phet-balancing-chemical-equations.html`，3,141,234 B | 单页面快照；行为参考 | 天平倾斜表达配平、分子计数、最简整数比反馈 | `chem-balance.js`：天平倾斜、原子计数、一键配平、练习记录 | 已观察并落地 |
 | PhET Build a Molecule | `phet-build-a-molecule.html`，8,799,212 B | 单页面快照；行为参考 | 原子架拖拽、拼分子、自动判定分子式 | `model-builder.js`：原子托盘、10 个目标分子、组成匹配后联动三维模型 | 已观察并落地 |
 | PhET Molecule Shapes | `phet-molecule-shapes.html`，4,113,954 B；`molecule-shapes/` 目录含 README 与 `doc/` | 旧仓库 `https://github.com/phetsims/molecule-shapes.git`，已归档说明；文档记录 VSEPR / 电子域 / 孤对电子交互 | 通用模型与真实分子并置、电子域决定构型、形状名称即时反馈、低图形质量降级 | 模型工具：`geometry`、`polarity`、`lonePairs`、电子域字段与孤对电子开关 | 已观察并落地 |
+| PhET Molarity | `phet-molarity.html`，3,476,128 B；`phet-source/molarity__doc_model.md`、`molarity__doc_implementation-notes.md`、`molarity__README.md` | `phetsims/molarity` 公开仓库文档 + 官方单页快照；只参考不复制 | 浓度模型 `M = min(饱和浓度, n/V)`；超过饱和生成沉淀 `n(沉淀)=n/V−饱和浓度`；粒子数按 `particlesPerMole` 放大；可访问性描述器（PDOM + aria-live）与模型属性分离 | v0.9.9 登记为 `chem:bench` 后续“饱和 / 析出”定量模型候选（现为定性演示，不强行套公式）；`aria-live` 放大镜字幕候选 | 已观察待落地 |
+| PhET States of Matter / Under Pressure | `phet-states-of-matter.html`，2,955,600 B；`phet-under-pressure.html`，1,664,467 B | 官方单页快照；本版仅留存，未拆解源码 | 粒子分布、物态变化、气体压强与温度 / 体积联动 | 模型工具后续“粒子分布 / 气体压强”候选 | 已留存待观察 |
 
 ### 2.2 电路开源参考
 
@@ -53,7 +55,7 @@
 
 | 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| oPhysics「Electric Field & Potential」（em4） | 未留存（仅网页观察，`https://ophysics.com/em4.html`） | 免费在线教学仿真；仅行为参考，不复制代码 | 黄色圆形场强探测器 + 绿色电势探测器、按场强着色的矢量、nC 电荷单位、同屏对照 E 与 φ | 点电荷模型：黄色探针同时读 E 与 φ，可调 Q（nC）与试探电荷 q₀ | 已观察并落地 |
+| oPhysics「Electric Field & Potential」（em4） | `ophysics-em4.html`，13,301 B；`ophysics-index.html`，15,683 B | 免费在线教学仿真（页面为 GeoGebra iframe，仅行为参考，不复制代码） | 黄色圆形场强探测器 + 绿色电势探测器、按场强着色的矢量、nC 电荷单位、同屏对照 E 与 φ | 点电荷模型：黄色探针同时读 E 与 φ，可调 Q（nC）与试探电荷 q₀ | 已观察并落地 |
 | PhET「Charges and Fields」 | 未留存（仅网页观察，`https://phet.colorado.edu/en/simulation/charges-and-fields`） | PhET 公开仿真；仅行为参考 | 等势线/等势面绘制、E 场传感器随距离变化、网格背景、正负电荷配色 | 点电荷模型：等势面（球面投影）开关、辐射电场线、红/蓝正负配色 | 已观察并落地 |
 | VField（Vizit，`vizit.github.io/vfield`） | 未留存（仅网页观察） | 开源库，许可证未核；不引入运行时代码 | 场线追踪 + 沿场线布矢量、三维场 (x,y,z) 的场线绘制 | 点电荷模型：24 条沿球面均匀分布的 3D 场线（按视线深度分层透明度） | 仅行为参考 |
 | mysimulator.uk「Electric Field (2D)」 | 未留存（仅网页观察） | 公开教学页；仅行为参考 | E=kq/r² 逐点计算、悬停读数、试探电荷受力沿真实场方向加速 | 点电荷模型：F=q₀E 与 Ep=q₀φ 实时读数、受力箭头 | 已观察并落地 |
@@ -64,6 +66,16 @@
 
 > 物理法则核对：点电荷 E=kQ/r²、φ=kQ/r（k=9.0×10⁹ N·m²/C²，Q 以 nC、r 以 0.1 m 为绘图单位）、F=q₀E、Ep=q₀φ；匀强电场 E=U/d、φ=U·(d−x)/d；偏转 qU₁=½mv₀²、a=eU₂/(md)、t=L/v₀、y=U₂L²/(4U₁d)、tanθ=U₂L/(2U₁d)；以上数值与卷面公式一致，绘图仅在纵向位移上做等比放大并在图例中注明。
 
+### 2.5 读数规范来源与测量工具源码（v0.9.9）
+
+| 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| Open Source Physics Tracker（SwingJS 分支） | `tracker-source/TapeMeasure.java` 51,970 B；`tracker-source/Ruler.java` 11,361 B；`tracker-source/CoordAxes.java` 23,959 B | GitHub `OpenSourcePhysics/tracker`，332 stars，GPL-3.0；**未复制源码进产品包** | 卷尺“校准尺 / 拉长量取”双模式；`readOnly` 观察模式防误改；`Ruler.getFormattedValue` 按最小分度数量级自适应小数位；像素/世界坐标分开格式化 | `cylinderLens()` / `titrationLens()`：只读放大视图；按仪器分度值显示精度（量筒 0.1 mL 或 1 mL，滴定管 0.01 mL）；量筒刻度主次分度与 5 mL 标数；后续纸带量尺候选 | 已观察并落地（读数精度与只读视图模式） |
+| 陕西师范大学基础实验教学中心《分析化学实验讲义》 | `读数规范-权威来源核对.md` | 公开教学讲义，`https://jcsy.snnu.edu.cn/info/1169/1581.htm` | 滴定管平视凹液面最低点；俯视读数偏小、仰视读数偏大；读数前静置 0.5～1 min；深色溶液读液面上沿；蓝带滴定管读凹液面交点；0.01 mL | `lab-coach.js` 滴定步骤、滴定放大镜 caption、`TERMS['滴定管读数']` | 已核对并落地 |
+| 河南省职业教育公共服务平台《量筒的使用要点及实验操作》 | `读数规范-权威来源核对.md` | 公开 PDF，`http://zzdsj.jyt.henan.gov.cn/upload/01/2020/12/21/befec3cb3bc942b9ab5c45f741099b0a.pdf` | 量筒平视凹液面最低处；仰视读数偏小、俯视读数偏大；一次量取选最小规格；不能加热/作反应容器/配溶液 | 修正 `chem:bench` 步骤 2 旧错误；`cylinderLens()` 三视线示意；`TERMS['量筒读数']` | 已核对并落地 |
+| 台湾大学化学系教学网《量筒》 | `读数规范-权威来源核对.md` | 公开 PDF，`https://teaching.ch.ntu.edu.tw/gclab/wp-content/uploads/tech-%E9%87%8F%E7%AD%92.pdf` | 水溶液读凹液面底部、水银读凸液面最高点；量筒放水平桌面、视线与液面平齐 | `cylinderLens()` caption 与底部说明“汞读凸液面最高处” | 已核对并落地 |
+| 酸碱中和滴定读数误差分析（学科网 / 江苏省化学化工学会讲义） | `读数规范-权威来源核对.md` | 公开教学资料，`https://m.zxxk.com/soft/58744183.html`、`http://www.jsccn.com/web/upload/2022/05/07/16518842184414632gf.pdf` | 量筒与滴定管刻度方向相反导致误差方向相反；初读仰视末读俯视 → 结果偏小，反向偏大 | 复核 `TERMS['凹液面']` 分仪器表述与误差分析步骤 | 已核对并落地 |
+
 ## 3. 已写逆向拆解文档
 
 | 文档 | 覆盖来源 | 位置 |
@@ -72,6 +84,8 @@
 | `逆向拆解-PhET分子形状.md` | 通用模型与真实分子、电子域、孤对电子、降级提示 | 收件箱专题化目录 |
 | `逆向拆解-ChemCollective溶液台.md` | 试剂架、实验台、操作流、反馈层、任务层 | 收件箱专题化目录 |
 | `逆向拆解-开源电路与限量反应参考.md` | PhET CCK DC、PhET RPL、CircuitJS1；含证据计数、落地映射与许可结论 | 收件箱专题化目录；开源仓库 `docs/` 同步 |
+| `逆向拆解-v0.9.9-读数放大镜与开源参考.md` | 读数规范核对（量筒/滴定管/容量瓶）；PhET Molarity 模型、PhET Projectile Motion 文档、PhET States of Matter / Under Pressure 快照；Tracker TapeMeasure/Ruler 源码模式；量筒放大镜落地 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
+| `读数规范速查.md` | 学生/教师可查的量筒、滴定管、容量瓶读数规范与误差方向表 | 收件箱专题化目录 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 
 ## 4. 后续候选库与软件（未全部留存源码）
 
@@ -93,7 +107,7 @@
 
 | 软件 | 方向 | 复用边界 |
 | --- | --- | --- |
-| Tracker | 视频追踪、质点模型、模型叠加视频、图表拟合 | 借鉴“实测轨迹 → 数据表 → 图像 → 拟合”流程；不嵌入其素材 |
+| Tracker | 视频追踪、质点模型、模型叠加视频、图表拟合；`TapeMeasure.java` / `Ruler.java` / `CoordAxes.java` 已留存 | 借鉴“实测轨迹 → 数据表 → 图像 → 拟合”流程与只读量尺、自适应精度；GPL-3.0 源码不复制进产品；已落地读数精度格式 |
 | VESTA | 晶胞、超胞、配位多面体、晶面、电子密度、键搜索 | 晶体交互重要参照；闭源免费，不能复制代码 / 资源，自建 Three.js 晶胞层并核对教材 |
 | Algodoo | 2D 物理沙盒、弹簧、铰链、电机、光学 | 只借鉴直接操纵与即时图像；不嵌入、不复制资源 |
 | GeoGebra | 动态几何 / 代数 / 函数 / 表格联动 | 借鉴滑块控制变量与对象联动；不引入其素材 |
