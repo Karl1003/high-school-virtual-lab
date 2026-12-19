@@ -8,6 +8,8 @@
 
 ## 快速开始
 
+- 在线访问（GitHub Pages）：https://karl1003.github.io/high-school-virtual-lab/
+
 - 总入口：打开 `dist/实验室总台.html`
 - 实验目录：打开 `dist/实验目录.html`（按学科 / 册次 / 类型 / 仅看 3D 筛选 100 个实验卡）
 - 也可以直接打开某个实验台：
