@@ -6,7 +6,7 @@
   var SUBJ={WL:'物理',HX:'化学',SW:'生物'};
   var state={q:'',subject:'全部',book:'全部',type:'全部',visualOnly:false,tab:'cards'};
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  function visualHref(v){return v.type==='model'?'模型工具.html#'+v.key:((v.key==='microscope'||v.key==='plasmolysis')?'生物实验室.html#'+v.key:(['prep','bench','co2','titration','balance','limit'].indexOf(v.key)>=0?'化学实验室.html#':'物理实验室.html#')+v.key)}
+  function visualHref(v){return v.type==='model'?'模型工具.html#'+v.key:((['microscope','plasmolysis','respiration','pigments'].indexOf(v.key)>=0)?'生物实验室.html#'+v.key:(['prep','bench','co2','titration','balance','limit'].indexOf(v.key)>=0?'化学实验室.html#':'物理实验室.html#')+v.key)}
   function shortBook(b){return b.replace('选择性必修','选必').replace('必修第一册','必修一').replace('必修第二册','必修二').replace('必修第三册','必修三').replace('必修1 分子与细胞','必修1').replace('必修2 遗传与进化','必修2').replace('化学反应原理','').replace('物质结构与性质','').replace('有机化学基础','').replace('稳态与调节','').replace('生物与环境','').replace('生物技术与工程','').trim();}
   function uniq(arr){var o={},r=[];arr.forEach(function(x){if(x&&!o[x]){o[x]=1;r.push(x)}});return r}
   var allBooks=uniq(labs.map(function(l){return l.book})).sort();
@@ -87,7 +87,7 @@
       var href=visualHref(l.visual);
       vBtn='<a class="btn primary small" href="'+href+'">打开'+esc(l.visual.label||'交互实验')+' →</a>';
       var infoKey='';
-      if(l.visual.type!=='model'){ var vk=l.visual.key; infoKey=['incline','spring','projectile','circuit'].indexOf(vk)>=0?'phy:'+vk:(['bench','co2','prep','titration','balance','limit'].indexOf(vk)>=0?'chem:'+vk:((vk==='microscope'||vk==='plasmolysis')?'bio:'+vk:'')); }
+      if(l.visual.type!=='model'){ var vk=l.visual.key; infoKey=['incline','spring','projectile','circuit'].indexOf(vk)>=0?'phy:'+vk:(['bench','co2','prep','titration','balance','limit'].indexOf(vk)>=0?'chem:'+vk:((['microscope','plasmolysis','respiration','pigments'].indexOf(vk)>=0)?'bio:'+vk:'')); }
       if(infoKey){
         var mods=[['purpose','目的'],['object','对象'],['equip','器材'],['formula','公式/方程式'],['essence','本质'],['extension','拓展'],['points','考点'],['traps','易错'],['steps','流程']];
         modBar='<div class="cat-mods" aria-label="实验信息模块直达"><span>信息模块</span>'+mods.map(function(m){return '<a href="'+href.slice(0,href.indexOf('#'))+'#'+l.visual.key+'@info-'+m[0]+'">'+m[1]+'</a>'}).join('')+'</div>';

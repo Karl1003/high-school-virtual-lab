@@ -537,30 +537,6 @@
     ensureLoop();
   }
 
-  function setBioTab(name){
-    var tab = name==='plasmolysis'?'plasmolysis':'microscope';
-    var micro=$('#bio-microscope'), plas=$('#bio-plasmolysis');
-    if(micro) micro.style.display = tab==='microscope'?'':'none';
-    if(plas) plas.style.display = tab==='plasmolysis'?'':'none';
-    $$('.subtab[data-bio]').forEach(function(btn){
-      var on=btn.getAttribute('data-bio')===tab;
-      btn.classList.toggle('on',on);
-      btn.setAttribute('aria-selected',on?'true':'false');
-    });
-    if(tab==='plasmolysis'){
-      if(window.BioPlasmolysis && window.BioPlasmolysis.onShow) window.BioPlasmolysis.onShow();
-    }else{
-      if(window.BioMicroscope && window.BioMicroscope.onShow) window.BioMicroscope.onShow();
-      draw();
-    }
-  }
-
-  function activateFromHash(raw){
-    var h=String(raw||'').replace(/^#/, '').split('@')[0];
-    if(h==='plasmolysis') setBioTab('plasmolysis');
-    else if(h==='microscope') setBioTab('microscope');
-  }
-
   $('#plasSucrose').addEventListener('click',function(){ clearDemo(); addSucrose(); });
   $('#plasWater').addEventListener('click',function(){ clearDemo(); addWater(); });
   $('#plasReset').addEventListener('click',function(){ reset(); });
@@ -569,10 +545,6 @@
   $('#plasPause').addEventListener('click',function(){ st.paused=!st.paused; sync(); ensureLoop(); });
   $('#plasSave').addEventListener('click',save);
   $('#plasCsv').addEventListener('click',exportCsv);
-  $$('.subtab[data-bio]').forEach(function(btn){
-    btn.addEventListener('click',function(){ setBioTab(btn.getAttribute('data-bio')); });
-  });
-  window.addEventListener('hashchange',function(){ activateFromHash(location.hash); });
   window.addEventListener('resize',function(){ if(isShown()) draw(); });
 
   window.BioPlasmolysis={
@@ -586,6 +558,5 @@
   renderLog();
   sync();
   draw();
-  activateFromHash(location.hash);
   if(isShown()) ensureLoop();
 })();

@@ -147,8 +147,11 @@
       ['chem-titration','中和滴定','ChemTitration'],
       ['chem-balance','配平天平','ChemBalance'],
       ['chem-limit','限量反应台','ChemLimit'],
+      ['bio-tabs','生物实验页签','BioTabs'],
       ['bio-microscope','高倍显微镜','BioMicroscope'],
-      ['bio-plasmolysis','质壁分离与复原','BioPlasmolysis']
+      ['bio-plasmolysis','质壁分离与复原','BioPlasmolysis'],
+      ['bio-respiration','酵母菌细胞呼吸','BioRespiration'],
+      ['bio-pigments','色素提取与分离','BioPigments']
     ];
   function discoverModules(){
     MODULE_DEFS.forEach(function(d,i){ if(window[d[2]] && !modules[d[0]]) registerModule(d[0],{title:d[1],api:window[d[2]],order:i+1}); });
@@ -296,6 +299,7 @@
       });
     });
     document.addEventListener('lab-info-open',function(e){ if(e.detail&&e.detail.blockId) setTimeout(function(){ syncActive(e.detail.blockId); },0); });
+    window.addEventListener('bio-tab-change',function(){ setTimeout(syncTitle,0); });
     document.addEventListener('click',function(e){
       if(e.target.closest&&e.target.closest('#examTabs .exam-tab')){ var b=e.target.closest('.exam-tab'); syncActive(b.dataset.et); }
       if(e.target.closest&&e.target.closest('.subtab')){ setTimeout(syncTitle,50); }
