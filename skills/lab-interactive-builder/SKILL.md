@@ -18,7 +18,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟演示�
 3. **第三方只学不改**：逆向参考源码放 `E:\Projects\rea\references\`，不进产品包、不复制图片/音频/题库；开源库如引入必须保留许可声明。
 4. **信息密度**：主屏只留结论与操作；解释放三层——热区悬停（一句）→ 术语括号注（悬停）→ 深读弹层（点击/右键）；考点放抽屉，不堆在页面。
 5. **可验证**：改完必须跑 Playwright（Edge 无头）全链路脚本，`errors=[]` 才可交付；同时截图留证。
-6. **UI 契约**：统一使用 `lab-shell.css` 设计令牌；同心圆角必须按 `内圆角 = 外圆角 − 内层到外层边缘距离（含 padding/border/gap）` 换算，改外圆角时同步换算内圆角，不得目测凑数。
+6. **UI 契约**：统一使用 `lab-shell.css` 设计令牌；内容可视化与界面外壳分层，界面走冷光核 / 苏维埃波双基底，内容走 `lab-sci.js` / `lab-sci.css` 固定科学色板；同心圆角必须按 `内圆角 = 外圆角 − 内层到外层边缘距离（含 padding/border/gap）` 换算，改外圆角时同步换算内圆角，不得目测凑数。
 
 ## 五步流程
 
@@ -51,6 +51,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟演示�
 - 外层圆角变化时，内层圆角必须同步换算；嵌套面板、按钮、图标与卡片之间保留统一边距，不出现大小相近但半径不一致的圆角。
 - 所有可聚焦控件必须有 `:focus-visible` 焦点环；输入框/下拉框统一背景、边框、内边距与聚焦态；快捷键触发前过滤 `INPUT/TEXTAREA/SELECT`。
 - 场景层保持“墙面 + 木台面 + 器材投影/玻璃高光”；Canvas 必须 `position:relative;z-index:1`，避免被 `.apparatus::after` 台面遮罩。
+- 内容层与界面层正交：概念原理图走浅色科学图版（`LabSci.palette()`），活动模型 / 实验台视窗走固定石墨色视口；内容规则不得读取 `--stage-*` 或随 `data-base` 变色，界面外壳、放大镜与便签仍按双基底皮肤。
 - 响应式与降级：窄屏允许流程条、器材栏、卡片换行；保留 `prefers-reduced-motion` 降级；隐藏子页中的热区/术语不取词。
 
 ### 第 4 步：信息呈现三层法
@@ -93,8 +94,10 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟演示�
 | `实验室原型/bio-pigments.js` + `bio-pigments.css` | 绿叶中色素的提取和分离独立模块：`window.BioPigments`（试剂选择、研磨/过滤/画线/纸层析连续分离、四条色素带、缺 SiO₂/CaCO₃ 异常对照、`draw/reset/demo/onShow/state`），零依赖、无注释 |
 | `实验室原型/bio-tabs.js` | 生物四页签协调模块：`window.BioTabs`（`set/active/ids`、显示与 aria、页头实验卡链接、`hashchange`、派发 `bio-tab-change`），零依赖、无注释 |
 | `E:\Projects\rea\test-v240.mjs` | 呼吸/色素两个实验台全链路验证（连续动画、暂停冻结、异常对照、教练、深链、目录、390px） |
+| `实验室原型/lab-sci.js` + `lab-sci.css` | 独立科学内容层：`window.LabSci`（paper / okabeIto / cpk / physics / chem / bio / palette / atom），`--sci-*` 令牌与固定内容视窗规则；零注释 |
 | `实验室原型/分步演示.html` + `demo-stage.js` + `demo-player.js` + `demo-player.css` | 全量分步演示：100 实验映射 55 个参数化 Canvas 场景，55 条场景细节（动态焦点 / 读数 / 提醒），176px 放大镜与操作便签（冷光核 / 苏维埃波双皮肤），播放器连续动画、步骤同步、记录本、深链与双基底；`window.DemoStage` / `window.DemoPlayer`，零注释 |
 | `E:\Projects\rea\test-v250.mjs` | 分步演示与全量改名回归（100 场景绘制、100 实验相位动态、连续帧变化、深链、筛选、390px、零注释） |
+| `E:\Projects\rea\test-v270.mjs` | 科学内容层回归（色板与对比度、七页接入、六类场景双基底像素一致、内容视窗跨基底一致、390px、零注释） |
 | `实验室原型/experiments-data.js` | 100 个全高中实验卡数据（`window.LAB_CATALOG`） |
 | `实验室原型/实验目录.html` + `catalog.js` | 目录、筛选、实验卡抽屉、器材药品库 |
 | `E:\Projects\rea\build-catalog.mjs` | 教材实验 + 旧 43 卡 → 生成 `experiments-data.js` |
@@ -145,4 +148,6 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟演示�
 - **全量分步演示与“演示”口径（v2.5.0）**：全站对外统一称“演示”，页面统一为 `演示总台 / 分步演示 / 实验目录 / 物理演示 / 化学演示 / 生物演示 / 模型演示`，旧命名文件与运行态旧文案退场；`demo-stage.js` 只负责 `SCENES`（54 个参数化 Canvas 场景）+ `MAP`（100 实验映射）+ `window.DemoStage.draw/sceneOf/mapping/palette`，不得把播放器状态塞进场景；`demo-player.js` 负责列表、状态机、步骤自动推进、深链、记录本、双基底重绘与 `window.DemoPlayer`，每次绘制必须同时向 `DemoStage.draw` 传入 `phase` 与 `p`（场景用 `ease(e.p)` / `e.time` 驱动位移、生长、高亮、粒子等连续变化，禁止逐帧换图）；所有 100 个实验在相位 8%→92% 之间必须产生可见像素变化且 `DemoStage.lastError` 为空；场景内不得出现未定义全局（strict 模式），新增映射必须同步补 `test-v250.mjs` 场景计数与映射断言；新增演示页面/文件必须进 `pack.mjs` 白名单并由 `build-manifest.mjs` 从 `demo-stage.js` 派生 `counts.demo`（labs/scenes/exclusive）；`plugin.json` 同步版本、`pages`、`hashRoutes`、`labDemo` 元数据与能力计数；验收以 `test-v250.mjs` 源码 + dist 各 35 项为准，并复跑 `test-v240/v230/v220/v210/v200/v190/v1100`。
 - **细节放大镜与操作便签（v2.6.0）**：`demo-stage.js` 的 `DETAILS` 必须与 `SCENES` 一一对应（55 场景 × 55 条，字段 `focus/label/read/tip`；动态焦点用函数接收 `env` 返回 `[x,y]`，坐标以 960×520 逻辑画布为准），导出 `detail/details/detailCount`；`HX-LAB-11` 必须映射 `titration` 而不是 `solution`；`demo-player.js` 放大镜 `LENS=176`，状态 `lens/lensZoom(1.5–4.0 默认 2.4)/lensX/lensY/lensAuto`，`placeLens()` 以 `canvas.offsetLeft/Top + getBoundingClientRect()` 钳制（含边框要减偏移，修复窄屏 1px 溢出），`drawLens()` 从主画布 `drawImage` 局部并叠十字，`pointermove` 跟随、`pointerleave` 复位、`wheel` 开镜或 `shiftKey` 调倍率（步进 0.2）否则切步，键盘 `Z/+/-/0`；`renderStep()` 同步 `#demoSticky` 的四行（易错取 `traps[step % traps.length]`）；`build-manifest.mjs` 派生 `counts.demo.details`；`plugin.json` 同步 `loupe` 元数据与能力；验收以 `test-v260.mjs` 源码 + dist 各 21 项为准，并复跑 `test-v250`（源码 + dist）与旧回归。运行时零注释、`demo-player.css` 零裸色值，不生成 zip、不自动部署。
 
-- **双基底皮肤与舞台令牌（v2.6.1）**：画布与放大镜/便签的配色只走 `lab-bases.css` 的 `--stage-bg / panel / panel2 / line / soft / text / muted / acc / acc2 / amber / red / green / violet` 舞台令牌（冷光核、苏维埃波各一套），`demo-stage.js` 的 `readPalette()` 不得再直接读页面 `--text/--line/--panel`，顶部标题条用 `pal.bg` 加透明度铺底而非写死 `rgba`；`demo-player.css` 默认冷光核皮肤（1px 青色细环 + 重复刻度环 + 3px 外晕 + 深底青字倍率牌 + 3px 青色便签左栏），`html[data-base="soviet"][data-v2]` 覆盖为苏维埃波皮肤（4px 粗红环 + 米白/深底细环 + 红底直角倍率牌 + 2px 黑边米白便签 + 红表头带 + 4px 红色硬阴影），只许用主题令牌与 `color-mix`，零裸色值、零注释；`demo-player.js` 的 `drawLens()` 按 `data-base` 切两套准星（冷光核：细十字 + 中心圆 + `acc2` 四角括弧；苏维埃波：红粗十字 + 米白方框 + 斜刻度 + 红方点）；`plugin.json` 升 2.6.1、capabilities 158（`demo-dual-base-skin`）、`labDemo.baseSkins / stageTokens`；基底切换后主画布、放大镜与便签必须同步重绘，390px 双基底无横向溢出；验收以 `test-v261.mjs` 源码 + dist 各 12 项为准，并复跑 `test-v260`（源码 + dist 各 21 项）、`test-v250`（源码 + dist 各 35 项）与旧回归；不生成 zip、不自动部署。
+- **双基底皮肤与舞台令牌（v2.6.1，内容配色已由 v2.7.0 科学内容层接管）**：画布与放大镜/便签的配色只走 `lab-bases.css` 的 `--stage-bg / panel / panel2 / line / soft / text / muted / acc / acc2 / amber / red / green / violet` 舞台令牌（冷光核、苏维埃波各一套），`demo-stage.js` 的 `readPalette()` 不得再直接读页面 `--text/--line/--panel`，顶部标题条用 `pal.bg` 加透明度铺底而非写死 `rgba`；`demo-player.css` 默认冷光核皮肤（1px 青色细环 + 重复刻度环 + 3px 外晕 + 深底青字倍率牌 + 3px 青色便签左栏），`html[data-base="soviet"][data-v2]` 覆盖为苏维埃波皮肤（4px 粗红环 + 米白/深底细环 + 红底直角倍率牌 + 2px 黑边米白便签 + 红表头带 + 4px 红色硬阴影），只许用主题令牌与 `color-mix`，零裸色值、零注释；`demo-player.js` 的 `drawLens()` 按 `data-base` 切两套准星（冷光核：细十字 + 中心圆 + `acc2` 四角括弧；苏维埃波：红粗十字 + 米白方框 + 斜刻度 + 红方点）；`plugin.json` 升 2.6.1、capabilities 158（`demo-dual-base-skin`）、`labDemo.baseSkins / stageTokens`；基底切换后主画布、放大镜与便签必须同步重绘，390px 双基底无横向溢出；验收以 `test-v261.mjs` 源码 + dist 各 12 项为准，并复跑 `test-v260`（源码 + dist 各 21 项）、`test-v250`（源码 + dist 各 35 项）与旧回归；不生成 zip、不自动部署。
+
+- **科学内容层（v2.7.0）**：新增独立模块 `lab-sci.js` / `lab-sci.css`，`LabSci` 为科学配色的唯一来源（Okabe-Ito 八色、16 种高频元素 CPK、物理 / 化学 / 生物语义色）；分步演示 `DemoStage.readPalette()` 只读 `LabSci.palette()` 并缓存，`backdrop()` 为浅色纸版 40px 网格与标准图框，`vessel()` 统一玻璃高光、刻度线、凹液面与深色描边气泡，顶部标题条与底部注记固定；`demo-stage.js` 不得再引用 `--stage-*` 或 `data-base`。模型页、化学 / 生物 / 物理实验台的内容视窗在 `lab-sci.css` 用 `html[data-base]` 级规则固定为石墨色视口，不被双基底覆盖；`lab-app.js` 的 `ATOM` 与 `model-builder.js` 的 `COLORS` 必须从 `LabSci.cpk` 派生，禁止另写原子色表。七个 HTML 在 `lab-v2.js` 后、`lab-app.js` 前引入 `lab-sci.js`，在 `</head>` 前引入 `lab-sci.css`；`pack.mjs` 白名单加入两文件；`plugin.json` 升 2.7.0、capabilities 162（四个 `sci-*` 能力）并新增 `contentLayer` 元数据。验收以 `test-v270.mjs` 源码 + dist 各 12 项为准（六类场景离屏绘制在双基底下逐像素一致，界面皮肤仍变化，内容视窗计算样式一致），并复跑 `test-v261`（12）、`test-v260`（21）、`test-v250`（35）与旧回归；不生成 zip、不自动部署。

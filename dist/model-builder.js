@@ -3,7 +3,7 @@
   if(!document.getElementById('view-model')) return;
   var T=window.LabTools, $=T.$, $$=T.$, cv=$('#buildCanvas'), ctx=cv?cv.getContext('2d'):null;
   if(!cv) return;
-  var COLORS={H:{c:'#f2f5f8',t:'#0d1117',n:'氢'},C:{c:'#6b7380',t:'#ffffff',n:'碳'},O:{c:'#ef5b5b',t:'#ffffff',n:'氧'},N:{c:'#5b8ef0',t:'#ffffff',n:'氮'},S:{c:'#e0b84f',t:'#1a1408',n:'硫'},F:{c:'#7ee787',t:'#08160d',n:'氟'},B:{c:'#f08a6c',t:'#160b07',n:'硼'},Na:{c:'#a78bfa',t:'#120c22',n:'钠'},Cl:{c:'#4ecb8f',t:'#06170f',n:'氯'}};
+  var CPK=(window.LabSci&&window.LabSci.cpk)||{};function ac(el,fc,tc,n){var a=CPK[el]||{};return {c:a.fill||fc,t:a.ink||tc,n:n}}var COLORS={H:ac('H','#f2f5f8','#0d1117','氢'),C:ac('C','#6b7380','#ffffff','碳'),O:ac('O','#ef5b5b','#ffffff','氧'),N:ac('N','#5b8ef0','#ffffff','氮'),S:ac('S','#e0b84f','#1a1408','硫'),F:ac('F','#7ee787','#08160d','氟'),B:ac('B','#f08a6c','#160b07','硼'),Na:ac('Na','#a78bfa','#120c22','钠'),Cl:ac('Cl','#4ecb8f','#06170f','氯')};
   var ORDER=['Na','B','C','N','H','S','O','F','Cl'];
   var SUBS={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉'};
   function fmtNum(n){ return n===1?'':String(n).replace(/\d/g,function(d){return SUBS[d]}); }
