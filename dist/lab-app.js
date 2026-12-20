@@ -1766,8 +1766,8 @@
       ctx.restore();
     }
     function drawCell(ctx,w,h){
-      var t=model.t||0, cx=w/2, cy=h*0.57, cw=Math.min(w*0.86,760), ch=Math.min(h*0.60,280);
-      var left=cx-cw/2, top=cy-ch/2, rad=Math.min(cw,ch)*0.12, small=w<560;
+      var t=model.t||0, cx=w/2, small=w<560, cy=h*(small?0.47:0.50), cw=Math.min(w*0.86,760), ch=Math.min(h*(small?0.50:0.56),280);
+      var left=cx-cw/2, top=cy-ch/2, rad=Math.min(cw,ch)*0.12;
       ctx.save();
       ctx.fillStyle='rgba(78,203,143,.07)';
       ctx.strokeStyle='#4ecb8f'; ctx.lineWidth=4;
@@ -1787,14 +1787,16 @@
       ctx.strokeStyle='rgba(232,225,255,.5)'; ctx.lineWidth=1.5;
       for(var n=0;n<5;n++){ var a0=n*Math.PI*2/5+t*.2; ctx.beginPath(); ctx.moveTo(nx+Math.cos(a0)*nr*.35,ny+Math.sin(a0)*nr*.35); ctx.quadraticCurveTo(nx+Math.cos(a0+.4)*nr*.55,ny+Math.sin(a0+.4)*nr*.55,nx+Math.cos(a0+.7)*nr*.5,ny+Math.sin(a0+.7)*nr*.5); ctx.stroke(); }
       ctx.fillStyle='#e8e1ff'; ctx.font='bold 11px "Microsoft YaHei"'; ctx.textAlign='center';
-      ctx.fillText('细胞核',nx,ny+nr+16); ctx.font='9px "Microsoft YaHei"'; ctx.fillStyle='rgba(232,225,255,.72)'; ctx.fillText('nucleus（核膜·核仁·核孔）',nx,ny+nr+29);
+      ctx.fillText('细胞核',nx,ny+nr+(small?14:16)); ctx.font='9px "Microsoft YaHei"'; ctx.fillStyle='rgba(232,225,255,.72)'; ctx.fillText(small?'nucleus':'nucleus（核膜·核仁·核孔）',nx,ny+nr+(small?25:29));
       function orbit(rx,ry,ang){ return [cx+Math.cos(ang)*rx, cy+Math.sin(ang)*ry]; }
       var oRx=cw*0.35, oRy=ch*0.29;
       var chloro=[{a:0.4,sc:1.0},{a:2.4,sc:.9},{a:4.3,sc:.95}];
       chloro.forEach(function(chp,ci){
+        if(small && ci===2) return;
         var ang=chp.a+t*0.22+ci*0.18, p=orbit(oRx,oRy,ang);
         var px=p[0], py=p[1];
         if(px<cx-cw*0.10 && py>cy-ch*0.05 && px>vx-vw*0.3) py=cy-ch*0.31;
+        if(small && px<cx-cw*0.06 && py>cy-ch*0.02) py=cy-ch*0.36;
         ctx.save(); ctx.translate(px,py); ctx.rotate(ang+Math.PI/2); ctx.scale(chp.sc,chp.sc);
         ctx.fillStyle='rgba(78,203,143,.28)'; ctx.strokeStyle='#4ecb8f'; ctx.lineWidth=2;
         ctx.beginPath(); ctx.ellipse(0,0,22,12,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
@@ -1821,11 +1823,12 @@
       }
       for(var rr=0;rr<7;rr++){ ctx.fillStyle='#7fd3ff'; ctx.beginPath(); ctx.arc(ex-24+rr*7.5,ey-12+Math.sin(rr*1.7)*24,1.8,0,Math.PI*2); ctx.fill(); }
       ctx.fillStyle='#bfe6f5'; ctx.font='10px "Microsoft YaHei"'; ctx.textAlign='left';
-      ctx.fillText('内质网 ER',ex+2,ey+26);
+      ctx.fillText(small?'内质网':'内质网 ER',ex+2,ey+26);
       var gx=cx+cw*0.14, gy=cy+ch*0.25;
       ctx.strokeStyle='rgba(224,184,79,.85)'; ctx.lineWidth=2.2;
       for(var g=0;g<3;g++){ ctx.beginPath(); ctx.arc(gx+g*2,gy+g*5,20-g*2,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
-      ctx.fillStyle='#f0d49a'; ctx.font='10px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.fillText('高尔基体 Golgi',gx+16,gy+20);
+      ctx.fillStyle='#f0d49a'; ctx.font='10px "Microsoft YaHei"';
+      if(small){ ctx.textAlign='center'; ctx.fillText('高尔基体',gx,gy+24); } else { ctx.textAlign='left'; ctx.fillText('高尔基体 Golgi',gx+16,gy+20); }
       for(var p=0;p<18;p++){
         var a=p*2.17+t*0.22, rr2=0.65+((p*7)%5)*0.07;
         var rp=orbit(oRx*rr2,oRy*rr2,a);
@@ -1842,18 +1845,15 @@
         ctx.fillText('叶绿体 chloroplast（光合作用场所）',w-12,26);
         ctx.fillText('线粒体 mitochondrion（有氧呼吸主要场所）',w-12,44);
         ctx.fillStyle='rgba(159,176,196,.86)'; ctx.font='10.5px "Microsoft YaHei"';
-        ctx.fillText('动态：胞质环流 · 叶绿体等随细胞质定向流动',w-12,h-12);
+        ctx.fillText('动态：胞质环流 · 叶绿体等随细胞质定向流动',w-12,62);
       }else{
-        ctx.font='10.5px "Microsoft YaHei"';
+        ctx.font='10px "Microsoft YaHei"';
         ctx.fillText('细胞壁（全透性 · 保护支持）',12,22);
         ctx.fillText('细胞膜（选择透过性）',12,38);
         ctx.fillStyle='rgba(159,196,186,.92)'; ctx.textAlign='right';
         ctx.fillText('叶绿体 · 线粒体随胞质环流',w-10,22);
-        ctx.fillStyle='rgba(159,176,196,.86)'; ctx.textAlign='left';
-        ctx.fillText('动态：胞质环流示意',12,h-32);
+        ctx.fillStyle='rgba(159,176,196,.86)'; ctx.fillText('动态：胞质环流示意',w-10,38);
       }
-      ctx.textAlign='left'; ctx.fillStyle='#9fb0c4'; ctx.font='10.5px "Microsoft YaHei"';
-      ctx.fillText('植物细胞亚显微结构 · Plant cell ultrastructure',14,h-12);
       ctx.restore();
     }
     function drawAnimalCell(ctx,w,h){
