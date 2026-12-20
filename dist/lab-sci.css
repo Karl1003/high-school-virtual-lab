@@ -22,7 +22,9 @@
   --sci-viewport:#0f1318;
   --sci-viewport-2:#151b22;
   --sci-viewport-line:#2a3643;
+  --sci-viewport-grid:#1c2731;
   --sci-viewport-ink:#e6edf3;
+  --sci-viewport-muted:#9fb0c0;
   --sci-cpk-h:#f4f6f8;
   --sci-cpk-c:#2f343a;
   --sci-cpk-n:#3050f8;
@@ -52,8 +54,24 @@ html[data-v2] .demo-stage-wrap{
 html[data-base] .canvas-wrap,
 html[data-base] .ll-stage,
 html[data-base] .rx-chart-wrap{
-  background:var(--sci-viewport);
-  background-image:none;
+  background-color:var(--sci-viewport);
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--sci-viewport-grid) 82%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--sci-viewport-grid) 82%,transparent) 1px,transparent 1px);
+  background-size:32px 32px;
+  border:1px solid var(--sci-viewport-line);
+  border-radius:0;
+  box-shadow:none;
+}
+
+html[data-base] #phy-incline .canvas-wrap,
+html[data-base] #phy-spring .canvas-wrap,
+html[data-base] #phy-projectile .canvas-wrap{
+  background-color:var(--sci-viewport);
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--sci-viewport-grid) 82%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--sci-viewport-grid) 82%,transparent) 1px,transparent 1px);
+  background-size:32px 32px;
   border:1px solid var(--sci-viewport-line);
   border-radius:0;
   box-shadow:none;
@@ -61,14 +79,61 @@ html[data-base] .rx-chart-wrap{
 
 html[data-base] .apparatus,
 html[data-base] #buildArt{
-  background:radial-gradient(circle at 50% 40%,var(--sci-viewport-2),var(--sci-viewport) 72%);
+  background-color:var(--sci-viewport);
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--sci-viewport-grid) 76%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--sci-viewport-grid) 76%,transparent) 1px,transparent 1px),
+    radial-gradient(circle at 50% 40%,var(--sci-viewport-2),var(--sci-viewport) 72%);
+  background-size:32px 32px,32px 32px,100% 100%;
   border:1px solid var(--sci-viewport-line);
   border-radius:0;
   box-shadow:none;
 }
 
+html[data-base] .apparatus::before,
+html[data-base] .apparatus::after{
+  content:none;
+  display:none;
+}
+
+html[data-base] .apparatus svg{
+  filter:drop-shadow(0 6px 8px color-mix(in srgb,var(--sci-viewport) 72%,transparent));
+}
+
+html[data-base] .apparatus.pouring .pour-stream{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sci-water) 8%,transparent),var(--sci-water) 34%,var(--sci-glass-line));
+  filter:none;
+}
+
+html[data-base] .apparatus.pouring svg{
+  filter:drop-shadow(0 6px 8px color-mix(in srgb,var(--sci-viewport) 72%,transparent));
+}
+
+html[data-base] .canvas-wrap .legend{
+  background:color-mix(in srgb,var(--sci-viewport) 88%,transparent);
+  border:1px solid var(--sci-viewport-line);
+  border-radius:0;
+  color:var(--sci-viewport-ink);
+  font-family:Consolas,"Microsoft YaHei",monospace;
+  font-size:11px;
+}
+
 .sci-note{
-  color:var(--sci-muted);
+  color:var(--muted);
   font-size:11px;
   line-height:1.5;
+}
+
+.sci-figcaption{
+  margin:7px 0 0;
+  padding:2px 0 2px 10px;
+  border-left:2px solid var(--acc);
+  color:var(--muted);
+  font-size:11.5px;
+  line-height:1.55;
+}
+
+.sci-figcaption b{
+  color:var(--text);
+  font-weight:600;
 }

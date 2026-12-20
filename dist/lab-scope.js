@@ -66,14 +66,8 @@
 
   function scaleBar(ctx,w,h,label,px,zoom,dark){
     if(!label||!px) return;
-    var bw=Math.max(26,px*zoom), x=w-17-bw, y=h-14;
-    ctx.save(); ctx.font='600 10.5px "Microsoft YaHei"'; var tw=ctx.measureText(label).width;
-    var padW=Math.max(bw,tw)+14;
-    ctx.fillStyle=dark?'rgba(247,249,244,.82)':'rgba(8,13,18,.58)'; rr(ctx,w-10-padW,h-36,padW,27,6); ctx.fill();
-    ctx.strokeStyle=dark?'#13181c':'#f2f7ff'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+bw,y); ctx.moveTo(x,y-4); ctx.lineTo(x,y+4); ctx.moveTo(x+bw,y-4); ctx.lineTo(x+bw,y+4); ctx.stroke();
-    ctx.fillStyle=dark?'#13181c':'#f2f7ff'; ctx.textAlign='right'; ctx.fillText(label,w-17,h-21);
-    ctx.restore();
+    var bw=Math.max(26,px*zoom);
+    if(window.LabSci&&window.LabSci.scaleBar) window.LabSci.scaleBar(ctx,{cx:w-14-bw/2,y:h-15,px:bw,label:label,dark:!!dark,w:w});
   }
 
   function drawPick(ctx,w,h,regions,pick,zoom,t,panX,panY){

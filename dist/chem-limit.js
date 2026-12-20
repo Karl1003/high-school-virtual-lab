@@ -132,8 +132,8 @@
     $('#limitBLabel').textContent='n('+r.B.sym+')';
     $('#limitAVal').textContent=fmt(am.a)+' mol';
     $('#limitBVal').textContent=fmt(am.b)+' mol';
-    $('#limitASub').textContent=r.A.label+'：M = '+r.A.M+' g/mol，m = n·M = '+fmt(am.a*r.A.M)+' g';
-    $('#limitBSub').textContent=r.B.label+'：M = '+r.B.M+' g/mol，m = n·M = '+fmt(am.b*r.B.M)+' g';
+    $('#limitASub').textContent=r.A.label+'：M = '+r.A.M+' g·mol⁻¹，m = n·M = '+fmt(am.a*r.A.M)+' g';
+    $('#limitBSub').textContent=r.B.label+'：M = '+r.B.M+' g·mol⁻¹，m = n·M = '+fmt(am.b*r.B.M)+' g';
     $('#limitA').value=am.a; $('#limitB').value=am.b;
   }
   function updateEquation(){

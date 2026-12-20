@@ -70,7 +70,7 @@
           <div class="apparatus" id="benchArt" aria-label="溶液混合演示烧杯示意"></div>
           <div class="metrics" style="margin-top:12px">
             <div class="metric"><span>烧杯内液体</span><b id="benchVol">0 mL</b></div>
-            <div class="metric"><span>温度</span><b id="benchTemp">25.0 °C</b></div>
+            <div class="metric"><span>温度</span><b id="benchTemp">25.0 ℃</b></div>
             <div class="metric"><span>颜色 / 状态</span><b id="benchLook" style="font-size:14px">空</b></div>
             <div class="metric"><span>操作步数</span><b id="benchCount">0</b></div>
           </div>
@@ -167,15 +167,15 @@
         <div class="card">
           <div class="apparatus" id="prepArt" style="height:340px;min-height:0" aria-label="配制溶液装置示意"></div>
           <div class="metrics" style="margin-top:12px">
-            <div class="metric"><span>目标溶液</span><b id="prepTarget" style="font-size:14px">100 mL 1.00 mol/L NaCl</b></div>
+            <div class="metric"><span>目标溶液</span><b id="prepTarget" style="font-size:14px">100 mL 1.00 mol·L⁻¹ NaCl</b></div>
             <div class="metric"><span>需 NaCl 质量</span><b id="prepMass">5.85 g</b></div>
             <div class="metric"><span>定容体积</span><b id="prepVol">0 mL</b></div>
             <div class="metric"><span>所得浓度</span><b id="prepConc">—</b></div>
           </div>
           <div class="card soft" id="prepResult" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">操作提示</h3><span class="pill" id="prepTag">步骤 1 / 6</span></div>
-            <p class="note" id="prepMsg" style="margin:0 0 8px">计算配制 100 mL 1.00 mol/L NaCl 溶液所需 NaCl 固体的质量。</p>
-            <p class="formula" id="prepEq" style="margin:0">n = cV = 1.00 mol/L × 0.100 L = 0.100 mol；m = nM = 0.100 × 58.5 = 5.85 g</p>
+            <p class="note" id="prepMsg" style="margin:0 0 8px">计算配制 100 mL 1.00 mol·L⁻¹ NaCl 溶液所需 NaCl 固体的质量。</p>
+            <p class="formula" id="prepEq" style="margin:0">n = cV = 1.00 mol·L⁻¹ × 0.100 L = 0.100 mol；m = nM = 0.100 × 58.5 = 5.85 g</p>
           </div>
         </div>
         <div class="card">
@@ -188,7 +188,7 @@
           </div>
         </div>
       </div>
-      <p class="footer-note">说明：以配制 100 mL 1.00 mol/L NaCl 溶液为例（M(NaCl)=58.5 g/mol）；容量瓶使用前需检漏，定容时视线与刻度线相平，摇匀后液面略低于刻度线属正常现象。</p>
+      <p class="footer-note">说明：以配制 100 mL 1.00 mol·L⁻¹ NaCl 溶液为例（M(NaCl)=58.5 g·mol⁻¹）；容量瓶使用前需检漏，定容时视线与刻度线相平，摇匀后液面略低于刻度线属正常现象。</p>
     </div>
 
     <div id="chem-titration" style="display:none">
@@ -218,13 +218,14 @@
           </div>
           <div class="card soft" style="margin-top:12px">
             <div class="card-head" style="margin-bottom:8px"><h3 style="margin:0">滴定曲线与操作提示</h3><span class="pill" id="titStep">步骤 1 / 5</span></div>
-            <div class="canvas-wrap" style="margin-bottom:8px"><canvas id="titCurve" aria-label="中和滴定 pH 曲线" style="height:170px"></canvas></div>
-            <p class="note" id="titMsg" style="margin:0">酸式滴定管用 0.1000 mol/L HCl 润洗 2～3 次，装液、赶气泡、调液面至 0 刻度以上。</p>
+            <div class="canvas-wrap" style="margin-bottom:4px"><canvas id="titCurve" aria-label="中和滴定 pH 曲线" style="height:170px"></canvas></div>
+<p class="sci-figcaption"><b>图 1 · 中和滴定曲线（pH–V(HCl)）</b>横轴 V(HCl) / mL，纵轴 pH（无量纲）；蓝色虚线为完整理论曲线，橙红实线为当前滴定路径，竖直虚线标出化学计量点 20.80 mL（pH 7.00）。</p>
+            <p class="note" id="titMsg" style="margin:0">酸式滴定管用 0.1000 mol·L⁻¹ HCl 润洗 2～3 次，装液、赶气泡、调液面至 0 刻度以上。</p>
           </div>
         </div>
         <div class="card">
           <div class="card-head"><h2>滴定操作台</h2><span class="pill warn">待测 NaOH 20.00 mL</span></div>
-          <p class="note" style="margin-top:0">用 0.1000 mol/L HCl 滴定 20.00 mL 未知浓度 NaOH（含 2 滴酚酞）。先粗滴，接近终点改用半滴，红色恰好褪去且 30 s 内不恢复即终点。</p>
+          <p class="note" style="margin-top:0">用 0.1000 mol·L⁻¹ HCl 滴定 20.00 mL 未知浓度 NaOH（含 2 滴酚酞）。先粗滴，接近终点改用半滴，红色恰好褪去且 30 s 内不恢复即终点。</p>
           <div class="card soft" style="margin:10px 0">
             <div class="kv" id="titKv"></div>
           </div>
@@ -252,7 +253,7 @@
           </div>
         </div>
       </div>
-      <p class="footer-note">说明：待测 NaOH 实际浓度约 0.1040 mol/L（示例），滴定终点体积约 20.80 mL；忽略滴定过程中体积变化对温度的微小影响，按强酸强碱中和计算。</p>
+      <p class="footer-note">说明：待测 NaOH 实际浓度约 0.1040 mol·L⁻¹（示例），滴定终点体积约 20.80 mL；忽略滴定过程中体积变化对温度的微小影响，按强酸强碱中和计算。</p>
     </div>
 
     <div id="chem-balance" style="display:none">
@@ -414,7 +415,7 @@
           </div>
         </div>
       </div>
-      <p class="footer-note">说明：相对原子质量取 H 1、C 12、O 16、Na 23、Al 27、Cl 35.5、Fe 56、Cu 64；摩尔质量 M 单位 g/mol；标准状况下气体摩尔体积 Vm = 22.4 L/mol（仅用于气体 CO₂、H₂）。投料与剩余均以“物质的量”换算，忽略溶液体积变化与溶解热；粒子示意按 1 粒 = 0.05 mol 等比例放大，用于核对计量关系。</p>
+      <p class="footer-note">说明：相对原子质量取 H 1、C 12、O 16、Na 23、Al 27、Cl 35.5、Fe 56、Cu 64；摩尔质量 M 单位 g·mol⁻¹；标准状况下气体摩尔体积 Vm = 22.4 L/mol（仅用于气体 CO₂、H₂）。投料与剩余均以“物质的量”换算，忽略溶液体积变化与溶解热；粒子示意按 1 粒 = 0.05 mol 等比例放大，用于核对计量关系。</p>
     </div>
   </section>
 </main>

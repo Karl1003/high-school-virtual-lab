@@ -362,7 +362,7 @@
       $('#m-v').textContent=phy.v.toFixed(2);
       $('#m-x').textContent=phy.x.toFixed(2);
       $('#m-t').textContent=phy.t.toFixed(2);
-      $('#phyFormula').textContent='a = g(sinθ − μcosθ) = 9.8 × (sin'+phy.theta+'° − '+phy.mu.toFixed(2)+' × cos'+phy.theta+'°) = '+a.toFixed(2)+' m/s²';
+      $('#phyFormula').textContent='a = g(sinθ − μcosθ) = 9.8 × (sin'+phy.theta+'° − '+phy.mu.toFixed(2)+' × cos'+phy.theta+'°) = '+a.toFixed(2)+' m·s⁻²';
       var stuck=phyStuck();
       $('#phyState').textContent=phy.finished?'已到终点':(phy.running?'运动中':(stuck?'静止（静摩擦平衡）':'待开始'));
       $('#phyFric').textContent=stuck?'静摩擦力平衡重力沿斜面分量':'滑动摩擦力 f = μmg cosθ = '+(phy.mu*phy.mass*G*Math.cos(th)).toFixed(2)+' N';
@@ -459,12 +459,12 @@
         ctx.beginPath(); ctx.moveTo(X(phy.rows[0].t),Y(fit.a*phy.rows[0].t+fit.b));
         var last=phy.rows[phy.rows.length-1];
         ctx.lineTo(X(last.t),Y(fit.a*last.t+fit.b)); ctx.stroke(); ctx.setLineDash([]);
-        $('#phyFit').textContent='拟合：v = '+fit.a.toFixed(2)+' t + '+fit.b.toFixed(2)+'，a ≈ '+fit.a.toFixed(2)+' m/s²；理论 a = '+phyAccel().toFixed(2)+' m/s²；R² = '+fit.r2.toFixed(4)+'。';
+        $('#phyFit').textContent='拟合：v = '+fit.a.toFixed(2)+' t + '+fit.b.toFixed(2)+'，a ≈ '+fit.a.toFixed(2)+' m·s⁻²；理论 a = '+phyAccel().toFixed(2)+' m·s⁻²；R² = '+fit.r2.toFixed(4)+'。';
         var thc=phy.theta*Math.PI/180, ath=phyAccel();
         var fnet=phy.mass*G*(Math.sin(thc)-phy.mu*Math.cos(thc));
         var err=ath>0.001?Math.abs(fit.a-ath)/ath*100:0;
         if(ath>0.001){
-          $('#phyConclusion').textContent='合外力 F合 = mg(sinθ − μcosθ) = '+fnet.toFixed(2)+' N；v-t 图像斜率得 a ≈ '+fit.a.toFixed(2)+' m/s²，与理论值 '+ath.toFixed(2)+' m/s² 的相对偏差为 '+err.toFixed(2)+'%。改变质量 m 时 a 不变，说明 a 由倾角 θ 与动摩擦因数 μ 决定。';
+          $('#phyConclusion').textContent='合外力 F合 = mg(sinθ − μcosθ) = '+fnet.toFixed(2)+' N；v-t 图像斜率得 a ≈ '+fit.a.toFixed(2)+' m·s⁻²，与理论值 '+ath.toFixed(2)+' m·s⁻² 的相对偏差为 '+err.toFixed(2)+'%。改变质量 m 时 a 不变，说明 a 由倾角 θ 与动摩擦因数 μ 决定。';
         } else {
           $('#phyConclusion').textContent='tanθ ≤ μ，重力沿斜面的分力不超过最大静摩擦力，小车保持静止，纸带上没有点迹；增大倾角或减小动摩擦因数后重试。';
         }
@@ -775,7 +775,7 @@
     if($('#phySave')) $('#phySave').addEventListener('click',function(){
       var fit=phyFit(); if(!fit){ $('#phyConclusion').textContent='至少记录 2 个点后才能保存实验结论。'; return; }
       var aTh=phyAccel(), th=phy.theta*Math.PI/180;
-      LabNotebook.add({lab:'物理',experiment:'斜面小车',summary:'θ='+phy.theta+'°，μ='+phy.mu.toFixed(2)+'，m='+phy.mass.toFixed(1)+' kg；拟合 a='+fit.a.toFixed(2)+' m/s²，理论 a='+aTh.toFixed(2)+' m/s²，R²='+fit.r2.toFixed(4)+'；数据 '+phy.rows.length+' 组'});
+      LabNotebook.add({lab:'物理',experiment:'斜面小车',summary:'θ='+phy.theta+'°，μ='+phy.mu.toFixed(2)+'，m='+phy.mass.toFixed(1)+' kg；拟合 a='+fit.a.toFixed(2)+' m·s⁻²，理论 a='+aTh.toFixed(2)+' m·s⁻²，R²='+fit.r2.toFixed(4)+'；数据 '+phy.rows.length+' 组'});
     });
     if($('#spSave')) $('#spSave').addEventListener('click',function(){
       var fit=springFit(); if(!fit){ $('#spFit').textContent='至少记录 2 组数据后才能保存实验结论。'; return; }
@@ -961,7 +961,7 @@
         '<line x1="314" y1="196" x2="328" y2="196" stroke="#8b9bb0"/><text x="333" y="200" fill="#8b9bb0" font-size="11">100</text>'+
         '<line x1="314" y1="246" x2="328" y2="246" stroke="#8b9bb0"/><text x="333" y="250" fill="#8b9bb0" font-size="11">50</text>'+
         precip+bubbles+
-        '<text x="42" y="262" fill="'+(bench.heat?'#f5d7a5':'#8b9bb0')+'" font-size="13">'+(bench.total?('T = '+bench.temp.toFixed(1)+' °C'):'等待加液')+'</text>'+
+        '<text x="42" y="262" fill="'+(bench.heat?'#f5d7a5':'#8b9bb0')+'" font-size="13">'+(bench.total?('T = '+bench.temp.toFixed(1)+' ℃'):'等待加液')+'</text>'+
         (bench.total?'<text x="42" y="284" fill="#bfe9e2" font-size="13">'+bench.tag+'</text>':'')+
         '</svg>';
     }
@@ -986,7 +986,7 @@
       updateBenchFlow();
       renderBenchCylinder();
       $('#benchVol').textContent=bench.total+' mL';
-      $('#benchTemp').textContent=bench.temp.toFixed(1)+' °C';
+      $('#benchTemp').textContent=bench.temp.toFixed(1)+' ℃';
       $('#benchLook').textContent=bench.look;
       $('#benchCount').textContent=String(bench.rows.length);
       $('#benchTag').textContent=bench.tag;
@@ -1082,7 +1082,7 @@
     if($('#benchSave')) $('#benchSave').addEventListener('click',function(){
       if(!bench.rows.length){ $('#benchPhen').textContent='暂无数据：先加入试剂后再保存。'; return; }
       var last=bench.rows[bench.rows.length-1];
-      LabNotebook.add({lab:'化学',experiment:'溶液混合演示',summary:bench.rows.length+' 步；总体积 '+bench.total+' mL；温度 '+bench.temp.toFixed(1)+' °C；末步 '+last.reagent+' → '+last.phen+'；'+last.eq});
+      LabNotebook.add({lab:'化学',experiment:'溶液混合演示',summary:bench.rows.length+' 步；总体积 '+bench.total+' mL；温度 '+bench.temp.toFixed(1)+' ℃；末步 '+last.reagent+' → '+last.phen+'；'+last.eq});
     });
     if($('#co2Save')) $('#co2Save').addEventListener('click',function(){
       LabNotebook.add({lab:'化学',experiment:'实验室制取 CO₂',summary:'步骤 '+chem.correct+' / '+chemSteps.length+'；'+(chem.idx>=chemSteps.length?'已完成并生成结论':'进行中')});
@@ -2312,7 +2312,7 @@
       var st=pts[0], ep=pts[pts.length-1];
       drawSphere(ctx,st.x,st.y,6,'#22d3ee','#e0fbff'); drawSphere(ctx,ep.x,ep.y,6,'#ffd166','#fff7d6');
       var tHitMsg=hit?('y = '+ycm.toFixed(2)+' cm（已打在极板上）'):('y = '+ycm.toFixed(2)+' cm');
-      drawFieldReadout(ctx,w,['v₀ = '+(v0/1e6).toFixed(2)+' ×10⁶ m/s','a = '+(a/1e14).toFixed(2)+' ×10¹⁴ m/s²','t = '+(tUsed*1e9).toFixed(2)+' ns',tHitMsg,'tanθ = '+(a*tUsed/v0).toFixed(3)]);
+      drawFieldReadout(ctx,w,['v₀ = '+(v0/1e6).toFixed(2)+' ×10⁶ m·s⁻¹','a = '+(a/1e14).toFixed(2)+' ×10¹⁴ m·s⁻²','t = '+(tUsed*1e9).toFixed(2)+' ns',tHitMsg,'tanθ = '+(a*tUsed/v0).toFixed(3)]);
       ctx.fillStyle='#9fd8b8'; ctx.font='10.5px "Microsoft YaHei"'; ctx.textAlign='right'; ctx.textBaseline='middle';
       ctx.fillText(hit ? ('满板长理论 y=U₂L²/(4U₁d)='+(yFull*100).toFixed(2)+' cm > d/2 ⇒ 打在极板上') : ('qU₁=½mv₀² · y=U₂L²/(4U₁d)='+(yFull*100).toFixed(2)+' cm · 纵向位移放大'),w-14,h-16);
       drawAxesHUD(ctx);

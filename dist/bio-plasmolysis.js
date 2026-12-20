@@ -219,10 +219,10 @@
 
   function stateTitle(short){
     var pct=Math.round(st.p*100);
-    if(st.dead) return short?'0.5 g/mL · 死亡':'0.5 g/mL 蔗糖 · 过度失水死亡';
-    if(st.animating && st.dir>0) return short?'失水中 '+pct+'%':st.conc.toFixed(1)+' g/mL 蔗糖 · 失水中 '+pct+'%';
+    if(st.dead) return short?'0.5 g·mL⁻¹ · 死亡':'0.5 g·mL⁻¹ 蔗糖 · 过度失水死亡';
+    if(st.animating && st.dir>0) return short?'失水中 '+pct+'%':st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖 · 失水中 '+pct+'%';
     if(st.animating && st.dir<0) return short?'复原中 '+Math.round((1-st.p)*100)+'%':'清水 · 复原中 '+Math.round((1-st.p)*100)+'%';
-    if(st.medium==='sucrose') return short?st.conc.toFixed(1)+' g/mL 蔗糖':st.conc.toFixed(1)+' g/mL 蔗糖 · 质壁分离';
+    if(st.medium==='sucrose') return short?st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖':st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖 · 质壁分离';
     if(st.recovered) return short?'已复原':'清水 · 已复原';
     return short?'清水 · 初始':'清水 · 初始状态';
   }
@@ -305,8 +305,8 @@
   }
 
   function hintText(){
-    if(st.dead) return '浓度过高：细胞失水过多死亡，原生质层失去选择透过性；再滴清水也无法复原。记住标准实验用 0.3 g/mL 蔗糖，且观察时间不宜过长。';
-    if(st.animating && st.dir>0) return '引流加入 '+st.conc.toFixed(1)+' g/mL 蔗糖：外界溶液浓度高于细胞液，水分子净流出细胞；液泡连续变小、紫色加深，原生质层逐渐与细胞壁分离。';
+    if(st.dead) return '浓度过高：细胞失水过多死亡，原生质层失去选择透过性；再滴清水也无法复原。记住标准实验用 0.3 g·mL⁻¹ 蔗糖，且观察时间不宜过长。';
+    if(st.animating && st.dir>0) return '引流加入 '+st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖：外界溶液浓度高于细胞液，水分子净流出细胞；液泡连续变小、紫色加深，原生质层逐渐与细胞壁分离。';
     if(st.animating && st.dir<0) return '引流加入清水：外界溶液浓度低于细胞液，水分子净流入细胞；液泡连续变大、紫色变浅，原生质层重新贴回细胞壁。';
     if(st.medium==='sucrose') return '质壁分离完成：原生质层与细胞壁之间充满蔗糖溶液（细胞壁全透性）。现在滴加清水，观察多细胞是否同步复原。';
     if(st.recovered) return '质壁分离复原完成：原生质层重新紧贴细胞壁。说明原生质层相当于半透膜且具有选择透过性，细胞保持活性。';
@@ -326,7 +326,7 @@
   function sync(){
     var vac=Math.round((1-0.42*st.p)*(1-0.46*st.p)*100);
     var concRel=Math.round(100/((1-0.42*st.p)*(1-0.46*st.p)));
-    var med=st.medium==='sucrose'?(st.conc>=0.5?'0.5 g/mL 蔗糖（过高）':'0.3 g/mL 蔗糖'):'清水';
+    var med=st.medium==='sucrose'?(st.conc>=0.5?'0.5 g·mL⁻¹ 蔗糖（过高）':'0.3 g·mL⁻¹ 蔗糖'):'清水';
     setText('#plasMedium',med);
     setText('#plasFlowDir',st.dead?'无（细胞死亡）':(st.dir>0?'流出细胞（失水）':(st.dir<0?'流入细胞（吸水）':(st.medium==='sucrose'?'失水停止（维持分离）':(st.recovered?'动态平衡（已复原）':'动态平衡')))));
     setText('#plasVacuole',vac+'%');
@@ -348,7 +348,7 @@
 
     var suc=$('#plasSucrose'), wat=$('#plasWater');
     if(suc){
-      suc.textContent='滴加 '+st.conc.toFixed(1)+' g/mL 蔗糖（引流）';
+      suc.textContent='滴加 '+st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖（引流）';
       suc.disabled=st.animating || st.medium==='sucrose' || st.dead;
     }
     if(wat) wat.disabled=st.animating || st.medium!=='sucrose' || (st.dead && st.waterTried);
@@ -432,7 +432,7 @@
       if(st.conc>=0.5){
         st.dead=true;
         st.medium='sucrose';
-        pushLog('观察质壁分离','细胞过度失水：液泡急剧缩小、颜色深紫，原生质层与细胞壁分离','0.5 g/mL 蔗糖浓度过高，细胞失水过多死亡，原生质层失去选择透过性');
+        pushLog('观察质壁分离','细胞过度失水：液泡急剧缩小、颜色深紫，原生质层与细胞壁分离','0.5 g·mL⁻¹ 蔗糖浓度过高，细胞失水过多死亡，原生质层失去选择透过性');
       }else{
         pushLog('观察质壁分离','液泡变小、紫色加深，原生质层与细胞壁分离','外界溶液浓度大于细胞液浓度，细胞渗透失水；原生质层相当于半透膜');
       }
@@ -456,7 +456,7 @@
     st.paused=false;
     st.dur=DUR_SUCROSE[st.conc]||5.0;
     pulsePour();
-    pushLog('引流加蔗糖','滴加 '+st.conc.toFixed(1)+' g/mL 蔗糖溶液，吸水纸从另一侧吸引','引流法更换盖玻片下的液体；外界浓度高于细胞液，水分子净流出');
+    pushLog('引流加蔗糖','滴加 '+st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖溶液，吸水纸从另一侧吸引','引流法更换盖玻片下的液体；外界浓度高于细胞液，水分子净流出');
     sync();
     ensureLoop();
   }
@@ -518,7 +518,7 @@
     if(!st.log.length) return;
     var vac=Math.round((1-0.42*st.p)*(1-0.46*st.p)*100);
     var tail=st.dead?'细胞死亡，不能复原':(st.recovered?'质壁分离后已复原':'末态：'+statusInfo().pill);
-    var summary=st.conc.toFixed(1)+' g/mL 蔗糖引流；'+tail+'；液泡相对体积 '+vac+'%；日志 '+st.log.length+' 条';
+    var summary=st.conc.toFixed(1)+' g·mL⁻¹ 蔗糖引流；'+tail+'；液泡相对体积 '+vac+'%；日志 '+st.log.length+' 条';
     if(window.LabNotebook) window.LabNotebook.add({lab:'生物',experiment:'探究植物细胞的吸水和失水（质壁分离与复原）',summary:summary});
     var btn=$('#plasSave');
     if(btn){ btn.textContent='已保存 ✓'; setTimeout(function(){ btn.textContent='保存到记录本'; },1600); }

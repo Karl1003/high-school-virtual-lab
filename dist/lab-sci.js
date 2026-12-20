@@ -83,6 +83,58 @@ var bio={
   membrane:'#3f7fa6',
   tem:'#2a2f33'
 };
+var viewport={
+  bg:'#0f1318',
+  bg2:'#151b22',
+  panel:'#1a232d',
+  panel2:'#222d39',
+  line:'#2a3643',
+  soft:'#3b4c5d',
+  grid:'#1c2731',
+  ink:'#e6edf3',
+  muted:'#9fb0c0',
+  axis:'#8296aa',
+  accent:'#56b4e9',
+  accent2:'#0072b2',
+  warning:'#e69f00',
+  danger:'#d55e00',
+  ok:'#009e73',
+  glass:'#9cc7dc',
+  glassLine:'#dbe8f0',
+  water:'#7fb8d9',
+  metal:'#aab6c2'
+};
+var units={
+  concentration:'mol·L⁻¹',
+  molarMass:'g·mol⁻¹',
+  density:'g·mL⁻¹',
+  velocity:'m·s⁻¹',
+  acceleration:'m·s⁻²',
+  length:'m',
+  lengthCm:'cm',
+  lengthMm:'mm',
+  lengthMicro:'μm',
+  lengthNano:'nm',
+  lengthPico:'pm',
+  volume:'mL',
+  volumeL:'L',
+  time:'s',
+  timeMin:'min',
+  mass:'g',
+  amount:'mol',
+  force:'N',
+  energy:'J',
+  power:'W',
+  pressure:'Pa',
+  voltage:'V',
+  current:'A',
+  resistance:'Ω',
+  frequency:'Hz',
+  temperature:'℃',
+  angle:'°',
+  percent:'%',
+  ph:'pH'
+};
 function palette(){ return {
   bg:paper.bg, panel:paper.surface, panel2:paper.panel, line:paper.line, soft:paper.soft,
   text:paper.text, muted:paper.muted, acc:paper.acc, acc2:paper.acc2, amber:paper.amber,
@@ -90,5 +142,27 @@ function palette(){ return {
   axis:paper.axis, grid:paper.grid, surface:paper.surface
 }; }
 function atom(el){ return cpk[el]||{fill:paper.soft,ink:paper.text,radius:0.42}; }
-window.LabSci={version:'1.0.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,palette:palette,atom:atom};
+function unit(key){ return units[key]||''; }
+function scaleBar(ctx,o){
+  if(!ctx||!o||!o.px||!o.label) return;
+  var len=o.px, dark=!!o.dark;
+  ctx.save();
+  ctx.font='600 10.5px "Microsoft YaHei",sans-serif';
+  var tw=ctx.measureText(o.label).width, contentW=Math.max(len,tw), pad=6;
+  var half=contentW/2+pad, cx=o.cx, y=o.y, end=o.w?o.w-4:cx+half;
+  if(o.w){ cx=Math.min(Math.max(cx,half+4),end-half); }
+  var bx=cx-half, by=y-20, bw=half*2, bh=30, barX=cx-len/2;
+  ctx.globalAlpha=dark?0.86:0.8;
+  ctx.fillStyle=dark?paper.bg:viewport.bg;
+  ctx.fillRect(bx,by,bw,bh);
+  ctx.globalAlpha=1;
+  var fg=dark?paper.line:viewport.ink, alt=dark?paper.surface:viewport.bg;
+  ctx.fillStyle=fg; ctx.fillRect(barX,y,len/2,5);
+  ctx.fillStyle=alt; ctx.fillRect(barX+len/2,y,len-len/2,5);
+  ctx.strokeStyle=fg; ctx.lineWidth=1; ctx.strokeRect(barX+0.5,y+0.5,len-1,4);
+  ctx.fillStyle=fg; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  ctx.fillText(o.label,cx,by+14);
+  ctx.restore();
+}
+window.LabSci={version:'2.0.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,units:units,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
 })();

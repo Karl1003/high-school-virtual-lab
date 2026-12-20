@@ -330,3 +330,28 @@
 ![模型视窗 · 冷光核外壳与固定石墨视口](docs/screenshots/model-viewport-coldlight.png)
 
 ![模型视窗 · 苏维埃波外壳与固定石墨视口](docs/screenshots/model-viewport-soviet.png)
+
+## 专业规范层（v2.8.0，2026-12-20）
+
+- **LabSci 2.0**：`lab-sci.js` 新增 `viewport` 固定石墨视口色板、`units` / `unit(key)` 单位表与 `scaleBar(ctx, opts)` 双段比例尺；`lab-scope.js` 的比例尺改为委托 `LabSci.scaleBar`，科学配色与图形规范继续保持单一来源。
+- **单位规范**：运行态单位统一为 SI / GB 写法——`mol·L⁻¹`、`g·mol⁻¹`、`g·mL⁻¹`、`m·s⁻¹`、`m·s⁻²`、`℃`；14 个运行时文件与 `plugin.json` 同步，旧写法零残留。
+- **视窗隔离**：固定石墨视窗加 32 px 网格，`html[data-base]` 级规则覆盖物理三页旧渐变并隐藏 `.apparatus::before / ::after` 旧墙面与木台伪元素；视窗内 `.legend` 固定为石墨底、`#e6edf3` 文字与 0 圆角，不随双基底变成浅色牌签。
+- **图表规范**：中和滴定曲线、平抛轨迹、反应能量 / pH 曲线全部接入 Okabe-Ito 语义色与“物理量 / 单位”轴标注（`pH`、`V(HCl) / mL`、`x / m`、`y / m`）；刻度只标数字；三处图表均补 `.sci-figcaption` 图注。
+- **面板令牌**：`lab-shell.css`、`model-builder.css`、`periodic.css` 中 25 处硬编码 `#101720` 面板背景统一改为 `var(--panel3)`，修正苏维埃波浅色基底下反应氧化还原卡片、周期表单元格等深底深字问题（对比度 12.00）。
+- **元数据**：`plugin.json` 升 2.8.0、capabilities 166（新增 `sci-units-standard`、`sci-viewport-grid`、`sci-figure-caption`、`sci-chart-palette`）；`contentLayer.version` 2.0.0，新增 `standards` 元数据；dist 52 文件、`missing refs: none`。
+- **验证**：`test-v280.mjs` 源码与 dist 各 15/15 PASS、`errors=0`；旧回归 `test-v270` 12/12、`test-v261` 12/12、`test-v260` 21/21、`test-v250` 35/35、`test-v230` 20/20、`test-v200` 25 PASS / 0 FAIL。
+- 详细说明见 [`docs/专业规范层-v2.8.0.md`](docs/专业规范层-v2.8.0.md)。
+
+![冷光核 · 中和滴定曲线（标准轴标注与 Okabe-Ito 语义色）](docs/screenshots/v280-chem-titration-coldlight.png)
+
+![苏维埃波 · 中和滴定曲线（外壳换肤、视窗固定）](docs/screenshots/v280-chem-titration-soviet.png)
+
+![冷光核 · 平抛运动轨迹（固定石墨视窗、视窗内图例与图注）](docs/screenshots/v280-phy-projectile-coldlight.png)
+
+![苏维埃波 · 平抛运动轨迹](docs/screenshots/v280-phy-projectile-soviet.png)
+
+![苏维埃波 · 反应组合与氧化还原卡片对比度修正](docs/screenshots/v280-model-reaction-soviet.png)
+
+![苏维埃波 · 元素周期表单元格对比度修正](docs/screenshots/v280-model-periodic-soviet.png)
+
+![苏维埃波 · 390px 移动端滴定页](docs/screenshots/v280-chem-titration-soviet-mobile.png)
