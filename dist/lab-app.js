@@ -1102,6 +1102,8 @@
       protein:{name:'蛋白质与肽链（多肽）',group:'bio',en:'Polypeptide chain of protein',kind:'生物大分子结构',geometry:'氨基酸脱水缩合形成的肽链',polarity:'蛋白质一级结构',bondType:'肽键（—CO—NH—）',note:'氨基酸分子之间通过脱水缩合形成肽键，许多氨基酸残基以肽键相连构成肽链；肽链盘曲折叠形成具有空间结构的蛋白质。',watch:'n 个氨基酸缩合成 1 条肽链：肽键数 = 脱去水分子数 = n − 1；若形成 m 条肽链：肽键数 = n − m；至少含游离氨基和羧基各 m 个。',custom:'protein',legend:['氨基酸残基 · R 基团','肽键（脱水缩合）'],terms:[{zh:'氨基酸',en:'amino acid',note:'组成蛋白质的基本单位，至少含一个氨基和一个羧基，连在同一个碳原子上。'},{zh:'肽键',en:'peptide bond',note:'一个氨基酸的羧基与另一个氨基酸的氨基脱水缩合形成的 —CO—NH— 键。'},{zh:'脱水缩合',en:'dehydration condensation',note:'一个分子脱去羟基、另一个分子脱去氢结合成水，同时连接成更大分子的反应。'},{zh:'多肽',en:'polypeptide',note:'由多个氨基酸残基通过肽键连接而成的链状化合物。'}]},
       atp:{name:'ATP（腺苷三磷酸）',group:'bio',en:'Adenosine triphosphate (ATP)',kind:'生物大分子结构',geometry:'腺苷 + 三个磷酸基团',polarity:'细胞内的直接能源物质',bondType:'高能磷酸键 · 磷酸二酯键',note:'ATP 由一分子腺苷和三个磷酸基团组成，结构简式 A—P～P～P；远离腺苷的高能磷酸键容易水解，释放能量供生命活动利用。',watch:'ATP ⇌ ADP + Pi + 能量：断裂的是远离腺苷的高能磷酸键；ATP 在细胞中含量少但转化极快，是细胞内的直接能源物质。',custom:'atp',legend:['腺苷（A）· 磷酸基团（P）','高能磷酸键（～）'],terms:[{zh:'腺苷三磷酸',en:'adenosine triphosphate (ATP)',note:'由腺苷和三个磷酸基团组成的高能磷酸化合物，是细胞的直接能源物质。'},{zh:'高能磷酸键',en:'high-energy phosphate bond',note:'ATP 中远离腺苷的磷酸基团之间的特殊化学键，水解时释放较多能量。'},{zh:'腺苷二磷酸',en:'adenosine diphosphate (ADP)',note:'ATP 脱去一个磷酸基团后形成的产物，可再接受能量重新合成 ATP。'},{zh:'磷酸基团',en:'phosphate group',note:'ATP 中带负电的 —PO₃²⁻ 基团，三个磷酸基团依次连接在腺苷上。'}]},
       cell:{name:'植物细胞亚显微结构',group:'bio',en:'Ultrastructure of a plant cell',kind:'细胞结构模型',geometry:'细胞壁 · 细胞膜 · 细胞质 · 细胞核 · 细胞器',polarity:'植物细胞（光合作用 + 呼吸作用）',bondType:'磷脂双分子层 · 纤维素细胞壁',note:'植物细胞最外层是细胞壁（主要成分纤维素和果胶），其内是细胞膜；细胞质中有细胞核、液泡、叶绿体、线粒体、内质网、高尔基体、核糖体等。叶绿体等可随胞质环流在细胞内运动。',watch:'细胞壁起支持和保护作用、具有全透性；细胞膜具有选择透过性；叶绿体是光合作用场所，线粒体是有氧呼吸主要场所；成熟植物细胞具有大液泡；细胞核是遗传信息库和代谢控制中心。',custom:'cell',legend:['细胞壁 / 细胞膜 / 细胞质','细胞核 · 叶绿体 · 线粒体 · 液泡 · 内质网 · 高尔基体'],terms:[{zh:'细胞壁',en:'cell wall',note:'植物细胞最外层结构，主要成分是纤维素和果胶，起支持和保护作用，具有全透性。'},{zh:'细胞膜',en:'cell membrane',note:'主要由磷脂双分子层和蛋白质构成，具有选择透过性，控制物质进出。'},{zh:'细胞质基质',en:'cytosol',note:'细胞质中除细胞器外的液体部分，是多种代谢反应的场所，可发生胞质环流。'},{zh:'叶绿体',en:'chloroplast',note:'植物细胞进行光合作用的细胞器，双层膜结构，内含叶绿素和类胡萝卜素。'},{zh:'液泡',en:'vacuole',note:'成熟植物细胞中大的单层膜细胞器，内含细胞液，调节细胞渗透压等。'},{zh:'细胞核',en:'nucleus',note:'遗传信息库和细胞代谢的控制中心，含核膜、核仁、染色质和核孔。'}]},
+      animalcell:{name:'动物细胞亚显微结构',group:'bio',en:'Ultrastructure of an animal cell',kind:'细胞结构模型',geometry:'细胞膜 · 细胞质 · 细胞核 · 细胞器',polarity:'动物细胞（无细胞壁、叶绿体和大液泡）',bondType:'磷脂双分子层（无细胞壁）',note:'动物细胞最外层是细胞膜，没有细胞壁；细胞质中有细胞核、线粒体、内质网、高尔基体、核糖体、溶酶体、中心体等。中心体与细胞有丝分裂有关，溶酶体是细胞内的“消化车间”。',watch:'动物细胞无细胞壁、叶绿体和大液泡；溶酶体富含水解酶，能分解衰老、损伤的细胞器；中心体由两个互相垂直的中心粒及周围物质组成，存在于动物和低等植物细胞中。',custom:'animalcell',legend:['细胞膜 · 细胞核 · 线粒体 · 内质网','高尔基体 · 溶酶体 · 中心体 · 核糖体'],terms:[{zh:'细胞膜',en:'cell membrane',note:'主要由磷脂双分子层和蛋白质构成，具有选择透过性，控制物质进出；动物细胞最外层只有细胞膜，没有细胞壁。'},{zh:'溶酶体',en:'lysosome',note:'单层膜细胞器，内含多种水解酶，是细胞的“消化车间”，能分解衰老、损伤的细胞器，吞噬并杀死侵入细胞的病毒或细菌。'},{zh:'中心体',en:'centrosome',note:'由两个互相垂直排列的中心粒及周围物质组成，存在于动物和低等植物细胞中，与细胞的有丝分裂有关。'},{zh:'内质网',en:'endoplasmic reticulum (ER)',note:'由膜连接而成的网状结构，是蛋白质等大分子物质的合成、加工场所和运输通道。'},{zh:'高尔基体',en:'Golgi apparatus',note:'单层膜细胞器，对来自内质网的蛋白质进行加工、分类和包装，在动物细胞中与分泌物的形成有关。'},{zh:'核糖体',en:'ribosome',note:'无膜细胞器，是蛋白质合成的场所，真核细胞与原核细胞共有的细胞器。'}]},
+      prokcell:{name:'原核细胞（细菌）结构',group:'bio',en:'Prokaryotic cell (bacterium)',kind:'细胞结构模型',geometry:'荚膜 · 细胞壁 · 细胞膜 · 细胞质 · 拟核 · 质粒 · 鞭毛',polarity:'原核细胞（无核膜包被的细胞核）',bondType:'肽聚糖细胞壁 · 磷脂双分子层',note:'原核细胞没有被核膜包被的细胞核，遗传物质 DNA 集中在拟核区域；只有核糖体一种细胞器，没有内质网、高尔基体、线粒体、叶绿体等。细菌细胞外还有细胞壁，部分细菌具有荚膜和鞭毛。',watch:'拟核是环状 DNA 分子集中分布的区域，无核膜、无核仁；质粒是小型环状 DNA，常与抗生素抗性有关；蓝细菌无叶绿体但含光合色素，能进行光合作用。',custom:'prokcell',legend:['荚膜 · 细胞壁 · 细胞膜 · 鞭毛','拟核（环状 DNA）· 质粒 · 核糖体'],terms:[{zh:'拟核',en:'nucleoid',note:'原核细胞中 DNA 集中的区域，没有核膜包被，也没有核仁和染色质，只含一个环状 DNA 分子。'},{zh:'质粒',en:'plasmid',note:'原核细胞中除拟核之外的小型环状 DNA 分子，能自主复制，常作为基因工程载体，与抗生素抗性等有关。'},{zh:'核糖体',en:'ribosome',note:'原核细胞中唯一的细胞器，无膜结构，是蛋白质合成的场所。'},{zh:'细胞壁',en:'cell wall',note:'细菌细胞壁的主要成分是肽聚糖，起支持和保护作用；与植物细胞壁成分不同。'},{zh:'荚膜',en:'capsule',note:'部分细菌细胞壁外的一层黏液性物质，具有保护、黏附和抵抗吞噬等作用。'},{zh:'鞭毛',en:'flagellum',note:'部分细菌细胞表面的细长运动器官，能旋转推动细菌运动。'}]},
       efield:{name:'点电荷的电场与电势',group:'phys',en:'Electric field and potential of a point charge',kind:'静电场 · 2.5D 空间模型',geometry:'以点电荷为中心的球对称三维电场',polarity:'正电荷向外 / 负电荷向内',bondType:'库仑场（E = kQ/r²，φ = kQ/r）',note:'点电荷的电场沿半径方向、球对称分布：正电荷电场向外、电势为正且随距离降低；负电荷电场向内、电势为负并随距离趋近 0。等势面是以点电荷为球心的球面（投影为同心圆），图中地板网格与 X/Y/Z 轴标出三维空间。',watch:'E = kQ/r²，φ = kQ/r（k = 9.0×10⁹ N·m²/C²）；试探电荷受力 F = q₀E（同号相斥、异号相吸），电势能 Ep = q₀φ。拖动空白处旋转三维视角，滚轮缩放，按住黄色探针拖动读数。',custom:'efield',probe:[0.55,-0.25],srx:0.34,sry:-0.55,params:[{key:'q',label:'场源电荷 Q',min:-6,max:6,step:0.5,value:2,unit:'nC',signed:true},{key:'q0',label:'试探电荷 q₀',min:-2,max:2,step:0.5,value:1,unit:'nC',signed:true},{key:'showEq',label:'显示等势面',type:'check',value:true}],legend:['红：正电荷 · 蓝：负电荷 · 黄：探针与 E','粉：受力 F · 紫虚线：等势面'],terms:[{zh:'电场强度',en:'electric field strength',note:'E=F/q，矢量，方向为正电荷受力方向；点电荷场 E=kQ/r²。'},{zh:'电势',en:'electric potential',note:'φ=Ep/q，标量；点电荷场 φ=kQ/r，正电荷周围为正、负电荷周围为负。'},{zh:'等势面',en:'equipotential surface',note:'电势相等的点构成的面；沿电场线方向电势逐渐降低，等势面与电场线垂直。'},{zh:'电场线',en:'electric field line',note:'为描述电场人为画出的曲线，疏密表示场强大小，切线方向表示场强方向。'},{zh:'电势能',en:'electric potential energy',note:'Ep=qφ，标量；电场力做正功电势能减少，做负功电势能增加。'},{zh:'试探电荷',en:'test charge',note:'电量很小的点电荷，用来探测电场；所受电场力 F=q₀E。'}]},
       cap:{name:'平行板电容器中的匀强电场',group:'phys',en:'Uniform electric field in a parallel-plate capacitor',kind:'匀强电场 · 2.5D 空间模型',geometry:'两平行金属板之间的三维板间区域',polarity:'左板高电势、右板低电势',bondType:'匀强电场（E = U/d）',note:'两平行金属板间形成匀强电场：电场线由带正电的极板指向带负电的极板，等势面与极板平行且等间距（紫色半透明面），板间电势沿电场线方向均匀降低；板外为非匀强区。',watch:'E = U/d：增大电压 U 或减小板间距 d 都会使场强 E 增大；板间某点电势 φ = U·(d−x)/d（以负极板为零势面），板外为非匀强区。拖动空白处旋转三维视角，滚轮缩放，按住黄色探针拖动读数。',custom:'cap',probe:[0.1,-0.08],srx:0.3,sry:-0.62,params:[{key:'u',label:'电压 U',min:2,max:12,step:1,value:6,unit:'V'},{key:'d',label:'板间距 d',min:1,max:4,step:0.5,value:2,unit:'cm'}],legend:['红板 +U · 蓝板 0 V · 紫面：等势面','绿箭头：电场线 · 黄球：探针'],terms:[{zh:'匀强电场',en:'uniform electric field',note:'各点场强大小相等、方向相同的电场，电场线是等间距的平行直线。'},{zh:'电势差',en:'potential difference',note:'U=Ed（匀强电场），沿电场线方向电势降低。'},{zh:'电容',en:'capacitance',note:'C=Q/U，形容电容器容纳电荷的本领；平行板电容器 C=εS/(4πkd)。'},{zh:'电势能',en:'electric potential energy',note:'Ep=qφ；正电荷在电势高处电势能大，负电荷相反。'}]},
       deflect:{name:'带电粒子在匀强电场中的偏转',group:'phys',en:'Deflection of a charged particle in a uniform electric field',kind:'偏转电场 · 2.5D 空间模型',geometry:'两平行极板间的偏转电场与粒子轨迹',polarity:'上板高电势（红）、下板低电势（蓝）',bondType:'类平抛运动（a = eU₂/(md)）',note:'电子经加速电压 U₁ 加速后以 v₀ 垂直进入偏转电场；板间只受竖直方向电场力，做类平抛运动：沿板方向匀速，垂直板方向初速度为 0 的匀加速。纵向位移按比例放大显示。',watch:'qU₁ = ½mv₀²；a = eU₂/(md)；t = L/v₀；偏转位移 y = U₂L²/(4U₁d)；偏转角 tanθ = U₂L/(2U₁d)。增大 U₂ 或减小 U₁、d 都会使偏转增大；若 y > d/2 则打在极板上。',custom:'deflect',srx:0.32,sry:-0.52,params:[{key:'u1',label:'加速电压 U₁',min:200,max:2000,step:100,value:800,unit:'V'},{key:'u2',label:'偏转电压 U₂',min:10,max:200,step:10,value:80,unit:'V'},{key:'len',label:'板长 L',min:2,max:8,step:1,value:4,unit:'cm'},{key:'d',label:'板间距 d',min:1,max:4,step:0.5,value:2,unit:'cm'}],legend:['红板 + · 蓝板 − · 绿箭头：偏转电场','青线：电子轨迹 · 黄虚线：出射方向'],terms:[{zh:'带电粒子的加速',en:'acceleration of a charged particle',note:'qU=½mv²，电场力做功等于动能变化；v₀=√(2qU/m)。'},{zh:'类平抛运动',en:'projectile-like motion in a uniform field',note:'初速度与受力方向垂直：沿初速度方向匀速，沿受力方向匀加速。'},{zh:'偏转位移',en:'deflection displacement',note:'y=qUL²/(2mv₀²d)=U₂L²/(4U₁d)（由 qU₁=½mv₀² 代入）。'},{zh:'偏转角',en:'deflection angle',note:'tanθ=v_y/v₀=qUL/(mv₀²d)=U₂L/(2U₁d)；出射速度反向延长线过板长中点。'}]},
@@ -1854,6 +1856,153 @@
       ctx.fillText('植物细胞亚显微结构 · Plant cell ultrastructure',14,h-12);
       ctx.restore();
     }
+    function drawAnimalCell(ctx,w,h){
+      var t=model.t||0, cx=w/2, small=w<560, cy=h*(small?0.46:0.49), cw=Math.min(w*0.86,760), ch=Math.min(h*(small?0.50:0.56),280);
+      var rx=cw*0.45, ry=ch*0.41;
+      ctx.save();
+      ctx.fillStyle='rgba(111,183,217,.07)'; ctx.strokeStyle='#7fd3ff'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='rgba(191,230,245,.72)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.ellipse(cx,cy,rx-6,ry-6,0,0,Math.PI*2); ctx.stroke();
+      for(var mp=0;mp<20;mp++){
+        var ma=mp*Math.PI*2/20+0.1;
+        ctx.fillStyle='rgba(191,230,245,.55)'; ctx.beginPath(); ctx.arc(cx+Math.cos(ma)*(rx-3),cy+Math.sin(ma)*(ry-3),1.8,0,Math.PI*2); ctx.fill();
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx,cy,rx-10,ry-10,0,0,Math.PI*2); ctx.clip();
+      for(var rr=0;rr<30;rr++){
+        var ra=rr*2.17+t*0.05, rrad=0.25+((rr*7)%11)/15, rxp=cx+Math.cos(ra)*rx*rrad, ryp=cy+Math.sin(ra)*ry*rrad;
+        ctx.fillStyle='rgba(127,211,255,.62)'; ctx.beginPath(); ctx.arc(rxp+Math.sin(t*1.1+rr)*1.4,ryp+Math.cos(t*.8+rr)*1.2,1.5+((rr%3)*.5),0,Math.PI*2); ctx.fill();
+      }
+      ctx.strokeStyle='rgba(159,216,255,.22)'; ctx.lineWidth=1.2; ctx.setLineDash([5,6]);
+      ctx.beginPath(); ctx.ellipse(cx,cy,rx*0.58,ry*0.58,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      for(var vv=0;vv<5;vv++){
+        var va=vv*1.26+t*0.42, vpx=cx+Math.cos(va)*rx*0.58, vpy=cy+Math.sin(va)*ry*0.58;
+        ctx.fillStyle='rgba(127,211,255,.26)'; ctx.strokeStyle='rgba(159,216,255,.85)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.arc(vpx,vpy,4+((vv%2)*1.2),0,Math.PI*2); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+      var nx=cx-cw*0.24, ny=cy-ch*0.06, nr=Math.min(cw,ch)*0.14;
+      ctx.fillStyle='rgba(139,111,192,.24)'; ctx.strokeStyle='#a68be0'; ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.arc(nx,ny,nr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='rgba(166,139,224,.65)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(nx,ny,nr-5,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#5b3f9e'; ctx.beginPath(); ctx.arc(nx+nr*0.25,ny-nr*0.15,nr*0.30,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(232,225,255,.5)'; ctx.lineWidth=1.4;
+      for(var n=0;n<5;n++){ var a0=n*Math.PI*2/5+t*.2; ctx.beginPath(); ctx.moveTo(nx+Math.cos(a0)*nr*.35,ny+Math.sin(a0)*nr*.35); ctx.quadraticCurveTo(nx+Math.cos(a0+.4)*nr*.55,ny+Math.sin(a0+.4)*nr*.55,nx+Math.cos(a0+.7)*nr*.5,ny+Math.sin(a0+.7)*nr*.5); ctx.stroke(); }
+      ctx.fillStyle='#e8e1ff'; ctx.font='bold 11px "Microsoft YaHei"'; ctx.textAlign='center';
+      ctx.fillText('细胞核',nx,ny+nr+15); ctx.font='9px "Microsoft YaHei"'; ctx.fillStyle='rgba(232,225,255,.72)'; ctx.fillText(small?'nucleus':'nucleus（核膜·核仁·核孔）',nx,ny+nr+27);
+      var ex=cx+cw*0.04, ey=cy-ch*0.08;
+      ctx.strokeStyle='rgba(111,183,217,.78)'; ctx.lineWidth=2;
+      for(var e=0;e<4;e++){
+        ctx.beginPath(); ctx.moveTo(ex-30+e*7,ey-20); ctx.quadraticCurveTo(ex-10+e*7,ey-12,ex-30+e*7,ey); ctx.quadraticCurveTo(ex-10+e*7,ey+11,ex-30+e*7,ey+20); ctx.stroke();
+      }
+      for(var er=0;er<8;er++){ ctx.fillStyle='#7fd3ff'; ctx.beginPath(); ctx.arc(ex-26+er*7,ey-18+((er*5)%4)*11,1.6,0,Math.PI*2); ctx.fill(); }
+      ctx.fillStyle='#bfe6f5'; ctx.font='10px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.fillText(small?'内质网':'内质网 ER',small?ex+20:ex+3,small?ey-4:ey+32);
+      var mito=[{x:-.06,y:.28,ph:0},{x:.31,y:.02,ph:1.7},{x:-.02,y:-.28,ph:3.1}];
+      mito.forEach(function(mp,mi){
+        var px=cx+cw*mp.x+Math.sin(t*.5+mp.ph)*4, py=cy+ch*mp.y+Math.cos(t*.42+mp.ph)*3;
+        ctx.save(); ctx.translate(px,py); ctx.rotate(Math.sin(t*.3+mp.ph)*.3);
+        ctx.fillStyle='rgba(239,107,107,.24)'; ctx.strokeStyle='#ef8b6b'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.ellipse(0,0,18,10,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle='rgba(255,207,170,.85)'; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.moveTo(-10,0); ctx.lineTo(-5,-5); ctx.lineTo(0,4); ctx.lineTo(5,-4); ctx.lineTo(10,0); ctx.stroke();
+        ctx.restore();
+      });
+      var gx=cx+cw*0.15, gy=cy+ch*0.20;
+      ctx.strokeStyle='rgba(224,184,79,.85)'; ctx.lineWidth=2.2;
+      for(var g=0;g<3;g++){ ctx.beginPath(); ctx.arc(gx+g*2,gy+g*5,19-g*2,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
+      ctx.fillStyle='#f0d49a'; ctx.font='10px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.fillText(small?'高尔基体':'高尔基体 Golgi',gx,gy+(small?24:26));
+      var csx=cx+cw*0.28, csy=cy-ch*0.27;
+      ctx.strokeStyle='#7ee787'; ctx.fillStyle='rgba(126,231,135,.24)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.roundRect(csx-9,csy-3,18,6,3); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(csx-3,csy-9,6,18,3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#bff3ce'; ctx.font='10px "Microsoft YaHei"'; ctx.textAlign='right'; ctx.fillText(small?'中心体':'中心体 centrosome',csx-12,csy+4);
+      var lyso=[{x:-.11,y:.12,ph:.4},{x:.33,y:-.10,ph:1.9},{x:.13,y:-.30,ph:3.2}]; if(small) lyso=lyso.slice(0,2);
+      lyso.forEach(function(lp,li){
+        var px=cx+cw*lp.x+Math.sin(t*.7+lp.ph)*3, py=cy+ch*lp.y+Math.cos(t*.6+lp.ph)*3, lr=(small?5:7)+(li%2);
+        ctx.fillStyle='rgba(239,139,181,.26)'; ctx.strokeStyle='#ef8bb5'; ctx.lineWidth=1.8;
+        ctx.beginPath(); ctx.arc(px,py,lr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle='rgba(255,214,232,.8)'; ctx.beginPath(); ctx.arc(px-lr*.3,py-lr*.15,lr*.22,0,Math.PI*2); ctx.arc(px+lr*.3,py+lr*.3,lr*.18,0,Math.PI*2); ctx.fill();
+      });
+      ctx.fillStyle='#dbe8fa'; ctx.font=small?'10px "Microsoft YaHei"':'11px "Microsoft YaHei"'; ctx.textAlign='left';
+      if(!small){
+        ctx.fillText('细胞膜 cell membrane（选择透过性 · 无细胞壁）',14,26);
+        ctx.fillStyle='rgba(159,216,255,.92)'; ctx.textAlign='right'; ctx.fillText('无细胞壁 · 无叶绿体 · 无大液泡',w-12,26);
+        ctx.fillStyle='rgba(159,176,196,.86)'; ctx.font='10.5px "Microsoft YaHei"'; ctx.fillText('动态：胞质环流 · 囊泡运输 · 线粒体运动',w-12,44);
+      }else{
+        ctx.fillText('细胞膜（选择透过性）',12,22);
+        ctx.textAlign='right'; ctx.fillStyle='rgba(159,216,255,.92)'; ctx.fillText('无细胞壁 · 无叶绿体 · 无大液泡',w-10,22);
+        ctx.fillStyle='rgba(159,176,196,.86)'; ctx.fillText('动态：胞质环流 · 囊泡运输',w-10,38);
+      }
+      ctx.restore();
+    }
+    function drawProkCell(ctx,w,h){
+      var t=model.t||0, cx=w/2, small=w<560, cy=h*(small?0.47:0.49), cellW=Math.min(w*0.66,680), cellH=Math.min(h*(small?0.34:0.38),170);
+      var bx=cx-cellW/2-Math.min(w*0.04,28), by=cy-cellH/2, rad=cellH*0.42;
+      ctx.save();
+      ctx.fillStyle='rgba(224,184,79,.10)'; ctx.strokeStyle='rgba(224,184,79,.8)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.roundRect(bx-12,by-12,cellW+24,cellH+24,rad+10); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='rgba(224,184,79,.55)'; ctx.lineWidth=1.2;
+      for(var pi=0;pi<10;pi++){
+        var pu=0.1+pi*0.085, px0=bx+cellW*pu;
+        ctx.beginPath(); ctx.moveTo(px0,by-12); ctx.lineTo(px0-3,by-19); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px0,by+cellH+12); ctx.lineTo(px0+3,by+cellH+19); ctx.stroke();
+      }
+      ctx.fillStyle='rgba(78,203,143,.08)'; ctx.strokeStyle='#4ecb8f'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.roundRect(bx,by,cellW,cellH,rad); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='rgba(127,211,255,.9)'; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.roundRect(bx+7,by+7,cellW-14,cellH-14,Math.max(0,rad-6)); ctx.stroke();
+      var fx=bx+cellW+2, flen=Math.min(w*0.17,160), amp=Math.max(7,Math.min(14,cellH*0.08));
+      ctx.strokeStyle='#f0d49a'; ctx.lineWidth=3; ctx.lineCap='round'; ctx.beginPath();
+      for(var fi=0;fi<=48;fi++){
+        var fu=fi/48, fpx=fx+fu*flen, fpy=cy+Math.sin(fu*Math.PI*3.2-t*5.5)*Math.sin(fu*Math.PI)*amp;
+        if(fi===0) ctx.moveTo(fpx,fpy); else ctx.lineTo(fpx,fpy);
+      }
+      ctx.stroke();
+      ctx.fillStyle='#f0d49a'; ctx.beginPath(); ctx.arc(fx,cy,4,0,Math.PI*2); ctx.fill();
+      var nx=bx+cellW*0.35, ny=cy;
+      ctx.fillStyle='rgba(139,111,192,.14)'; ctx.strokeStyle='rgba(166,139,224,.9)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.ellipse(nx,ny,cellW*0.15,cellH*0.26,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      for(var k=0;k<3;k++){
+        ctx.beginPath();
+        for(var j=0;j<=60;j++){
+          var u=j/60*Math.PI*2, rr=0.55+0.35*Math.sin(u*3+k*2+t*0.6);
+          var qx=nx+Math.cos(u+k*2.1+t*0.16)*cellW*0.12*rr, qy=ny+Math.sin(u+k*2.1+t*0.16)*cellH*0.21*rr;
+          if(j===0) ctx.moveTo(qx,qy); else ctx.lineTo(qx,qy);
+        }
+        ctx.stroke();
+      }
+      var pls=[{x:.57,y:-.15,ph:.3},{x:.62,y:.16,ph:2.1}];
+      pls.forEach(function(pl){
+        var px=bx+cellW*pl.x, py=cy+cellH*pl.y+Math.sin(t*.8+pl.ph)*1.5, pr=Math.min(10,cellH*0.07);
+        ctx.fillStyle='rgba(239,139,181,.2)'; ctx.strokeStyle='#ef8bb5'; ctx.lineWidth=1.8;
+        ctx.beginPath(); ctx.ellipse(px,py,pr+2,pr,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle='rgba(255,214,232,.8)'; ctx.lineWidth=1.1;
+        ctx.beginPath(); ctx.ellipse(px,py,pr*0.55,pr*0.42,t*.3,0,Math.PI*2); ctx.stroke();
+      });
+      for(var r=0;r<32;r++){
+        var rxp=bx+cellW*(0.10+((r*37)%80)/100), ryp=by+cellH*(0.14+((r*53)%72)/100);
+        var dxn=(rxp-nx)/(cellW*0.18), dyn=(ryp-ny)/(cellH*0.31);
+        if(dxn*dxn+dyn*dyn<1) continue;
+        if(rxp>bx+cellW*0.50 && rxp<bx+cellW*0.70 && Math.abs(ryp-cy)<cellH*0.26) continue;
+        ctx.fillStyle='rgba(127,211,255,.8)'; ctx.beginPath(); ctx.arc(rxp+Math.sin(t*1.1+r)*1.2,ryp+Math.cos(t*.8+r)*1.2,1.5+((r%3)*.5),0,Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle='#e8e1ff'; ctx.font='bold 10px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.fillText('拟核 nucleoid',nx,ny+cellH*0.30+12);
+      ctx.fillStyle='rgba(255,214,232,.92)'; ctx.font='9px "Microsoft YaHei"'; ctx.textAlign='left'; ctx.fillText('质粒 plasmid',bx+cellW*0.56,cy-cellH*0.34);
+      ctx.font=small?'10px "Microsoft YaHei"':'11px "Microsoft YaHei"';
+      if(!small){
+        ctx.fillStyle='#dbe8fa'; ctx.textAlign='left'; ctx.fillText('荚膜 capsule（最外层 · 保护与黏附）',14,26);
+        ctx.fillStyle='rgba(159,216,255,.92)'; ctx.textAlign='right'; ctx.fillText('细胞壁 cell wall（肽聚糖）· 细胞膜（选择透过性）',w-12,26);
+        ctx.textAlign='left'; ctx.fillStyle='rgba(159,176,196,.86)'; ctx.font='10.5px "Microsoft YaHei"'; ctx.fillText('动态：鞭毛旋转 · 拟核 DNA 盘绕',14,44);
+        ctx.textAlign='right'; ctx.fillText('原核细胞（细菌）结构 · Prokaryotic cell (bacterium)',w-12,44);
+      }else{
+        ctx.textAlign='left'; ctx.fillStyle='#dbe8fa'; ctx.fillText('荚膜（保护 · 黏附）',12,22);
+        ctx.fillStyle='rgba(159,216,255,.92)'; ctx.textAlign='right'; ctx.fillText('细胞壁（肽聚糖）· 细胞膜',w-10,22);
+        ctx.textAlign='left'; ctx.fillStyle='rgba(159,176,196,.86)'; ctx.fillText('动态：鞭毛旋转 · 拟核盘绕',12,38);
+        ctx.textAlign='right'; ctx.fillText('原核细胞（细菌）',w-10,38);
+      }
+      ctx.restore();
+    }
     function sceneGeom(w,h){
       var R=Math.min(w,h)*0.36, cx=w/2, cy=h*0.53, rx=model.srx||0, ry=model.sry||0, zoom=model.zoom||1, cam=5.2;
       var cr=Math.cos(rx), sr=Math.sin(rx), cw=Math.cos(ry), sw=Math.sin(ry);
@@ -2289,6 +2438,8 @@
       if(m.custom==='deflect'){ drawDeflect(ctx,w,h); return; }
       if(m.custom==='mito'){ drawMito(ctx,w,h); return; }
       if(m.custom==='cell'){ drawCell(ctx,w,h); return; }
+      if(m.custom==='animalcell'){ drawAnimalCell(ctx,w,h); return; }
+      if(m.custom==='prokcell'){ drawProkCell(ctx,w,h); return; }
       var mode=REP_INFO[model.mode]?model.mode:'ball';
       if(mode==='lewis'){
         if(m.lewis){ drawLewis(ctx,w,h,m,(model.lewisStyle==='line'&&!m.lewis.ionic)?'line':'dot'); return; }

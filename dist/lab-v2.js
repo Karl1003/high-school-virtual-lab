@@ -129,8 +129,7 @@
     emit('module:registered',meta);
     return meta;
   }
-  function discoverModules(){
-    var defs=[
+  var MODULE_DEFS=[
       ['tools','实验工具','LabTools'],
       ['notebook','实验记录本','LabNotebook'],
       ['theme','双基底主题','LabBase'],
@@ -150,7 +149,11 @@
       ['chem-limit','限量反应台','ChemLimit'],
       ['bio-microscope','高倍显微镜','BioMicroscope']
     ];
-    defs.forEach(function(d,i){ if(window[d[2]] && !modules[d[0]]) registerModule(d[0],{title:d[1],api:window[d[2]],order:i+1}); });
+  function discoverModules(){
+    MODULE_DEFS.forEach(function(d,i){ if(window[d[2]] && !modules[d[0]]) registerModule(d[0],{title:d[1],api:window[d[2]],order:i+1}); });
+  }
+  function catalogModules(){
+    return MODULE_DEFS.map(function(d,i){ return {id:d[0],title:d[1],apiName:d[2],order:i+1,present:!!window[d[2]]}; });
   }
   function listModules(){
     return Object.keys(modules).map(function(k){return modules[k]}).sort(function(a,b){ return (a.order||0)-(b.order||0)||a.id.localeCompare(b.id); });
@@ -375,7 +378,7 @@
       kpi.innerHTML=items.map(function(it){ return '<div class="v2-kpi"><span>'+esc(it[0])+'</span><b>'+esc(it[1])+'</b><small>'+esc(it[2])+'</small></div>'; }).join('');
     }
     var mc=document.getElementById('v2PortalModuleCount');
-    if(mc) mc.textContent='V2 内核 · '+listModules().length+' 个核心模块已接入';
+    if(mc) mc.textContent='V2 内核 · 全站 '+catalogModules().length+' 个模块 · 本页 '+listModules().length+' 个核心模块已接入';
     renderPortalRecent();
     renderPortalStudy();
   }
@@ -440,6 +443,7 @@
     registerModule:registerModule,
     getModule:function(id){ return modules[id]||null; },
     listModules:listModules,
+    catalogModules:catalogModules,
     refreshPortal:refreshPortal,
     _boot:boot
   };
