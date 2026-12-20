@@ -754,7 +754,7 @@
     renderSpring();
     drawPhy(); drawPhyGraph(); drawPhyTape();
     (function(){
-      function activatePhyHash(){ var k=(location.hash||'').replace(/^#/,''); var b=document.querySelector('.subtab[data-phy="'+k+'"]'); if(b) b.click(); }
+      function activatePhyHash(){ var k=(location.hash||'').replace(/^#/,'').split('@')[0]; var b=document.querySelector('.subtab[data-phy="'+k+'"]'); if(b) b.click(); }
       window.addEventListener('hashchange',activatePhyHash); activatePhyHash();
     })();
     if($('#phySave')) $('#phySave').addEventListener('click',function(){
@@ -1061,7 +1061,7 @@
     renderChem();
     renderBench();
     (function(){
-      function activateChemHash(){ var k=(location.hash||'').replace(/^#/,''); var b=document.querySelector('.subtab[data-chem="'+k+'"]'); if(b) b.click(); }
+      function activateChemHash(){ var k=(location.hash||'').replace(/^#/,'').split('@')[0]; var b=document.querySelector('.subtab[data-chem="'+k+'"]'); if(b) b.click(); }
       window.addEventListener('hashchange',activateChemHash); activateChemHash();
     })();
     if($('#benchSave')) $('#benchSave').addEventListener('click',function(){
@@ -2742,7 +2742,7 @@
     syncModelInfo();
     drawModel();
     function selectModelFromHash(){
-      var k=(location.hash||'').replace(/^#/,'');
+      var k=(location.hash||'').replace(/^#/,'').split('@')[0];
       if(!k || !models[k]) return;
       if(model.group!=='all' && models[k].group!==model.group){
         model.group='all';
