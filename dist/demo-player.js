@@ -4,12 +4,22 @@ var $=function(s){return document.querySelector(s)};
 var labs=(window.LAB_CATALOG&&window.LAB_CATALOG.labs)||[];
 var SUBJ={WL:{name:'物理',cls:'phy'},HX:{name:'化学',cls:'chem'},SW:{name:'生物',cls:'bio'}};
 var VIS_KEY={incline:1,spring:1,projectile:1,circuit:1,bench:1,co2:1,prep:1,titration:1,balance:1,limit:1,microscope:1,plasmolysis:1,respiration:1,pigments:1};
-var el={list:$('#demoList'),search:$('#demoSearch'),filters:$('#demoFilters'),canvas:$('#demoCanvas'),title:$('#demoTitle'),meta:$('#demoMeta'),badges:$('#demoBadges'),play:$('#demoPlay'),prev:$('#demoPrev'),next:$('#demoNext'),reset:$('#demoReset'),speed:$('#demoSpeed'),stepCount:$('#demoStepCount'),progress:$('#demoProgress'),dots:$('#demoDots'),stepNo:$('#demoStepNo'),stepTitle:$('#demoStepTitle'),stepText:$('#demoStepText'),save:$('#demoSave'),copy:$('#demoCopy'),special:$('#demoSpecial'),rx:$('#demoRx'),see:$('#demoSee'),why:$('#demoWhy'),purpose:$('#demoPurpose'),essence:$('#demoEssence'),equip:$('#demoEquip'),materials:$('#demoMaterials'),points:$('#demoPoints'),traps:$('#demoTraps'),foot:$('#demoFoot'),random:$('#demoRandom'),countAll:$('#demoCountAll')};
+var el={list:$('#demoList'),search:$('#demoSearch'),filters:$('#demoFilters'),canvas:$('#demoCanvas'),title:$('#demoTitle'),meta:$('#demoMeta'),badges:$('#demoBadges'),play:$('#demoPlay'),prev:$('#demoPrev'),next:$('#demoNext'),reset:$('#demoReset'),speed:$('#demoSpeed'),stepCount:$('#demoStepCount'),progress:$('#demoProgress'),dots:$('#demoDots'),stepNo:$('#demoStepNo'),stepTitle:$('#demoStepTitle'),stepText:$('#demoStepText'),save:$('#demoSave'),copy:$('#demoCopy'),special:$('#demoSpecial'),rx:$('#demoRx'),see:$('#demoSee'),why:$('#demoWhy'),purpose:$('#demoPurpose'),essence:$('#demoEssence'),equip:$('#demoEquip'),materials:$('#demoMaterials'),points:$('#demoPoints'),traps:$('#demoTraps'),foot:$('#demoFoot'),random:$('#demoRandom'),countAll:$('#demoCountAll'),hint:$('#demoStageHint'),lens:$('#demoLens'),lensCanvas:$('#demoLensCanvas'),lensTag:$('#demoLensTag'),lensToggle:$('#demoLensToggle'),sticky:$('#demoSticky'),stickyTag:$('#demoStickyTag'),stickyLabel:$('#demoStickyLabel'),stickyRead:$('#demoStickyRead'),stickyTip:$('#demoStickyTip'),stickyTrap:$('#demoStickyTrap')};
 var ctx=el.canvas?el.canvas.getContext('2d'):null;
-var state={lab:null,step:0,phase:0,time:0,playing:false,done:false,filter:'ALL',q:'',pal:null,savedStep:-1};
-var lastTs=0,wheelAcc=0,lastWheel=0;
+var lensCtx=el.lensCanvas?el.lensCanvas.getContext('2d'):null;
+var LENS=176;
+var state={lab:null,step:0,phase:0,time:0,playing:false,done:false,filter:'ALL',q:'',pal:null,savedStep:-1,lens:false,lensZoom:2.4,lensX:480,lensY:260,lensAuto:true};
+var lastTs=0,wheelAcc=0,lastWheel=0,zoomAcc=0;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function subjOf(l){return SUBJ[l.s]||{name:'实验',cls:'gen'}}
+function envOf(){
+  var ph=Math.max(0,Math.min(1,state.phase));
+  return {step:state.step+1,total:(state.lab&&state.lab.steps||[]).length,phase:ph,p:ph,time:state.time,pal:state.pal||{},playing:state.playing};
+}
+function detailOf(){
+  if(!state.lab||!window.DemoStage||!window.DemoStage.detail)return {scene:'',focus:[480,260],label:'细节与读数',read:'—',tip:'—'};
+  return window.DemoStage.detail(state.lab,envOf());
+}
 function visualHref(v){
   if(!v)return '';
   if(window.LabTools&&window.LabTools.visualHref)return window.LabTools.visualHref(v);
@@ -98,6 +108,13 @@ function renderStep(){
   el.stepNo.textContent='步骤 '+(st+1)+' / '+n;
   el.stepTitle.textContent='当前操作';
   el.stepText.textContent=steps[st]||'—';
+  var d=detailOf(),traps=l.traps||[];
+  if(el.stickyTag)el.stickyTag.textContent='步骤 '+(st+1)+' / '+n;
+  if(el.stickyLabel)el.stickyLabel.textContent=d.label||'—';
+  if(el.stickyRead)el.stickyRead.textContent=d.read||'—';
+  if(el.stickyTip)el.stickyTip.textContent=d.tip||'—';
+  if(el.stickyTrap)el.stickyTrap.textContent=traps.length?traps[st%traps.length]:'按实验卡要求规范操作';
+  if(el.sticky)el.sticky.dataset.scene=d.scene||'';
   el.see.textContent=l.see||'—';
   el.why.textContent=l.why||'—';
   el.stepCount.textContent=(st+1)+' / '+n;
@@ -141,6 +158,61 @@ function resizeCanvas(){
   if(el.canvas.width!==w||el.canvas.height!==h){el.canvas.width=w;el.canvas.height=h}
   draw();
 }
+function placeLens(){
+  if(!state.lens||!el.lens||!el.canvas)return;
+  var rect=el.canvas.getBoundingClientRect(),wrap=el.canvas.parentElement.getBoundingClientRect();
+  if(!rect.width||!wrap.width)return;
+  var f=state.lensAuto?detailOf().focus:[state.lensX,state.lensY];
+  var ox=el.canvas.offsetLeft||0,oy=el.canvas.offsetTop||0;
+  var px=ox+f[0]/960*rect.width;
+  var py=oy+f[1]/520*rect.height;
+  var r=(el.lens.offsetWidth||LENS)/2;
+  px=Math.max(ox+r,Math.min(ox+rect.width-r,px));
+  py=Math.max(oy+r,Math.min(oy+rect.height-r,py));
+  el.lens.style.left=px.toFixed(1)+'px';
+  el.lens.style.top=py.toFixed(1)+'px';
+}
+function drawLens(){
+  if(!state.lens||!el.canvas||!lensCtx||!el.lens||!state.lab)return;
+  var cw=el.canvas.width,ch=el.canvas.height;
+  if(!cw||!ch)return;
+  var d=detailOf(),f=state.lensAuto?d.focus:[state.lensX,state.lensY];
+  var wc=el.canvas.getBoundingClientRect().width||960;
+  var srcW=(LENS/state.lensZoom)*(cw/wc);
+  if(srcW>cw)srcW=cw;
+  var cx=f[0]/960*cw,cy=f[1]/520*ch;
+  var sx=Math.max(0,Math.min(cw-srcW,cx-srcW/2));
+  var sy=Math.max(0,Math.min(ch-srcW,cy-srcW/2));
+  lensCtx.clearRect(0,0,LENS,LENS);
+  lensCtx.drawImage(el.canvas,sx,sy,srcW,srcW,0,0,LENS,LENS);
+  var pal=state.pal||{};
+  lensCtx.save();
+  lensCtx.strokeStyle=pal.acc||'';
+  lensCtx.lineWidth=1.5;
+  lensCtx.beginPath();
+  lensCtx.moveTo(LENS/2-12,LENS/2);lensCtx.lineTo(LENS/2-4,LENS/2);
+  lensCtx.moveTo(LENS/2+4,LENS/2);lensCtx.lineTo(LENS/2+12,LENS/2);
+  lensCtx.moveTo(LENS/2,LENS/2-12);lensCtx.lineTo(LENS/2,LENS/2-4);
+  lensCtx.moveTo(LENS/2,LENS/2+4);lensCtx.lineTo(LENS/2,LENS/2+12);
+  lensCtx.stroke();
+  lensCtx.beginPath();lensCtx.arc(LENS/2,LENS/2,6,0,Math.PI*2);lensCtx.stroke();
+  lensCtx.restore();
+  if(el.lensTag)el.lensTag.textContent=state.lensZoom.toFixed(1)+'×';
+  el.lens.title=d.label+'：'+d.read;
+  placeLens();
+}
+function setLens(on){
+  state.lens=!!on;
+  if(el.lens)el.lens.hidden=!state.lens;
+  if(el.lensToggle){el.lensToggle.setAttribute('aria-pressed',state.lens?'true':'false');el.lensToggle.classList.toggle('on',state.lens)}
+  if(el.hint)el.hint.textContent=state.lens?'放大镜：移动鼠标看局部 · 滚轮调倍率 · 点击播放 / 暂停 · Z 关闭':'画布：点击播放 / 暂停 · 滚轮切步 · Z 细节放大';
+  if(state.lens){state.lensAuto=true;draw()}
+}
+function setZoom(z){
+  state.lensZoom=Math.max(1.5,Math.min(4,Math.round(z*10)/10));
+  if(el.lensTag)el.lensTag.textContent=state.lensZoom.toFixed(1)+'×';
+  if(state.lens)drawLens();
+}
 function draw(){
   if(!state.lab||!ctx||!el.canvas)return;
   if(!state.pal&&window.DemoStage)state.pal=window.DemoStage.palette();
@@ -148,14 +220,15 @@ function draw(){
   if(!cw||!ch)return;
   ctx2.save();
   ctx2.setTransform(cw/960,0,0,ch/520,0,0);
-  if(window.DemoStage)window.DemoStage.draw(ctx2,state.lab,{step:state.step+1,total:(state.lab.steps||[]).length,phase:Math.max(0,Math.min(1,state.phase)),p:Math.max(0,Math.min(1,state.phase)),time:state.time,pal:state.pal||{},playing:state.playing});
+  if(window.DemoStage)window.DemoStage.draw(ctx2,state.lab,envOf());
   ctx2.restore();
+  if(state.lens)drawLens();
 }
 function open(id,opt){
   var l=null;
   for(var i=0;i<labs.length;i++)if(labs[i].id===id){l=labs[i];break}
   if(!l)return false;
-  state.lab=l;state.step=0;state.phase=0;state.time=0;state.done=false;state.playing=opt&&opt.paused?false:true;state.savedStep=-1;
+  state.lab=l;state.step=0;state.phase=0;state.time=0;state.done=false;state.playing=opt&&opt.paused?false:true;state.savedStep=-1;state.lensAuto=true;
   try{history.replaceState(null,'','#'+l.id)}catch(e){try{location.hash=l.id}catch(e2){}}
   renderInfo();
   renderListActive();
@@ -239,8 +312,29 @@ function init(){
     jump(parseInt(b.getAttribute('data-step'),10),true);
   });
   el.canvas.addEventListener('click',togglePlay);
+  if(el.lensToggle)el.lensToggle.addEventListener('click',function(){setLens(!state.lens)});
+  el.canvas.addEventListener('pointermove',function(ev){
+    if(!state.lens||ev.pointerType==='touch')return;
+    var r=el.canvas.getBoundingClientRect();
+    if(!r.width)return;
+    state.lensX=Math.max(0,Math.min(960,(ev.clientX-r.left)/r.width*960));
+    state.lensY=Math.max(0,Math.min(520,(ev.clientY-r.top)/r.height*520));
+    state.lensAuto=false;
+    drawLens();
+  });
+  el.canvas.addEventListener('pointerleave',function(){
+    if(!state.lens)return;
+    state.lensAuto=true;
+    drawLens();
+  });
   el.canvas.addEventListener('wheel',function(ev){
     ev.preventDefault();
+    if(state.lens||ev.shiftKey){
+      if(!state.lens)setLens(true);
+      zoomAcc+=ev.deltaY;
+      if(Math.abs(zoomAcc)>=60){setZoom(state.lensZoom+(zoomAcc<0?0.2:-0.2));zoomAcc=0}
+      return;
+    }
     var now=Date.now();
     wheelAcc+=ev.deltaY;
     if(Math.abs(wheelAcc)>=70&&now-lastWheel>220){var dir=wheelAcc>0?1:-1;wheelAcc=0;lastWheel=now;jump(state.step+dir,true)}
@@ -263,7 +357,11 @@ function init(){
     if(ev.code==='Space'||ev.key===' '){ev.preventDefault();togglePlay()}
     else if(ev.key==='ArrowRight'){ev.preventDefault();jump(state.step+1,true)}
     else if(ev.key==='ArrowLeft'){ev.preventDefault();jump(state.step-1,true)}
-    else if(ev.key==='r'||ev.key==='R'){ev.preventDefault();state.step=0;state.phase=0;state.time=0;state.done=false;state.playing=true;renderStep()}
+    else if(ev.key==='r'||ev.key==='R'){ev.preventDefault();state.step=0;state.phase=0;state.time=0;state.done=false;state.playing=true;state.lensAuto=true;renderStep()}
+    else if(ev.key==='z'||ev.key==='Z'){ev.preventDefault();setLens(!state.lens)}
+    else if(ev.key==='+'||ev.key==='='){ev.preventDefault();if(!state.lens)setLens(true);setZoom(state.lensZoom+0.2)}
+    else if(ev.key==='-'||ev.key==='_'){ev.preventDefault();if(!state.lens)setLens(true);setZoom(state.lensZoom-0.2)}
+    else if(ev.key==='0'&&state.lens){ev.preventDefault();setZoom(2.4)}
   });
   window.addEventListener('hashchange',syncHash);
   window.addEventListener('resize',function(){resizeCanvas()});
@@ -285,5 +383,5 @@ function init(){
   requestAnimationFrame(frame);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.DemoPlayer={open:open,jump:jump,toggle:togglePlay,next:function(){jump(state.step+1,true)},prev:function(){jump(state.step-1,true)},reset:function(){state.step=0;state.phase=0;state.time=0;state.done=false;state.playing=true;renderStep()},state:function(){return {id:state.lab&&state.lab.id,step:state.step,phase:state.phase,playing:state.playing,done:state.done}},scene:function(){return state.lab&&window.DemoStage?window.DemoStage.sceneOf(state.lab).name:''}};
+window.DemoPlayer={open:open,jump:jump,toggle:togglePlay,next:function(){jump(state.step+1,true)},prev:function(){jump(state.step-1,true)},reset:function(){state.step=0;state.phase=0;state.time=0;state.done=false;state.playing=true;state.lensAuto=true;renderStep()},state:function(){return {id:state.lab&&state.lab.id,step:state.step,phase:state.phase,playing:state.playing,done:state.done}},scene:function(){return state.lab&&window.DemoStage?window.DemoStage.sceneOf(state.lab).name:''},detail:function(){return detailOf()},lens:function(on){if(typeof on==='undefined')return state.lens;setLens(on);return state.lens},zoom:function(z){if(typeof z==='undefined')return state.lensZoom;setZoom(z);return state.lensZoom},lensState:function(){return {on:state.lens,zoom:state.lensZoom,auto:state.lensAuto,x:state.lensX,y:state.lensY}}};
 })();

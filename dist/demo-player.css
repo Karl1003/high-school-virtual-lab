@@ -70,3 +70,14 @@ html[data-base="soviet"][data-v2] .demo-side,html[data-base="soviet"][data-v2] .
   html[data-v2] .demo-controls .btn{padding:5px 8px}
   html[data-v2] .demo-stage-hint{display:none}
 }
+html[data-v2] .demo-lens{position:absolute;left:0;top:0;width:176px;height:176px;border-radius:50%;overflow:hidden;border:2px solid var(--acc);background:var(--stage-bg);box-shadow:var(--shadow-sm),0 0 0 4px color-mix(in srgb,var(--acc) 16%,transparent);pointer-events:none;z-index:4;transform:translate(-50%,-50%)}
+html[data-v2] .demo-lens[hidden]{display:none}
+html[data-v2] .demo-lens canvas{display:block;width:176px;height:176px}
+html[data-v2] .demo-lens-tag{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--text);background:color-mix(in srgb,var(--panel) 84%,transparent);border:1px solid var(--v2-accent-line);border-radius:var(--r-chip);padding:1px 7px;white-space:nowrap}
+html[data-v2] #demoLensToggle[aria-pressed="true"]{border-color:var(--v2-accent-line);background:var(--v2-accent-soft);color:var(--acc)}
+html[data-v2] .demo-sticky{margin-top:10px;padding:9px 11px 10px;border:1px solid var(--line-soft);border-left:3px solid var(--amber);border-radius:var(--v2-r-inner);background:color-mix(in srgb,var(--amber) 8%,var(--panel3));display:flex;flex-direction:column;gap:4px}
+html[data-v2] .demo-sticky-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--amber)}
+html[data-v2] .demo-sticky-head span{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+html[data-v2] .demo-sticky p{margin:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;font-size:12px;line-height:1.55;color:var(--text)}
+html[data-v2] .demo-sticky-k{font-size:10.5px;color:var(--muted);border:1px solid var(--line-soft);border-radius:var(--r-chip);text-align:center;align-self:start;padding:0 4px;background:var(--panel3)}
+html[data-v2] .demo-sticky-trap .demo-sticky-k{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line-soft))}

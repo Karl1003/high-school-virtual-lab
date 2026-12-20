@@ -333,7 +333,7 @@
         '<div class="v2-page-strip-chips"><span>化学 '+(c.modelGroups.chem||0)+'</span><span>生物 '+(c.modelGroups.bio||0)+'</span><span>物理 '+(c.modelGroups.phys||0)+'</span></div>';
     }else if(kind==='demo'){
       var dc=c.demo||{};
-      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>全量分步演示播放器</b><span>实验卡 '+c.experiments+' · 分步演示 '+(dc.labs||c.experiments)+' · 场景 '+(dc.scenes||0)+' · 专属交互 '+c.interactiveLabs+'</span></div>'+
+      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>全量分步演示播放器</b><span>实验卡 '+c.experiments+' · 分步演示 '+(dc.labs||c.experiments)+' · 场景 '+(dc.scenes||0)+' · 细节放大 '+(dc.details||0)+' 处 · 专属交互 '+c.interactiveLabs+'</span></div>'+
         '<div class="v2-page-strip-chips"><span>物理 '+(c.bySubject.WL||0)+'</span><span>化学 '+(c.bySubject.HX||0)+'</span><span>生物 '+(c.bySubject.SW||0)+'</span></div>';
     }
     if(!html) return;

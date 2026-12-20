@@ -82,11 +82,68 @@ BIO.ecology=function(c,l,e){var p=P(c,l,e),t=ease(e.p);if(l.id==='SW-23'){for(va
 BIO.ferment=function(c,l,e){var p=P(c,l,e),t=ease(e.p);if(l.id==='SW-32'||l.id==='SW-33'){dot(c,480,280,150,'rgba(225,215,180,.28)',p.line,3);if(l.id==='SW-32'){for(var i=0;i<4;i++){c.save();c.strokeStyle=p.acc;c.lineWidth=3;c.beginPath();var sx=370+i*50;c.moveTo(sx,350);c.bezierCurveTo(sx+60,280,sx-20,220,sx+80,170);c.stroke();c.restore()}var lp=(e.time*0.35)%1,lx=370+lp*180,ly=350-Math.sin(lp*Math.PI)*150;for(var k=0;k<14;k++){if(k>=Math.ceil(14*t))continue;dot(c,360+rnd(k*3)*240,180+rnd(k*5)*200,4,p.acc)}dot(c,lx,ly,6,p.text,p.acc,2)}else{dot(c,480,280,30+14*t,'rgba(240,120,150,.38)');for(var m=0;m<18;m++){var a=e.time*1.2+m*0.9,rr=45+rnd(m*3)*125;dot(c,480+Math.cos(a)*rr,280+Math.sin(a)*rr*0.8,5,m%2?C.pink:p.amber)}dot(c,480,280,26,'rgba(240,240,240,.45)')}tx(c,l.id==='SW-32'?'平板划线法 / 稀释涂布平板法分离纯化':'脲酶分解尿素 → 酚红指示剂变红',480,100,15,p.text,'center');tx(c,l.title,480,465,13,p.muted,'center');return}vessel(c,p,'beaker',370,210,220,190,'rgba(120,190,140,.36)',0.7,e.time,14,l.id==='SW-31'?'发酵坛 / 泡菜坛':'发酵瓶');fillRR(c,380,200,200,12,6,p.panel2);tx(c,'密封发酵 · 微生物代谢产生气体与风味物质',480,100,15,p.text,'center');tx(c,'传统发酵食品制作：利用天然微生物的发酵作用',480,455,13,p.muted,'center')};
 BIO.tissue=function(c,l,e){var p=P(c,l,e),t=ease(e.p);for(var i=0;i<3;i++){var x=250+i*230;vessel(c,p,'tube',x,160,74,230,i===0?'rgba(130,200,225,.35)':i===1?'rgba(180,210,150,.35)':'rgba(120,200,140,.4)',0.6,e.time,0,['外植体接种','脱分化 → 愈伤组织','再分化 → 芽 / 根'][i]);if(i===1)dot(c,x+37,300,22,'rgba(225,220,170,.65)');if(i===2){ln(c,x+37,300,x+37,230,p.green,3);ln(c,x+25,255,x+49,255,p.green,2)}if(t>0.2+i*0.25)dot(c,x+37,260,6,p.acc)}tx(c,'植物组织培养：离体组织在无菌条件下脱分化、再分化',480,100,14,p.text,'center');tx(c,'菊花组织培养 · 形成完整植株',480,455,13,p.muted,'center')};
 BIO.pcr=function(c,l,e){var p=P(c,l,e),t=ease(e.p);fillRR(c,260,150,200,170,12,p.panel2);strokeRR(c,260,150,200,170,12,p.line,2.5);for(var r=0;r<3;r++)for(var c2=0;c2<4;c2++)fillRR(c,276+c2*42,166+r*48,32,34,5,'rgba(106,174,224,.35)');tx(c,'PCR 仪 · 变性 → 复性 → 延伸',360,345,12,p.muted,'center');tx(c,'循环 ×30',360,134,13,p.acc,'center');fillRR(c,560,170,28,220,4,'rgba(230,238,235,.12)');strokeRR(c,560,170,28,220,4,p.line,2);for(var b=0;b<4;b++){var y=200+b*42;fillRR(c,562,y,24,10,2,[p.acc2,p.amber,p.green,p.red][b]);tx(c,['标准','样本1','样本2','样本3'][b],606,y+5,11,p.muted)}fillRR(c,562,200+Math.min(3,Math.floor(t*4))*42,24,10,2,p.acc);tx(c,'电泳鉴定：不同长度 DNA 片段迁移距离不同',480,100,14,p.text,'center');tx(c,'DNA 片段的扩增及电泳鉴定',480,455,13,p.muted,'center')};
+var DETAILS={
+tape:{focus:[360,332],label:'纸带点距与打点计时器',read:'相邻点距逐渐增大 → 物体做加速运动',tip:'打点周期 0.02 s；先接通电源，再释放纸带',track:function(l,e,t){return [210+t*470,332]}},
+freefall:{focus:[390,300],label:'频闪点与下落高度',read:'h = ½gt²，相同时间间隔内位移比 1:3:5…',tip:'自由落体初速度为 0、只受重力',track:function(l,e,t){return [390,100+290*t*t]}},
+spring:{focus:[325,270],label:'弹簧形变量 x',read:'F = kx，弹力与形变量成正比',tip:'读数时视线与弹簧末端指针齐平，并扣除原长',track:function(l,e,t){return [325,210+t*120]}},
+forces:{focus:[470,280],label:'受力分析（重力 / 支持力 / 摩擦力）',read:'共点力平衡 F合 = 0；滑动摩擦力 f = μN',tip:'先定研究对象，再按重力→弹力→摩擦力→其他力顺序画图',track:function(l,e,t){return l.id==='WL-05'?[470+(t-0.5)*220,280]:[470,280]}},
+incline:{focus:[450,300],label:'斜面受力分解',read:'a = g(sinθ − μcosθ)，沿斜面与垂直斜面方向分解重力',tip:'先求支持力 N = mg cosθ，再算摩擦力 f = μN',track:function(l,e,t){return [250+400*t,221+400*t]}},
+projectile:{focus:[400,320],label:'平抛轨迹与速度分解',read:'水平匀速 x = v₀t；竖直自由落体 y = ½gt²',tip:'速度沿轨迹切线；位移偏角与速度偏角正切值为 1:2',track:function(l,e,t){return [150+560*t,180+300*t*t]}},
+circular:{focus:[480,270],label:'向心力方向',read:'F向 = mω²r = mv²/r，方向始终指向圆心',tip:'向心力是效果力，由合外力提供，受力分析时不另画',track:function(l,e,t){var a=(e&&e.time||0)*1.8;return [480+Math.cos(a)*145,270+Math.sin(a)*145]}},
+capacitor:{focus:[490,265],label:'平行板间电场',read:'U = Q/C；电场线由正极板指向负极板',tip:'增大板间距 d，电容 C 减小（C = εS / 4πkd）'},
+circuit:{focus:[510,245],label:'电阻、电流表与电压表',read:'I = U/R；串联分压、并联分流',tip:'电流表串联、电压表并联，注意量程与正负接线柱'},
+collision:{focus:[450,330],label:'碰撞前后动量',read:'m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′',tip:'动量是矢量，先规定正方向再代入正负号',track:function(l,e,t){return [t<0.45?180+t/0.45*230:410+(t-0.45)/0.55*170,330]}},
+pendulum:{focus:[480,330],label:'摆线与摆角',read:'T = 2π√(L/g)，周期与摆球质量无关',tip:'摆长为悬点到球心的距离；摆角小于 5° 才可视为简谐运动',track:function(l,e,t){var th=0.46*Math.cos((e&&e.time||0)*2.4);return [480+Math.sin(th)*265,90+Math.cos(th)*265]}},
+refraction:{focus:[490,250],label:'入射角与折射角',read:'n = sin i / sin r，光由空气斜射入玻璃时 r < i',tip:'入射角、折射角都是光线与法线的夹角'},
+interference:{focus:[795,260],label:'双缝干涉条纹',read:'Δy = Lλ/d，条纹间距与波长成正比',tip:'条纹间距是相邻亮（或暗）条纹中心的距离'},
+induction:{focus:[500,240],label:'磁通量变化与感应电流',read:'感应电流方向阻碍磁通量的变化（楞次定律）',tip:'闭合回路是产生感应电流的前提，磁通量变化产生感应电动势'},
+oilfilm:{focus:[400,310],label:'单分子油膜与格数',read:'d = V/S，S 为纯油酸单分子油膜面积',tip:'不足半格舍去、多于半格算一格；先按浓度换算纯油酸体积'},
+gas:{focus:[720,260],label:'p–V 等温曲线',read:'温度不变时 pV = 常量，p 与 V 成反比',tip:'看清横纵坐标物理量与单位；等温线是双曲线一支'},
+flame:{focus:[480,330],label:'焰色与火焰颜色',read:'Na 黄、K 紫（透过蓝色钴玻璃）、Cu 绿、Ca 砖红',tip:'焰色试验属物理变化；铂丝用盐酸洗净并灼烧至无色'},
+colloid:{focus:[480,265],label:'丁达尔效应光路',read:'胶体粒子直径 1～100 nm，散射光形成明亮光路',tip:'丁达尔效应可区分胶体与溶液，不能区分胶体与浊液'},
+conductivity:{focus:[475,140],label:'灯泡亮度与离子导电',read:'自由移动离子浓度越大，溶液导电能力越强',tip:'导电能力取决于离子浓度与电荷数，不只看强弱电解质'},
+ionic:{focus:[480,320],label:'离子反应与沉淀 / 气体',read:'复分解反应：离子结合生成沉淀、气体或水',tip:'难溶物、弱电解质、气体、氧化物在离子方程式中保留化学式'},
+sodium:{focus:[480,300],label:'钠与水 / 过氧化钠反应',read:'钠浮、熔、游、响、红；Na₂O₂ 与水反应放出 O₂',tip:'钠着火用干燥沙土扑灭；Na₂O₂ 中阴、阳离子个数比为 1:2'},
+thermal:{focus:[610,365],label:'澄清石灰水变浑浊',read:'Na₂CO₃ 受热稳定；NaHCO₃ 受热分解产生 CO₂',tip:'加热固体试管口略向下倾斜；石灰水导管不能伸入液面以下'},
+chlorine:{focus:[480,230],label:'干燥与湿润红纸对比',read:'干燥 Cl₂ 不漂白；氯水中的 HClO 使有色纸条褪色',tip:'氯水含三分子四离子，起漂白作用的是 HClO 而不是 Cl₂'},
+iron:{focus:[465,300],label:'Fe(OH)₂ 颜色变化',read:'白色 → 灰绿色 → 红褐色：4Fe(OH)₂+O₂+2H₂O=4Fe(OH)₃',tip:'制备 Fe(OH)₂ 需隔绝空气；Fe³⁺ 遇 KSCN 显血红色，Fe²⁺ 不显色'},
+amphoteric:{focus:[460,280],label:'Al 与酸 / 强碱反应',read:'2Al+6HCl=2AlCl₃+3H₂↑；2Al+2NaOH+6H₂O=2Na[Al(OH)₄]+3H₂↑',tip:'等量 Al 分别与足量盐酸、NaOH 溶液反应，生成 H₂ 物质的量之比为 1:1'},
+halogen:{focus:[550,320],label:'卤素置换与颜色变化',read:'氧化性 Cl₂ > Br₂ > I₂，强氧化剂置换弱氧化剂',tip:'Cl₂ 通入 KI 溶液后加 CCl₄，下层呈紫红色，不能误判为溴'},
+sulfur:{focus:[480,330],label:'SO₂ 与品红 / 硫化氢',read:'SO₂ 使品红褪色，加热后复原；SO₂+2H₂S=3S↓+2H₂O',tip:'SO₂ 漂白是生成不稳定无色物质，过程中没有元素化合价变化'},
+electrochem:{focus:[475,150],label:'电极与电表偏转',read:'原电池：负极失电子、正极得电子；电子经外电路由负极流向正极',tip:'电子不经过电解质溶液；电镀时镀层金属作阳极'},
+rate:{focus:[730,250],label:'反应速率曲线',read:'升温、加催化剂、增大浓度或接触面积可加快反应速率',tip:'催化剂降低活化能，不改变平衡转化率；曲线斜率越大速率越快'},
+equilibrium:{focus:[445,270],label:'NO₂ / N₂O₄ 颜色与平衡',read:'改变条件，平衡向减弱这种改变的方向移动（勒夏特列原理）',tip:'恒温恒容充入惰性气体平衡不移动；恒温恒压充入惰性气体相当于减压'},
+titration:{focus:[700,250],label:'滴定曲线与突跃',read:'c(待测) = c(标准)·V(标准) / V(待测)，终点附近 pH 突变',tip:'滴定管需查漏、润洗、排气泡；滴定管读数精确到 0.01 mL，俯视读数偏小'},
+solution:{focus:[490,260],label:'容量瓶刻度线与定容',read:'c = n/V；定容时凹液面最低处与刻度线相切',tip:'平视刻度线；仰视实际加水偏多、浓度偏小，俯视浓度偏大；摇匀后液面低于刻度线不再加水',track:function(l,e,t){return [490,390-240*(0.25+t*0.55)]}},
+molecule:{focus:[480,270],label:'球棍模型与空间构型',read:'甲烷正四面体键角 109°28′；乙烯平面形；乙炔直线形',tip:'球棍模型表示连接与空间构型，比例模型更能反映原子相对大小'},
+ester:{focus:[540,360],label:'乙酸乙酯液层',read:'乙酸乙酯无色油状、有香味、密度小于水，浮在饱和 Na₂CO₃ 液面上',tip:'饱和 Na₂CO₃ 中和乙酸、溶解乙醇、降低酯的溶解度；导管不能伸入液面下'},
+functional:{focus:[412,300],label:'官能团特征检验',read:'苯酚遇 FeCl₃ 显紫色；乙烯使溴水褪色；葡萄糖与新制 Cu(OH)₂ 显砖红色',tip:'检验官能团要排除干扰，如检验卤代烃水解产物 Br⁻ 需先加稀硝酸中和 NaOH'},
+sugar:{focus:[337,330],label:'砖红色沉淀与碘液变蓝',read:'还原糖与斐林试剂水浴加热生成砖红色 Cu₂O；淀粉遇碘变蓝',tip:'斐林试剂现配现用、等量混合，需水浴加热；蔗糖不是还原糖'},
+complex:{focus:[337,300],label:'铜氨络离子与 Fe(SCN)₃ 显色',read:'[Cu(NH₃)₄]²⁺ 深蓝色；Fe³⁺ + 3SCN⁻ ⇌ Fe(SCN)₃ 血红色',tip:'Fe³⁺ 与 SCN⁻ 显血红色不是沉淀；Fe²⁺ 需先氧化为 Fe³⁺ 再检验'},
+hydrolysis:{focus:[515,300],label:'盐溶液酸碱性与指示剂',read:'谁弱谁水解，谁强显谁性；Na₂CO₃ 显碱性，NH₄Cl 显酸性',tip:'比较离子浓度用电荷守恒与物料守恒；多元弱酸根分步水解'},
+tubeheat:{focus:[500,270],label:'试管加热与气泡观察',read:'液体不超过试管容积 1/3，先均匀预热，管口不对着人',tip:'加热固体时试管口略向下倾斜，防止冷凝水倒流炸裂试管'},
+cellfield:{focus:[420,268],label:'高倍镜细胞视野',read:'低倍镜找到目标移至视野中央，再换高倍镜，只调细准焦螺旋',tip:'换高倍镜后视野变暗、细胞数目减少、细胞变大；放大倍数是长度放大'},
+biomolecules:{focus:[268,280],label:'还原糖 / 蛋白质 / 脂肪检测',read:'斐林试剂砖红色沉淀；双缩脲试剂紫色；苏丹Ⅲ橘黄色',tip:'双缩脲试剂先加 A 液 1 mL 摇匀再加 B 液 4 滴；脂肪染色后用 50% 酒精洗去浮色'},
+dna_rna:{focus:[480,260],label:'DNA 双螺旋与碱基配对',read:'A 与 T 配对（2 个氢键）；G 与 C 配对（3 个氢键）',tip:'DNA 两条链反向平行；甲基绿使 DNA 呈绿色，吡罗红使 RNA 呈红色'},
+membrane:{focus:[480,280],label:'磷脂双分子层与蛋白质',read:'亲水头部朝外、疏水尾部朝内，流动镶嵌模型',tip:'自由扩散不需载体；协助扩散需载体不耗能；主动运输逆浓度且有载体、耗能'},
+mitosis:{focus:[440,270],label:'染色体行为与时期',read:'前期散乱分布；中期着丝粒排列在赤道板；后期姐妹染色单体分开',tip:'赤道板是假想平面不是细胞结构；染色单体数为 0 时才无姐妹染色单体'},
+enzyme:{focus:[268,280],label:'酶与无机催化剂对照',read:'酶具有高效性、专一性，作用条件温和，能降低反应活化能',tip:'探究温度对酶活性影响时不用 H₂O₂ 作底物，也不用斐林试剂检测'},
+respiration:{focus:[370,370],label:'澄清石灰水变浑浊对比',read:'有氧与无氧呼吸都产生 CO₂，有氧组使石灰水浑浊更明显',tip:'NaOH 吸收空气中的 CO₂；无氧组密封一段时间耗尽 O₂ 后再连通石灰水'},
+pigments:{focus:[470,270],label:'纸层析四条色素带',read:'从上到下：胡萝卜素、叶黄素、叶绿素 a、叶绿素 b，Rf 依次减小',tip:'SiO₂ 助研磨，CaCO₃ 防止叶绿素被破坏，无水乙醇提取；滤液细线不能触及层析液',track:function(l,e,t){return [470,390-240*0.55*t]}},
+cellmodel:{focus:[470,272],label:'真核细胞结构模型',read:'细胞壁、细胞膜、细胞质、细胞核与各细胞器分工协作',tip:'植物细胞有细胞壁、叶绿体、大液泡；动物细胞有中心体；原核细胞只有核糖体'},
+genetics:{focus:[470,260],label:'系谱 / 棋盘 / 基因频率图',read:'YyRr×YyRr 后代表型比 9:3:3:1；自然选择使有利基因频率定向升高',tip:'“患病男孩”与“男孩患病”概率不同；系谱中无中生有为隐性'},
+ph:{focus:[480,280],label:'pH 曲线与缓冲液',read:'加入等量酸或碱，清水 pH 明显变化，缓冲液 pH 基本稳定',tip:'生物材料缓冲能力有限；血浆 pH 约 7.35～7.45，靠缓冲对维持'},
+auxin:{focus:[380,300],label:'生长素作用的两重性',read:'低浓度促进、高浓度抑制；敏感度根 > 芽 > 茎',tip:'生长素类似物同样具有两重性，先做预实验确定浓度范围'},
+ecology:{focus:[480,260],label:'样方 / 能量流动 / 生态缸',read:'五点取样法计数；能量传递效率 10%～20%，逐级递减',tip:'样方法取平均值不随意舍弃；标志重捕法标记物脱落会使估算值偏大'},
+ferment:{focus:[480,280],label:'发酵装置与菌落 / 指示剂',read:'泡菜利用乳酸菌无氧发酵；平板划线末端菌落更稀疏；脲酶分解尿素使酚红变红',tip:'泡菜盐水没过菜料并密封；亚硝酸盐含量先增后减，测定用比色法'},
+tissue:{focus:[480,290],label:'植物组织培养',read:'外植体脱分化形成愈伤组织，再分化形成芽和根，全程无菌操作',tip:'外植体用酒精和次氯酸钠消毒；生长素与细胞分裂素比例影响芽根分化'},
+pcr:{focus:[580,260],label:'PCR 仪与电泳条带',read:'变性 90～95℃ → 复性 50～60℃ → 延伸 72℃，循环约 30 次',tip:'PCR 需耐高温 DNA 聚合酶、引物、模板、dNTP 与缓冲液；DNA 由负极向正极迁移'}
+};
 var SCENES=Object.assign({},PHY,CHEM,BIO);
 var MAP={};
 function map(ids,scene,opt){ids.split(' ').forEach(function(id){MAP[id]=Object.assign({scene:scene},opt||{})})}
 map('WL-01 WL-02','tape');map('WL-03 WL-11','freefall');map('WL-04','spring');map('WL-05 WL-06 WL-08','forces');map('WL-07','incline');map('WL-09','projectile');map('WL-10','circular');map('WL-12','capacitor');map('WL-13 WL-14 WL-15','circuit');map('WL-16','collision');map('WL-17','pendulum');map('WL-18','refraction');map('WL-19','interference');map('WL-20 WL-21 WL-22','induction');map('WL-23','oilfilm');map('WL-24','gas');
-map('HX-LAB-1.1','colloid');map('HX-LAB-1.2','conductivity');map('HX-LAB-1.3','ionic');map('HX-LAB-2.1 HX-LAB-2.3','sodium');map('HX-LAB-2.2 HX-LAB-2.6 HX-LAB-2.7','flame');map('HX-LAB-2.4','ionic');map('HX-LAB-2.5','thermal');map('HX-LAB-2.8','chlorine');map('HX-LAB-2.9 HX-LAB-16','ionic');map('HX-LAB-2.10 HX-LAB-1 HX-LAB-11','solution');map('HX-LAB-3.1 HX-LAB-3.2 HX-LAB-3.3 HX-LAB-2','iron');map('HX-LAB-3.4 HX-LAB-3.5','amphoteric');map('HX-LAB-3.5b HX-LAB-9','tubeheat');map('HX-LAB-4.1 HX-LAB-3','halogen');map('HX-LAB-4','ionic');map('HX-LAB-5','sulfur');map('HX-LAB-6 HX-LAB-13 HX-LAB-14 HX-LAB-15','electrochem');map('HX-LAB-7','rate');map('HX-LAB-8','molecule');map('HX-LAB-10','equilibrium');map('HX-LAB-12','hydrolysis');map('HX-LAB-17','complex');map('HX-LAB-18','ester');map('HX-LAB-19','functional');map('HX-LAB-20','sugar');
+map('HX-LAB-1.1','colloid');map('HX-LAB-1.2','conductivity');map('HX-LAB-1.3','ionic');map('HX-LAB-2.1 HX-LAB-2.3','sodium');map('HX-LAB-2.2 HX-LAB-2.6 HX-LAB-2.7','flame');map('HX-LAB-2.4','ionic');map('HX-LAB-2.5','thermal');map('HX-LAB-2.8','chlorine');map('HX-LAB-2.9 HX-LAB-16','ionic');map('HX-LAB-2.10 HX-LAB-1','solution');map('HX-LAB-11','titration');map('HX-LAB-3.1 HX-LAB-3.2 HX-LAB-3.3 HX-LAB-2','iron');map('HX-LAB-3.4 HX-LAB-3.5','amphoteric');map('HX-LAB-3.5b HX-LAB-9','tubeheat');map('HX-LAB-4.1 HX-LAB-3','halogen');map('HX-LAB-4','ionic');map('HX-LAB-5','sulfur');map('HX-LAB-6 HX-LAB-13 HX-LAB-14 HX-LAB-15','electrochem');map('HX-LAB-7','rate');map('HX-LAB-8','molecule');map('HX-LAB-10','equilibrium');map('HX-LAB-12','hydrolysis');map('HX-LAB-17','complex');map('HX-LAB-18','ester');map('HX-LAB-19','functional');map('HX-LAB-20','sugar');
 map('SW-01 SW-06 SW-08','cellfield');map('SW-07','cellmodel');map('SW-02 SW-04','biomolecules');map('SW-03 SW-16 SW-35','dna_rna');map('SW-05','membrane');map('SW-12 SW-14 SW-15 SW-17','mitosis');map('SW-09','enzyme');map('SW-10','respiration');map('SW-11','pigments');map('SW-13 SW-18 SW-19 SW-20','genetics');map('SW-21','ph');map('SW-22','auxin');map('SW-23 SW-24 SW-25 SW-26 SW-27 SW-28 SW-29 SW-30','ecology');map('SW-31 SW-32 SW-33','ferment');map('SW-34','tissue');map('SW-36','pcr');
 function sceneOf(lab){var m=MAP[lab.id]||{};var name=m.scene||(lab.s==='WL'?'incline':lab.s==='HX'?'flame':'cellfield');return Object.assign({name:name},m)}
 function draw(c,lab,env){
@@ -105,5 +162,11 @@ function draw(c,lab,env){
   c.restore();
   topNote(c,pal);
 }
-window.DemoStage={draw:draw,sceneOf:sceneOf,scenes:function(){return Object.keys(SCENES)},mapping:MAP,palette:readPalette};
+function detail(lab,env){
+  var info=sceneOf(lab||{}),d=DETAILS[info.name]||DETAILS.incline,e=env||{};
+  var p=clamp(typeof e.p==='number'?e.p:0.5,0,1),t=ease(p),focus=d.focus||[480,260];
+  if(d.track){try{var f=d.track(lab||{},e,t);if(f&&f.length===2)focus=f}catch(err){}}
+  return {scene:info.name,focus:[clamp(focus[0],40,920),clamp(focus[1],60,480)],label:d.label,read:d.read,tip:d.tip};
+}
+window.DemoStage={draw:draw,sceneOf:sceneOf,detail:detail,details:function(){return Object.keys(DETAILS)},detailCount:function(){return Object.keys(DETAILS).length},scenes:function(){return Object.keys(SCENES)},mapping:MAP,palette:readPalette};
 })();

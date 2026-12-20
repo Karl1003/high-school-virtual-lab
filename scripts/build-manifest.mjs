@@ -78,7 +78,8 @@ const manifest = {
     demo: {
       labs: labs.length,
       scenes: demoScenes.size,
-      exclusive: labs.filter(l => l.visual).length
+      exclusive: labs.filter(l => l.visual).length,
+      details: stage.detailCount()
     }
   }
 };

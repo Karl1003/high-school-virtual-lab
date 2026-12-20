@@ -61,13 +61,15 @@
       </div>
       <div class="demo-stage-wrap">
         <canvas id="demoCanvas" aria-label="实验分步演示画布" tabindex="0"></canvas>
-        <div class="demo-stage-hint">画布：点击播放 / 暂停 · 滚轮切换步骤</div>
+        <div class="demo-lens" id="demoLens" hidden aria-hidden="true"><canvas id="demoLensCanvas" width="176" height="176"></canvas><span class="demo-lens-tag" id="demoLensTag">2.4×</span></div>
+        <div class="demo-stage-hint" id="demoStageHint">画布：点击播放 / 暂停 · 滚轮切步 · Z 细节放大</div>
       </div>
       <div class="demo-controls" aria-label="演示控制">
         <button type="button" class="btn small" id="demoReset" title="回到第 1 步（R）">↺ 重置</button>
         <button type="button" class="btn small" id="demoPrev" title="上一步（←）">‹ 上一步</button>
         <button type="button" class="btn primary" id="demoPlay" title="播放 / 暂停（空格）">⏸ 暂停</button>
         <button type="button" class="btn small" id="demoNext" title="下一步（→）">下一步 ›</button>
+        <button type="button" class="btn small" id="demoLensToggle" title="切换细节放大镜（Z）" aria-pressed="false">⌕ 细节放大</button>
         <label class="demo-speed"><span>速度</span><select id="demoSpeed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
         <span class="spacer"></span>
         <span class="demo-stepcount" id="demoStepCount">1 / 1</span>
@@ -84,6 +86,13 @@
             <a class="btn small" id="demoSpecial" href="#" hidden>打开专属交互演示 →</a>
             <a class="btn small" id="demoRx" href="#" hidden>看反应微观演示 →</a>
           </div>
+          <aside class="demo-sticky" id="demoSticky" aria-label="操作便签">
+            <div class="demo-sticky-head"><b>操作便签</b><span id="demoStickyTag">步骤 1</span></div>
+            <p><span class="demo-sticky-k">细节</span><span id="demoStickyLabel">—</span></p>
+            <p><span class="demo-sticky-k">读数</span><span id="demoStickyRead">—</span></p>
+            <p><span class="demo-sticky-k">提醒</span><span id="demoStickyTip">—</span></p>
+            <p class="demo-sticky-trap"><span class="demo-sticky-k">易错</span><span id="demoStickyTrap">—</span></p>
+          </aside>
         </section>
         <section class="card soft demo-observe">
           <h3>观察 / 现象</h3>
