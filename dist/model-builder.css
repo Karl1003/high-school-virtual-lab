@@ -79,6 +79,18 @@
 .rep-row.on{background:rgba(63,182,168,.1);border-color:rgba(63,182,168,.35)}
 .rep-row.on b{color:#bff3df}
 .rep-more b{color:#dbe8fa;font-weight:600}
+.scope-bar[hidden]{display:none}
+.scope-note[hidden],.scope-pick[hidden]{display:none}
+.scope-bar{align-items:center;gap:8px;flex-wrap:wrap}
+.scope-bar .scope-hint{margin:0;font-size:11.5px}
+.scope-switch{border-color:rgba(126,199,255,.32);background:rgba(126,199,255,.06)}
+.scope-switch .rep-btn.on{border-color:rgba(126,199,255,.65);background:rgba(126,199,255,.16);color:#dcefff}
+.scope-note{margin:8px 0 0;padding:8px 10px;border:1px solid var(--line-soft);border-radius:9px;background:#101720;font-size:12px;line-height:1.65;color:var(--muted)}
+.scope-note b{color:#dbe8fa;font-weight:600}
+.scope-pick{margin:8px 0 0;padding:8px 10px;border:1px solid rgba(255,209,102,.4);border-left:2px solid #ffd166;border-radius:9px;background:rgba(255,209,102,.06);font-size:12px;line-height:1.65;color:#ffe8b5;overflow-wrap:anywhere}
+.scope-pick b{color:#fff1cf;font-weight:600}
+.scope-pick .en{font-family:Consolas,monospace;color:#ffd79a;font-size:11.5px}
+#modelScopeZoom[hidden]{display:none}
 .crystal-bar[hidden]{display:none}
 .crystal-bar{align-items:center;gap:8px;flex-wrap:wrap}
 .crystal-bar .note{margin:0;font-size:11.5px}
@@ -114,4 +126,5 @@
   .model-topbar{flex-direction:column;align-items:stretch}
   .model-summary,.model-lookup{flex:1 1 auto}
   .model-lookup input{flex:1 1 0}
+  .scope-bar .scope-hint{flex-basis:100%}
 }

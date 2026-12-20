@@ -34,7 +34,7 @@
       <div>
         <div class="kicker">模型 · 化学 · 物理 · 生物</div>
         <h1>微观粒子、晶体、生物结构与电场模型</h1>
-        <p class="sub">化学分子与晶体、物理 2.5D 电场与电势、生物膜 / DNA / 蛋白质 / 细胞器同页联动；配球棍、比例、棍状、叠层与电子式/结构式表示法、双语术语与观察要点。拼分子练组成，反应组合看断键成键、电子转移与电荷偏移，元素周期表查 118 种元素的 Bohr 结构、常见化合物与反应。</p>
+        <p class="sub">化学分子与晶体、物理 2.5D 电场与电势、生物膜 / DNA / 蛋白质 / 细胞器与细胞显微视野同页联动；配球棍、比例、棍状、叠层与电子式/结构式表示法；植物细胞、动物细胞、原核细胞可切换“示意 / 光镜 / 电镜 · 亚显微结构”，对应当考显微与亚显微辨析。拼分子练组成，反应组合看断键成键、电子转移与电荷偏移，元素周期表查 118 种元素的 Bohr 结构、常见化合物与反应。</p>
       </div>
       <div class="row" id="modelHeadActions"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
     </div>
@@ -91,6 +91,18 @@
           </label>
         <p class="note" id="modelCanvasHint" style="margin:8px 0 0"><b>鼠标移入画布后</b>：滚轮缩放 · 拖动旋转 · 双击复位（鼠标移出画布，滚轮恢复页面滚动）；<b>键盘</b>：方向键旋转 · +/− 缩放 · 空格 自动旋转 · R 复位 · 1–5 切换表示法（球棍/比例/棍状/叠层/电子式）；<b>触屏</b>：双指捏合缩放 · 单指拖动旋转；物理 2.5D 电场模型可拖动探针读 E、φ、F、Ep。</p>
         </div>
+        <div class="model-bar scope-bar" id="modelScopeBar" hidden>
+          <div class="rep-switch scope-switch" id="modelScopeSwitch" role="group" aria-label="细胞观察方式">
+            <span class="rep-label">观察</span>
+            <button class="btn small rep-btn primary on" data-scope="schema" aria-pressed="true" title="彩色结构示意：看各部分空间关系（快捷键 V 切换）">示意</button>
+            <button class="btn small rep-btn" data-scope="light" aria-pressed="false" title="光镜明场视野：看真实显微结构（快捷键 V 切换）">光镜</button>
+            <button class="btn small rep-btn" data-scope="tem" aria-pressed="false" title="透射电镜亚显微结构：看细胞器超微细节（快捷键 V 切换）">电镜 · 亚显微</button>
+          </div>
+          <button class="btn small" id="modelScopeZoom" aria-pressed="false" title="切换视野放大；也可在画布上滚轮缩放、双指捏合">放大视野</button>
+          <span class="note scope-hint" id="modelScopeHint">光镜与电镜为教学模拟视野；点选结构看说明，滚轮缩放，拖动平移</span>
+        </div>
+        <div class="note scope-note" id="modelScopeNote" hidden></div>
+        <div class="note scope-pick" id="modelScopePick" hidden></div>
         <div class="model-bar crystal-bar" id="crystalBar" hidden>
           <span class="rep-label">晶体</span>
           <button class="btn small primary on" id="naclCellToggle" aria-pressed="true" title="显示或隐藏晶胞边界：立方体，边长 a ≈ 564 pm">晶胞框</button>
@@ -281,6 +293,7 @@
   </aside>
 <script src="lab-manifest.js"></script>
 <script src="lab-v2.js"></script>
+<script src="lab-scope.js"></script>
 <script src="lab-app.js"></script>
 <script src="periodic-data.js"></script>
 <script src="periodic.js"></script>

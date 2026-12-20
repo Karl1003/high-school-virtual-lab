@@ -86,6 +86,7 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `实验室原型/chem-balance.js` + `chem-balance.css` | 配平天平（天平倾斜/原子计数/6 方程式/练习记录） |
 | `实验室原型/chem-limit.js` + `chem-limit.css` | 限量反应台（4 组反应、n/系数 判限量、反应前后粒子、质量守恒校验、数据表/CSV/记录本） |
 | `实验室原型/model-builder.js` + `model-builder.css` | 拼分子工坊（原子托盘/10 目标/联动三维模型） |
+| `实验室原型/lab-scope.js` | 细胞显微视野独立模块：`window.LabScope`（三细胞 × `schema/light/tem` 信息、绘制、命中与缩放平移），零依赖、无注释 |
 | `实验室原型/bio-microscope.js` + `bio-microscope.css` + `生物实验室.html` | 高倍显微镜实验台（对光/放片/低倍调焦/移像/高倍镜/细调/记录、细胞计数换算） |
 | `实验室原型/experiments-data.js` | 100 个全高中实验卡数据（`window.LAB_CATALOG`） |
 | `实验室原型/实验目录.html` + `catalog.js` | 目录、筛选、实验卡抽屉、器材药品库 |
@@ -129,3 +130,4 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 - **V2 内核与视觉层（v2.0.0）**：全部 6 页按 `lab-manifest.js → lab-v2.js → 业务脚本 → lab-app.js` 顺序加载；版本与计数只读 `window.LAB_MANIFEST`，禁止在 HTML/JS 里另写一套数字；`lab-v2.css` 零裸 hex、圆角按同心公式；模块通过 `LabV2.registerModule` 登记并用 `getModule/listModules` 查询；读写本地数据只走 `LabV2.store`（记录本/基底/最近/预测/访问足迹），快照 schema 为 `lab-v2-store`；新增页面必须暴露稳定全局对象让内核自动发现，并在 `test-v200.mjs` 的模块发现断言中体现；运行时源码禁止新增注释与临时补丁。
 
 - **生物细胞模型扩充（v2.1.0）**：模型表新增 `animalcell`（动物细胞）与 `prokcell`（原核细胞/细菌），均走 `custom + group:'bio'` 接入 `bioLoop`，不新建独立动画循环；每个模型必须配齐 6 条 `{zh,en,note}` 双语术语、`note/watch/legend` 与中英标签；Canvas 绘制须避开左下角 `.legend` 覆盖带，把标题与动态说明放在顶部两行；`w < 560` 时缩小细胞器并改用短中文标签；清单计数只由 `build-manifest.mjs` 重生成，模型总数与分组断言以 23 / 9 / 11 / 3 为准；新增 `LabV2.catalogModules()` 返回全站 18 个模块目录。
+- **细胞显微视野与亚显微结构（v2.2.0）**：三细胞（`cell` / `animalcell` / `prokcell`）的 `schema / light / tem` 两档镜检绘制全部收在独立 `lab-scope.js`（`window.LabScope`：`keys / modes / has / info / hit / draw`），不得把显微绘制塞进 `lab-app.js` 或 `lab-v2.js`；`lab-app.js` 的 `model.scope` 初始为 `schema`，`drawModel()` 在自定义模型分支之前按 `model.scope !== 'schema' && LabScope.has(model.key)` 转交绘制（注意参数来自 `model.scope`，模型定义对象没有 `scope` 字段）；`syncModelInfo()` 必须调用 `syncScopeUI()` 同步按钮 `aria-pressed`、缩放值、提示与点选说明，切回 `schema` 时恢复原图例/旋转提示并重置视野缩放与平移；`#modelScopeBar` 仅对有视野的细胞显示，`h2o` 等非细胞模型不得出现控件。点选只在 `pointerup` 位移 <6px 时触发，拖动/双指不误触；滚轮仅在视野模式改 `scopeZoom`（0.8–1.8），`V` 循环视野、方向键平移、`+`/`-` 缩放、`R` 复位、`Esc` 清点选；所有光镜/电镜图必须按“标本 + 染色”配色与灰度，不能把电镜画成彩色，点选说明写明可见/不可见依据；窄屏 `small` 重新排布高尔基体/线粒体/比例尺，390px 六组无横向溢出；`lab-scope.js` 必须加入 `pack.mjs` 运行时白名单，`build-manifest.mjs` 重生成清单后跑 `test-v220.mjs` 源码 + dist 双跑，并回归 `test-v210` / `test-v200` / `test-model-v08(.js|-dist)` / `test-v190` / `test-v1100` / `test-dist`。

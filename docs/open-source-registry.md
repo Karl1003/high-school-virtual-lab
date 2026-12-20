@@ -115,6 +115,29 @@
 | VMD | 无本地快照（VMD User’s Guide 1.8.7 观察） | 按版本核对；仅借鉴多 representation 与材质/着色分离 | 同一结构多个 representation（lines/tube/licorice/VDW/CPK/QuickSurf）；按选择独立设绘制/着色/材质 | 表示法与元素配色解耦；v1.6.0 二维分层绘制；v1.7.0 八面体配位时非参与者离子淡化 + 点击选中离子金色高亮；v1.8.0 将配位多面体与点击选中应用到金刚石晶胞；候选选中官能团高亮 + 其余淡化 | 已观察并部分落地（v1.5.0/v1.6.0/v1.7.0/v1.8.0） |
 | OVITO | 无本地快照（Python Reference 3.18、CutoffNeighborFinder、Modifiers 索引观察） | 开源（按版本核对）；仅借鉴管线/邻居搜索/多面体概念，不复制代码 | 非破坏性 modifier 管线；CutoffNeighborFinder；CreateBonds(cutoff)；配位多面体（邻居凸包，半透明 + 边高亮）；PTM/CNA | NaCl 晶格用固定距离 d=step 判定离子连接（等价固定 cutoff 邻居）；v1.6.0 延续距离判定；v1.7.0 显式化 octaNeighbors（±x/±y/±z）并输出配位数 6 : 6、最近距离 282 pm、晶胞边 564 pm 读数，八面体面按 z 排序与棱高亮 | 已观察并落地（v1.6.0 推断 + v1.7.0 配位多面体/邻居读数） |
 
+### 2.10 细胞显微视野与多学科开源参考（v2.2.0）
+
+| 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| cclank/cell-architecture-studio | `cell-architecture-studio/cells.ts` 22,475 B、`CellScene.tsx` 30,041 B、`RightPanel.tsx` 5,040 B、`Stage.tsx` 4,820 B、`MiniCell.tsx` 1,146 B | GitHub 公开仓库，MIT，约 1,775 stars；只学数据与信息架构，不复制 TSX/贴图/GLB/Three.js 组件 | 每细胞自带 `microscope: [{label,tone,pattern}]` 多观察模式；7 种细胞分类；大视野 + 侧栏结构说明；参数化细胞器几何 | `lab-scope.js`：三细胞内嵌 `schema/light/tem` 三档，同一细胞身份切换；`#modelScopePick` 说明条；电镜灰阶 + 光镜明场/染色；`Model` 页仍为 Canvas 2D 零依赖 | 已观察并落地（v2.2.0） |
+| Xooter/Open-Microcosm | 未留存（GitHub 公开元数据与 README 观察） | GPL-3.0，约 23 stars；不引入代码 | 微观生态/细胞结构叙事 | 后续细胞图鉴候选 | 候选待核验 |
+| Memovoff/microscope | 未留存（GitHub 公开元数据与 README 观察） | MIT | 显微镜镜头切换与观察交互 | 显微视野交互候选 | 候选待核验 |
+| nickstergis/sem-simulator | 未留存（公开仓库观察） | 无许可证；不引用代码与素材 | 扫描电镜表面成像模拟 | 仅方向登记（未采用） | 仅行为参考 |
+| giovannilucarusso-ui/Microalgae-3D-Atlas | 未留存（公开仓库观察） | MIT | 微藻三维图鉴与标本卡片 | 2.5D 图鉴后续候选 | 候选待核验 |
+| cagrimertbakirci/periodum | 未留存（公开仓库观察） | OSL-3.0，约 403 stars；不复制代码 | 周期表筛选、分类着色、元素属性面板、搜索 | 模型页周期表交互后续候选 | 候选待核验 |
+| SeanWong17/Future-Style-Periodic-Table | 未留存（公开仓库观察） | MIT，约 700 stars | 元素详情卡、趋势高亮、视觉呈现 | 模型页周期表后续候选 | 候选待核验 |
+| kazuhikoarase/simcirjs | 未留存（公开仓库观察） | MIT，约 305 stars | 元件符号、拖放布线、即时仿真 | 电路进阶台候选 | 候选待核验 |
+| jsxgraph/jsxgraph | 未留存（公开仓库观察） | LGPL-3.0，约 1,529 stars；不链入运行时 | 拖点/滑块、对象依赖图、函数与坐标联动 | 数学/物理联动实验台候选 | 候选待核验 |
+| 4mser/bn-lab-simulations | 未留存（公开仓库观察） | MIT，约 40 stars，约 40 个物理/数学实验 | 小型仿真实验卡片组织与参数面板 | 实验目录扩展候选 | 候选待核验 |
+| isaac-mason/crashcat | 未留存（公开仓库观察） | MIT，约 481 stars | 2D 刚体碰撞与约束 | 力学台候选 | 候选待核验 |
+| GlebShulga/molviewer | 未留存（公开仓库观察） | MIT | 分子查看与表示法切换 | 3D 成本高暂缓；已有 Canvas 四表示法 | 候选待核验 |
+| alexriss/ChemfilesViewer.jl | 未留存（公开仓库观察） | GPL-3.0；只作离线思路 | 多格式分子/晶体文件浏览与分层 | 离线数据结构参考 | 仅行为参考 |
+| vijaymasand/PyChem-Pro | 未留存（公开仓库观察） | 仓库标注 NOASSERTION，许可待逐项核验 | 化学计算/可视化聚合面板 | 许可不明，不引用素材 | 候选待核验 |
+| Mathemagical-Community/Mathemagical.js | 未留存（公开仓库观察） | MIT | 数学可视化组件与动画解释 | 数学实验台候选 | 候选待核验 |
+| d12/QuickPlotJS | 未留存（公开仓库观察） | MIT | 快速二维绘图、坐标与采样 | 函数绘图候选 | 候选待核验 |
+
+> 专业软件行为推断：ImageJ/Fiji、CellProfiler（显微图像分析）、SerialEM、DigitalMicrograph（电镜采集）只据公开资料提炼“视野主窗 + 标本/倍率信息条 + 比例尺 + 侧栏说明”的共性界面与灰度成像口径；未复制任何软件界面、图标或代码。CellPACK/CellPAINT/CellVIEW 只学细胞剖面层次与大分子拥挤感表达，不复制资产。详见 `逆向拆解-细胞显微视野与多学科开源参考-20261220.md`。
+
 ## 3. 已写逆向拆解文档
 
 | 文档 | 覆盖来源 | 位置 |
@@ -129,6 +152,7 @@
 | `逆向拆解-dsh-chem-化学结构输入与面板交互-20261219.md` | dsh-chem：SMILES 结构输入、命名回读、价键拒绝、三层原子交互、窄栏优先；v1.2.0 落地结构卡，v1.3.0 落地摘要条 / 结构直达 / 拼分子价键自检，v1.4.0 落地 Ctrl+K 命令面板 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
 | `逆向拆解-分子多表征与表示法讲堂-20261219.md` | NGL / 3Dmol.js / Mol* / Avogadro / CineMol / Jmol 指南 / PhET Build a Molecule / TeachEngineering；v1.5.0 四表示法切换与表示法讲堂 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
 | `逆向拆解-专业科研软件行为推断与二维电子式-20261219.md` | VESTA / ChemDraw / PyMOL / VMD / OVITO 公开资料观察与 clean-room 行为推断；v1.6.0 二维电子式/结构式双样式、NaCl 离子式与讲堂扩展；v1.7.0 续：NaCl 晶胞框、八面体配位、配位数/均摊法点击读数与验证；v1.8.0 续：金刚石型晶胞、正四面体配位、C 原子均摊点击读数与验证；候选离子式高亮/官能团高亮 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
+| `逆向拆解-细胞显微视野与多学科开源参考-20261220.md` | cell-architecture-studio（MIT）结构拆解；Open-Microcosm、microscope、sem-simulator、Microalgae-3D-Atlas、simcirjs、jsxgraph、periodum、Future-Style-Periodic-Table、molviewer、ChemfilesViewer.jl、PyChem-Pro、bn-lab-simulations、crashcat、Mathemagical.js、QuickPlotJS 多学科候选；ImageJ/Fiji、CellProfiler、SerialEM、DigitalMicrograph 等公开行为推断；v2.2.0 细胞显微视野落地映射 | 收件箱 `实验室开源包/docs/`；`E:\Projects\rea\references\`；开源仓库 `docs/` 同步 |
 
 ## 4. 后续候选库与软件（未全部留存源码）
 

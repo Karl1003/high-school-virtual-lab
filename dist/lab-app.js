@@ -1174,7 +1174,7 @@
       if(m.group==='chem' && (!m.terms || !m.terms.length)) m.terms=CHEM_TERMS[k]||[];
     });
     var model={
-      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', lewisStyle:'dot', cellFrame:true, octa:false, picked:null, _screen:null, _down:null, showAngle:false, showLone:false, showPolar:false, spin:false, drag:false, lx:0, ly:0, raf:0, t:0, bioRaf:0, _bt:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0
+      key:'h2o', rx:-.38, ry:.55, zoom:1, mode:'ball', lewisStyle:'dot', cellFrame:true, octa:false, picked:null, _screen:null, _down:null, showAngle:false, showLone:false, showPolar:false, spin:false, drag:false, lx:0, ly:0, raf:0, t:0, bioRaf:0, _bt:0, group:'all', params:{}, probe:null, pDrag:false, srx:0, sry:0, _w:0, _h:0, scope:'schema', scopeZoom:1, scopePick:null, scopePanX:0, scopePanY:0
     };
     var REP_INFO={
       ball:{short:'球棍模型',title:'球棍模型 · Ball-and-stick',text:'用小球表示原子、短棍表示共价键（双键画两根棍、三键画三根棍）；原子不按真实半径比例绘制。',focus:'原子间连接顺序、键角与空间构型（V 形、直线形、正四面体形、平面三角形等）。',limit:'小球大小不代表真实原子半径，不能据此比较原子大小或分子体积；多个原子重叠时容易遮挡。'},
@@ -1250,6 +1250,51 @@
       }
       updateCrystalPick();
     }
+    var SCOPE_MODES=['schema','light','tem'];
+    function scopeModelInfo(){ var mk=models[model.key]; return mk&&mk.custom&&window.LabScope&&window.LabScope.has(model.key)?mk:null; }
+    function activeScope(){ return !!(scopeModelInfo()&&(model.scope==='light'||model.scope==='tem')); }
+    function clampScopePan(){
+      var w=model._w||(mCanvas&&mCanvas.clientWidth)||1, h=model._h||(mCanvas&&mCanvas.clientHeight)||1, z=model.scopeZoom||1;
+      var mx=Math.max(0,(z-1)*w/2), my=Math.max(0,(z-1)*h/2);
+      model.scopePanX=Math.max(-mx,Math.min(mx,model.scopePanX||0));
+      model.scopePanY=Math.max(-my,Math.min(my,model.scopePanY||0));
+    }
+    function syncScopeUI(){
+      var mk=scopeModelInfo(), bar=$('#modelScopeBar'), note=$('#modelScopeNote'), pickEl=$('#modelScopePick'), zbtn=$('#modelScopeZoom'), sw=$('#modelScopeSwitch');
+      if(bar) bar.hidden=!mk;
+      if(!mk){
+        if(note){ note.hidden=true; note.innerHTML=''; }
+        if(pickEl){ pickEl.hidden=true; pickEl.innerHTML=''; }
+        var h0=$('#modelCanvasHint');
+        if(h0&&h0.dataset.scopeHint){ if(!h0.dataset.baseHint) h0.dataset.baseHint=h0.innerHTML; h0.innerHTML=h0.dataset.baseHint; delete h0.dataset.scopeHint; }
+        return;
+      }
+      var isScope=model.scope==='light'||model.scope==='tem';
+      if(sw) sw.querySelectorAll('.rep-btn').forEach(function(b){ var on=b.dataset.scope===model.scope; b.classList.toggle('on',on); b.classList.toggle('primary',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+      var z=model.scopeZoom||1;
+      if(zbtn){ zbtn.hidden=!isScope; var zoomed=z>1.01; zbtn.classList.toggle('primary',zoomed); zbtn.setAttribute('aria-pressed',zoomed?'true':'false'); zbtn.textContent=zoomed?'视野 '+z.toFixed(2)+'×':'放大视野'; }
+      if(note){
+        if(!isScope){ note.hidden=true; note.innerHTML=''; }
+        else{ var inf=window.LabScope.info(model.key,model.scope); note.hidden=false; note.innerHTML='<b>'+inf.tag+'</b> · '+inf.sub+'<br><b>可见</b> '+inf.visible+'。<br><b>辨析</b> '+inf.hidden+'。'; }
+      }
+      if(pickEl){
+        if(!isScope||!model.scopePick){ pickEl.hidden=true; pickEl.innerHTML=''; }
+        else{ var p=model.scopePick; pickEl.hidden=false; pickEl.innerHTML='<b>'+p.label+'</b> <span class="en">'+p.en+'</span><br>'+p.note; }
+      }
+      var hc=$('#modelCanvasHint');
+      if(hc){
+        if(!hc.dataset.baseHint) hc.dataset.baseHint=hc.innerHTML;
+        if(isScope){ hc.dataset.scopeHint='1'; hc.innerHTML='<b>'+(model.scope==='light'?'光镜视野':'电镜 · 亚显微结构')+'</b>：点击结构看名称与辨析 · <b>滚轮 / 双指</b> 放大细节 · 放大后拖动平移视野 · <b>V</b> 切换观察方式 · <b>R / 双击</b> 复位'; }
+        else if(hc.dataset.scopeHint){ hc.innerHTML=hc.dataset.baseHint; delete hc.dataset.scopeHint; }
+      }
+      var lgc=$('#modelLegend'); if(lgc) lgc.style.display=isScope?'none':'';
+    }
+    function setScope(sc){
+      if(!scopeModelInfo()||!window.LabScope.info(model.key,sc)) return;
+      model.scope=sc; model.scopePick=null; model.scopeZoom=1; model.scopePanX=0; model.scopePanY=0;
+      syncScopeUI(); drawModel();
+    }
+    function cycleScope(){ setScope(SCOPE_MODES[(SCOPE_MODES.indexOf(model.scope)+1)%SCOPE_MODES.length]); }
     function syncRepUI(){
       var m=models[model.key], sw=$('#modelRepSwitch'), card=$('#repExplainCard'), styleSw=$('#lewisStyleSwitch');
       var molecular=!m.custom;
@@ -1312,6 +1357,7 @@
       model.key=k; model.rx=-.38; model.ry=.55; model.zoom=1; model.showAngle=false; model.showLone=false; model.showPolar=false;
       model.picked=null; model._screen=null; model._down=null;
       model.cellFrame=true; model.octa=false;
+      model.scope='schema'; model.scopeZoom=1; model.scopePick=null; model.scopePanX=0; model.scopePanY=0;
       if(!REP_INFO[model.mode]) model.mode='ball';
       model.params={}; model.probe=models[k].probe?models[k].probe.slice():null;
       model.srx=models[k].srx!==undefined?models[k].srx:0; model.sry=models[k].sry!==undefined?models[k].sry:0;
@@ -1487,6 +1533,7 @@
       $('#modelLone').disabled=!(m.lonePairs&&m.lonePairs.length);
       $('#modelProjBar').style.display=m.custom?'none':'flex';
       syncRepUI();
+      syncScopeUI();
       var ph=$('#modelParams');
       if(m.params&&m.params.length){
         ph.innerHTML=m.params.map(function(p){
@@ -2428,6 +2475,10 @@
       model._w=w; model._h=h;
       ctx.clearRect(0,0,w,h);
       var m=models[model.key], atoms=m.atoms, bonds=m.bonds;
+      if(m.custom&&model.scope!=='schema'&&activeScope()){
+        window.LabScope.draw(ctx,w,h,model.key,model.scope,model.t||0,{small:w<560,zoom:model.scopeZoom||1,panX:model.scopePanX||0,panY:model.scopePanY||0,pick:model.scopePick?model.scopePick.id:null});
+        return;
+      }
       if(m.custom==='membrane'){ drawMembrane(ctx,w,h); return; }
       if(m.custom==='dna'){ drawDna(ctx,w,h); return; }
       if(m.custom==='enzyme'){ drawEnzyme(ctx,w,h); return; }
@@ -2718,6 +2769,16 @@
       syncRepUI();
       drawModel();
     });
+    if($('#modelScopeSwitch')) $('#modelScopeSwitch').addEventListener('click',function(e){
+      var b=e.target.closest('.rep-btn'); if(!b) return;
+      if(b.dataset.scope===model.scope) return;
+      setScope(b.dataset.scope);
+    });
+    if($('#modelScopeZoom')) $('#modelScopeZoom').addEventListener('click',function(){
+      if(!activeScope()) return;
+      model.scopeZoom=(model.scopeZoom||1)>1.01?1:1.6;
+      clampScopePan(); syncScopeUI(); drawModel();
+    });
     $('#lewisStyleSwitch').addEventListener('click',function(e){
       var b=e.target.closest('.btn[data-lewis]'); if(!b) return;
       model.lewisStyle=b.dataset.lewis==='line'?'line':'dot';
@@ -2754,6 +2815,10 @@
     $('#modelZoom').addEventListener('input',function(e){ model.zoom=parseFloat(e.target.value); drawModel(); });
     function resetView(){
       var mk=models[model.key];
+      if(activeScope()){
+        model.scopeZoom=1; model.scopePick=null; model.scopePanX=0; model.scopePanY=0;
+        syncScopeUI(); drawModel(); return;
+      }
       if(mk.probe){
         model.srx=mk.srx!==undefined?mk.srx:0; model.sry=mk.sry!==undefined?mk.sry:0;
       }else{
@@ -2778,6 +2843,21 @@
       if(/BUTTON|A/.test(tg) && !(e.key>='1' && e.key<='5')) return;
       if($('#view-model').style.display==='none' || $('#modelView').style.display==='none') return;
       var mk=models[model.key], step=0.09, handled=true;
+      if((e.key==='v'||e.key==='V') && scopeModelInfo()){ cycleScope(); e.preventDefault(); return; }
+      if(activeScope()){
+        var sp=18;
+        if(e.key==='ArrowLeft') model.scopePanX=(model.scopePanX||0)-sp;
+        else if(e.key==='ArrowRight') model.scopePanX=(model.scopePanX||0)+sp;
+        else if(e.key==='ArrowUp') model.scopePanY=(model.scopePanY||0)-sp;
+        else if(e.key==='ArrowDown') model.scopePanY=(model.scopePanY||0)+sp;
+        else if(e.key==='+'||e.key==='='){ model.scopeZoom=Math.min(1.8,(model.scopeZoom||1)+.08); syncScopeUI(); }
+        else if(e.key==='-'||e.key==='_'){ model.scopeZoom=Math.max(.8,(model.scopeZoom||1)-.08); syncScopeUI(); }
+        else if(e.key==='r'||e.key==='R'){ resetView(); e.preventDefault(); return; }
+        else if(e.key==='Escape'){ model.scopePick=null; syncScopeUI(); }
+        else handled=false;
+        if(handled){ clampScopePan(); e.preventDefault(); drawModel(); }
+        return;
+      }
       if(e.key==='ArrowLeft'){ if(mk.probe||mk.custom) model.sry-=step; else model.ry-=step; }
       else if(e.key==='ArrowRight'){ if(mk.probe||mk.custom) model.sry+=step; else model.ry+=step; }
       else if(e.key==='ArrowUp'){ if(mk.probe||mk.custom) model.srx=Math.max(-1.15,Math.min(1.15,model.srx-step)); else model.rx=Math.max(-1.3,Math.min(1.3,model.rx-step)); }
@@ -2834,7 +2914,7 @@
       model._down = nPtr===1 ? {x:e.clientX,y:e.clientY,id:e.pointerId} : null;
       if(e.pointerType==='touch' && nPtr===2){
         model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag');
-        pinch={d:Math.max(1,ptrDist()),z:model.zoom,cx:(ptrs[Object.keys(ptrs)[0]].x+ptrs[Object.keys(ptrs)[1]].x)/2,cy:(ptrs[Object.keys(ptrs)[0]].y+ptrs[Object.keys(ptrs)[1]].y)/2};
+        pinch={d:Math.max(1,ptrDist()),z:activeScope()?(model.scopeZoom||1):model.zoom,cx:(ptrs[Object.keys(ptrs)[0]].x+ptrs[Object.keys(ptrs)[1]].x)/2,cy:(ptrs[Object.keys(ptrs)[0]].y+ptrs[Object.keys(ptrs)[1]].y)/2};
         capture(e); e.preventDefault(); return;
       }
       if(pinch) return;
@@ -2853,8 +2933,28 @@
       if(ptrs[e.pointerId]) ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
       if(pinch && Object.keys(ptrs).length>=2){
         var d=Math.max(1,ptrDist());
-        model.zoom=Math.max(.55,Math.min(1.9,pinch.z*(d/pinch.d)));
-        $('#modelZoom').value=String(model.zoom); drawModel(); e.preventDefault(); return;
+        if(activeScope()){
+          model.scopeZoom=Math.max(.8,Math.min(1.8,pinch.z*(d/pinch.d)));
+          clampScopePan(); syncScopeUI();
+        }else{
+          model.zoom=Math.max(.55,Math.min(1.9,pinch.z*(d/pinch.d)));
+          $('#modelZoom').value=String(model.zoom);
+        }
+        drawModel(); e.preventDefault(); return;
+      }
+      if(activeScope()){
+        if(model.drag){
+          var rectD=mCanvas.getBoundingClientRect(), cwD=model._w||mCanvas.clientWidth, chD=model._h||mCanvas.clientHeight;
+          var kx=cwD/(rectD.width||1), ky=chD/(rectD.height||1);
+          model.scopePanX=(model.scopePanX||0)+(e.clientX-model.lx)*kx;
+          model.scopePanY=(model.scopePanY||0)+(e.clientY-model.ly)*ky;
+          model.lx=e.clientX; model.ly=e.clientY; clampScopePan(); drawModel(); return;
+        }
+        var rectH=mCanvas.getBoundingClientRect(), cwH=model._w||mCanvas.clientWidth, chH=model._h||mCanvas.clientHeight;
+        var hx=(e.clientX-rectH.left)/(rectH.width||1)*cwH, hy=(e.clientY-rectH.top)/(rectH.height||1)*chH;
+        var hov=window.LabScope.hit(model.scope,hx,hy,cwH,chH,model.scopeZoom||1,model.scopePanX||0,model.scopePanY||0);
+        mCanvas.style.cursor=hov?'pointer':'grab';
+        return;
       }
       if(model.pDrag){ setProbeFromEvent(e); return; }
       if(!model.drag) return;
@@ -2875,6 +2975,12 @@
       if(Object.keys(ptrs).length<2) pinch=null;
       model.drag=false; model.pDrag=false; mCanvas.classList.remove('drag');
       var mk=models[model.key], down=model._down;
+      if(wasSingle && e.type==='pointerup' && activeScope() && down && down.id===e.pointerId && !pinch && Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){
+        var rectS=mCanvas.getBoundingClientRect(), cwS=model._w||mCanvas.clientWidth, chS=model._h||mCanvas.clientHeight;
+        var xs=((e.clientX-rectS.left)/(rectS.width||1))*cwS, ys=((e.clientY-rectS.top)/(rectS.height||1))*chS;
+        model.scopePick=window.LabScope.hit(model.scope,xs,ys,cwS,chS,model.scopeZoom||1,model.scopePanX||0,model.scopePanY||0)||null;
+        syncScopeUI(); drawModel();
+      }
       if(wasSingle && e.type==='pointerup' && crystalKind(model.key) && down && down.id===e.pointerId && !pinch && model._screen && Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){
         var rect=mCanvas.getBoundingClientRect(), cw=model._w||mCanvas.clientWidth, ch=model._h||mCanvas.clientHeight;
         var sx=((e.clientX-rect.left)/rect.width)*cw, sy=((e.clientY-rect.top)/rect.height)*ch;
@@ -2891,8 +2997,13 @@
     }
     mCanvas.addEventListener('pointerup',releasePtr);
     mCanvas.addEventListener('pointercancel',releasePtr);
+    mCanvas.addEventListener('pointerleave',function(){ if(!model.drag && activeScope()) mCanvas.style.cursor=''; });
     mCanvas.addEventListener('wheel',function(e){
       e.preventDefault();
+      if(activeScope()){
+        model.scopeZoom=Math.max(.8,Math.min(1.8,(model.scopeZoom||1)-e.deltaY*0.0012));
+        clampScopePan(); syncScopeUI(); drawModel(); return;
+      }
       model.zoom=Math.max(.55,Math.min(1.9,model.zoom - e.deltaY*0.0012));
       $('#modelZoom').value=String(model.zoom); drawModel();
     },{passive:false});

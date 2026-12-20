@@ -1,6 +1,6 @@
 {
   "schemaVersion": "0.1",
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "root": "E:\\Projects\\rea\\references",
   "rules": {
     "runtimeMustBeOffline": true,
@@ -841,6 +841,262 @@
       ],
       "landing": "NaCl 晶格用固定最近邻距离 d=step 判定离子连接，等价于固定 cutoff 邻居搜索；v1.6.0 延续距离判定；候选配位数/最近邻距离读数、NaCl 八面体配位多面体与晶胞框；v1.7.0 把 cutoff 邻居搜索显式化为 octaNeighbors（±x/±y/±z，距离 step）并输出配位数 6 : 6、最近距离 282 pm、晶胞边 564 pm 读数，八面体面按平均 z 排序、棱高亮；v1.8.0 以 d=√3/4·a 为 cutoff 自动生成金刚石晶胞内 16 条 C—C 键，从键表取内部 C 的 4 个近邻作为四面体顶点，配位多面体渲染与 NaCl 共用分支",
       "status": "已观察并落地（v1.6.0 推断 + v1.7.0 配位多面体 + v1.8.0 四面体配位）"
+    },
+    {
+      "source": "cclank/cell-architecture-studio",
+      "category": "biology-microscopy-reference",
+      "url": "https://github.com/cclank/cell-architecture-studio",
+      "localEvidence": "cell-architecture-studio/cells.ts 22,475 B; CellScene.tsx 30,041 B; RightPanel.tsx 5,040 B; Stage.tsx 4,820 B; MiniCell.tsx 1,146 B",
+      "license": "MIT；只学数据与信息架构，不复制 TSX / 贴图 / GLB / Three.js 组件",
+      "licenseStatus": "verified-public-repo",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "每细胞 microscope: [{label, tone, pattern}] 多观察模式",
+        "7 种细胞分类（植物/动物/血液/神经等）",
+        "大视野 + 侧栏结构说明主从布局",
+        "参数化细胞器几何，3D 仅作舞台"
+      ],
+      "landing": "v2.2.0 lab-scope.js：三细胞 schema/light/tem 三档视野；光镜明场与染色、电镜灰阶超微结构、点选结构与可见/不可见辨析、缩放平移；Canvas 2D 零依赖",
+      "status": "已观察并落地（v2.2.0）"
+    },
+    {
+      "source": "Xooter/Open-Microcosm",
+      "category": "biology-microscopy-candidate",
+      "url": "https://github.com/Xooter/Open-Microcosm",
+      "localEvidence": "未留存（GitHub 公开元数据与 README 观察）",
+      "license": "GPL-3.0；只作结构参考，不引入代码",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "微观生态与细胞结构叙事"
+      ],
+      "landing": "后续细胞图鉴候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "Memovoff/microscope",
+      "category": "biology-microscopy-candidate",
+      "url": "https://github.com/Memovoff/microscope",
+      "localEvidence": "未留存（GitHub 公开元数据与 README 观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "显微镜镜头切换与观察交互"
+      ],
+      "landing": "显微视野交互候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "nickstergis/sem-simulator",
+      "category": "biology-microscopy-candidate",
+      "url": "https://github.com/nickstergis/sem-simulator",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "无许可证；不引用代码与素材",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "扫描电镜表面成像模拟"
+      ],
+      "landing": "仅方向登记，未采用",
+      "status": "仅行为参考"
+    },
+    {
+      "source": "giovannilucarusso-ui/Microalgae-3D-Atlas",
+      "category": "biology-atlas-candidate",
+      "url": "https://github.com/giovannilucarusso-ui/Microalgae-3D-Atlas",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "微藻三维图鉴与标本卡片"
+      ],
+      "landing": "2.5D 图鉴后续候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "cagrimertbakirci/periodum",
+      "category": "chemistry-periodic-table-candidate",
+      "url": "https://github.com/cagrimertbakirci/periodum",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "OSL-3.0；不复制代码",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "周期表筛选与分类着色",
+        "元素属性面板",
+        "元素搜索"
+      ],
+      "landing": "模型页周期表交互后续候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "SeanWong17/Future-Style-Periodic-Table",
+      "category": "chemistry-periodic-table-candidate",
+      "url": "https://github.com/SeanWong17/Future-Style-Periodic-Table",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT；不复制代码",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "元素详情卡",
+        "趋势高亮",
+        "视觉呈现"
+      ],
+      "landing": "模型页周期表后续候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "kazuhikoarase/simcirjs",
+      "category": "physics-circuit-candidate",
+      "url": "https://github.com/kazuhikoarase/simcirjs",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "元件符号",
+        "拖放布线",
+        "即时仿真"
+      ],
+      "landing": "电路进阶台候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "jsxgraph/jsxgraph",
+      "category": "math-physics-interaction-candidate",
+      "url": "https://github.com/jsxgraph/jsxgraph",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "LGPL-3.0；不链入运行时，只学交互模型",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "拖点与滑块",
+        "对象依赖图",
+        "函数与坐标联动"
+      ],
+      "landing": "数学/物理联动实验台候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "4mser/bn-lab-simulations",
+      "category": "physics-math-lab-candidate",
+      "url": "https://github.com/4mser/bn-lab-simulations",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "小型仿真实验卡片组织",
+        "参数面板"
+      ],
+      "landing": "实验目录扩展候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "isaac-mason/crashcat",
+      "category": "physics-mechanics-candidate",
+      "url": "https://github.com/isaac-mason/crashcat",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "2D 刚体碰撞与约束"
+      ],
+      "landing": "力学台候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "GlebShulga/molviewer",
+      "category": "chemistry-molecule-viewer-candidate",
+      "url": "https://github.com/GlebShulga/molviewer",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "分子三维查看",
+        "表示法切换"
+      ],
+      "landing": "3D 成本高暂缓；已有 Canvas 四表示法",
+      "status": "候选待核验"
+    },
+    {
+      "source": "alexriss/ChemfilesViewer.jl",
+      "category": "chemistry-file-viewer-candidate",
+      "url": "https://github.com/alexriss/ChemfilesViewer.jl",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "GPL-3.0；只作离线思路",
+      "licenseStatus": "observed",
+      "tier": "offline-data-reference",
+      "reusableCapabilities": [
+        "多格式分子/晶体文件浏览",
+        "结构分层"
+      ],
+      "landing": "离线数据结构参考",
+      "status": "仅行为参考"
+    },
+    {
+      "source": "vijaymasand/PyChem-Pro",
+      "category": "chemistry-toolkit-candidate",
+      "url": "https://github.com/vijaymasand/PyChem-Pro",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "仓库标注 NOASSERTION，许可待逐项核验；不引用素材",
+      "licenseStatus": "unverified",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "化学计算/可视化聚合面板"
+      ],
+      "landing": "许可不明，不引用素材",
+      "status": "候选待核验"
+    },
+    {
+      "source": "Mathemagical-Community/Mathemagical.js",
+      "category": "math-visualization-candidate",
+      "url": "https://github.com/Mathemagical-Community/Mathemagical.js",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "数学可视化组件",
+        "动画解释"
+      ],
+      "landing": "数学实验台候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "d12/QuickPlotJS",
+      "category": "math-plotting-candidate",
+      "url": "https://github.com/d12/QuickPlotJS",
+      "localEvidence": "未留存（公开仓库观察）",
+      "license": "MIT",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "快速二维绘图",
+        "坐标与采样"
+      ],
+      "landing": "函数绘图候选",
+      "status": "候选待核验"
+    },
+    {
+      "source": "ImageJ / Fiji、CellProfiler、SerialEM、DigitalMicrograph（公开行为推断）",
+      "category": "microscopy-software-behavior-reference",
+      "url": "https://imagej.net/software/fiji/",
+      "localEvidence": "无本地快照（公开资料观察）",
+      "license": "按各项目/版本核对；只推断界面信息架构与成像口径，不复制界面、图标或代码",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "视野主窗 + 标本/倍率信息条 + 比例尺 + 侧栏说明",
+        "电镜灰度与重原子染色口径",
+        "活体光镜动态 vs 电镜静态样本边界"
+      ],
+      "landing": "v2.2.0 lab-scope.js 信息条/比例尺/灰阶电镜；点选说明写明染色与可见性",
+      "status": "已观察并落地（v2.2.0 信息架构）"
     }
   ],
   "professionalTools": [
