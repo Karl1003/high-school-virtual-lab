@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率 / 立体几何</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率 / 立体几何</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 8 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 10 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -47,6 +47,8 @@
       <button class="subtab" data-math="deriv" role="tab" aria-selected="false">导数与单调性</button>
       <button class="subtab" data-math="prob" role="tab" aria-selected="false">二项分布与概率</button>
       <button class="subtab" data-math="solid" role="tab" aria-selected="false">立体几何与 2.5D 投影</button>
+      <button class="subtab" data-math="stats" role="tab" aria-selected="false">频率分布直方图与统计</button>
+      <button class="subtab" data-math="hyper" role="tab" aria-selected="false">双曲线与渐近线</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -433,6 +435,107 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">线面角是斜线与它在平面内射影的夹角，不是斜线与平面内任意直线的夹角；AC₁ 在底面的射影是 AC 而不是 AB；斜二测画法中平行于 y 轴的线段长度折半，且直观图与原图的面积比不是 1:1；2.5D 投影用于观察空间关系，真实角度与长度以公式和坐标计算为准；体积是 a³，不要与表面积 6a² 或 3a² 混淆。</p></div>
     </div>
     <div class="math-terms" aria-label="立体几何术语"><span><b>空间直角坐标系</b> rectangular coordinate system in space</span><span><b>斜二测画法</b> oblique axonometric drawing</span><span><b>体对角线</b> space diagonal</span><span><b>线面角</b> angle between line and plane</span><span><b>射影</b> projection</span><span><b>体积</b> volume</span></div>
+  </div>
+
+  <div id="math-stats" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathStatsCanvas" aria-label="频率分布直方图与样本数字特征"></canvas></div>
+        <p class="sci-figcaption"><b>图 9 · 频率分布直方图（成绩 / 分 – 频率 / 组距 平面）</b>横轴为成绩（50–100 分），纵轴为频率 / 组距，每个小矩形面积等于该组频率，全部矩形面积之和为 1；蓝色柱为各组，橙红柱为当前选中组，金色虚线为样本均值 x̄，绿色点虚线为中位数，紫色虚线为所选百分位数 P<sub>q</sub>；点击任意柱可切换当前组。</p>
+        <div class="math-legend" aria-label="统计直方图图例"><span><i class="math-dot c-fn"></i>频率 / 组距</span><span><i class="math-dot c-fe"></i>当前组</span><span><i class="math-dot c-fe2"></i>样本均值 x̄</span><span><i class="math-dot c-sum"></i>中位数</span><span><i class="math-dot c-vt"></i>百分位数 P<sub>q</sub></span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>样本均值 x̄</span><b id="statsMeanMetric">78.63</b></div>
+          <div class="metric"><span>中位数</span><b id="statsMedianMetric">78.50</b></div>
+          <div class="metric"><span>标准差 s</span><b id="statsStdMetric">9.720</b></div>
+          <div class="metric"><span id="statsPctMetricLabel">P₇₅ 百分位数</span><b id="statsPctMetric">85.50</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathStatsDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathStatsReset">重置</button>
+          <button class="btn small" id="mathStatsCsv">导出 CSV</button>
+          <button class="btn small" id="mathStatsSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>分组与百分位数参数</h2><span class="pill" id="statsPill">n = 40 · 组距 10</span></div>
+        <div class="control"><label><span>组距（成绩分组宽度，50–100 分）</span></label>
+          <div class="row" role="group" aria-label="组距选择">
+            <button class="btn small math-stats-bin on" data-width="10" aria-pressed="true">组距 10（5 组）</button>
+            <button class="btn small math-stats-bin" data-width="5" aria-pressed="false">组距 5（10 组）</button>
+          </div>
+        </div>
+        <div class="control"><label><span>百分位数 q（%）</span><b id="statsQLbl">q = 75</b></label><input type="range" id="statsQ" min="25" max="95" step="1" value="75" aria-label="百分位数 q"></div>
+        <p class="note math-line">点击直方图任意柱选择当前组；百分位数按教材定义：n × q% 为整数时取对应两项的平均数，非整数时取下一项。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-stats" data-preset='{"binWidth":10,"q":75,"sel":2}'>组距 10 · P₇₅</button>
+          <button class="btn small math-preset-stats" data-preset='{"binWidth":5,"q":90,"sel":5}'>组距 5 · P₉₀</button>
+          <button class="btn small math-preset-stats" data-preset='{"binWidth":10,"q":62,"sel":3}'>非整数位置 · q = 62</button>
+          <button class="btn small math-preset-stats" data-preset='{"binWidth":5,"q":50,"sel":6}'>细分组 · 中位数</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>直方图、均值、标准差与百分位数</h3>
+          <p class="formula" id="statsMeanFormula">x̄ = (Σxᵢ)/n = 3145/40 = 78.63</p>
+          <p class="formula" id="statsStdFormula">s² = (1/n)Σ(xᵢ − x̄)² = 94.48，s = 9.720</p>
+          <p class="note math-line" id="statsPctFormula">n × 75% = 30 为整数 ⇒ P₇₅ = (x₍₃₀₎ + x₍₃₁₎)/2 = (85 + 86)/2 = 85.50</p>
+          <p class="note math-line" id="statsBinLine">当前组 [70, 80)：频数 15，频率 0.375，频率/组距 = 0.0375；直方图估计众数 75.00，估计均值 79.00。</p>
+          <p class="note math-line" id="statsNoteLine">小矩形面积 = 频率 = 频数/n，所有小矩形面积之和 = 1.000 = 1。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">频率分布直方图把样本数据按组距 d 分组，横轴为数据区间，纵轴为频率 / 组距，小矩形面积 = 组距 × 频率/组距 = 频率，所有小矩形面积之和为 1。样本均值 x̄ = (1/n)Σxᵢ，样本方差 s² = (1/n)Σ(xᵢ − x̄)²，标准差 s = √s²；直方图估计均值用 Σ(组中值 × 频率)，估计众数取最高矩形底边中点。第 p 百分位数：计算 n × p%，若为整数 k，取第 k 项与第 k + 1 项的平均数；若为非整数，取第 ⌈n × p%⌉ 项；中位数即 P₅₀。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">频率分布直方图的纵轴含义与面积计算、求某组频数 / 频率、补全直方图、由直方图估计众数 / 中位数 / 平均数、百分位数的计算、样本均值与方差 / 标准差、用样本估计总体、分层抽样与统计图表阅读、与二项分布和概率的综合题。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">直方图纵轴是频率 / 组距，不是频率；求频率必须用面积（组距 × 高），各矩形面积之和为 1；中位数是左右面积各为 0.5 的分界线，不是最高矩形的底边中点；百分位数要先判断 n × p% 是否为整数，整数取两项平均、非整数取下一项，不能一律四舍五入；高中样本方差分母是 n，不是 n − 1；标准差与原始数据同单位，方差是平方单位。</p></div>
+    </div>
+    <div class="math-terms" aria-label="统计术语"><span><b>频率分布直方图</b> frequency distribution histogram</span><span><b>组距</b> class width</span><span><b>频率</b> relative frequency</span><span><b>百分位数</b> percentile</span><span><b>样本均值</b> sample mean</span><span><b>标准差</b> standard deviation</span></div>
+  </div>
+
+  <div id="math-hyper" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathHyperCanvas" aria-label="双曲线定义、焦点与渐近线"></canvas></div>
+        <p class="sci-figcaption"><b>图 10 · 双曲线 x²/a² − y²/b² = 1 的定义与渐近线（x–y 平面）</b>蓝色实线为右支，浅蓝实线为对称左支，橙色虚线为渐近线 y = ±(b/a)x，浅蓝虚线矩形为特征矩形（四角为 (±a, ±b)）；橙红点为焦点 F₁ / F₂ 与动点 P，绿色线段为焦半径 PF₁，紫色线段为焦半径 PF₂；动点 P 始终满足 ||PF₁| − |PF₂|| = 2a。可在画布右半区拖动或使用滑块连续改变 P 的位置。</p>
+        <div class="math-legend" aria-label="双曲线图例"><span><i class="math-dot c-fn"></i>右支</span><span><i class="math-dot c-sky"></i>左支（对称）</span><span><i class="math-dot c-fe2"></i>渐近线</span><span><i class="math-dot c-fe"></i>焦点与点 P</span><span><i class="math-dot c-sum"></i>焦半径 PF₁</span><span><i class="math-dot c-vt"></i>焦半径 PF₂</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>实半轴 a</span><b id="hyperAMetric">4.00</b></div>
+          <div class="metric"><span>半焦距 c</span><b id="hyperCMetric">5.00</b></div>
+          <div class="metric"><span>离心率 e</span><b id="hyperEMetric">1.250</b></div>
+          <div class="metric"><span>焦半径差 |PF₁| − |PF₂|</span><b id="hyperDiffMetric">8.00</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathHyperDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathHyperReset">重置</button>
+          <button class="btn small" id="mathHyperCsv">导出 CSV</button>
+          <button class="btn small" id="mathHyperSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>双曲线参数</h2><span class="pill" id="hyperPill">标准方程 x²/a² − y²/b² = 1</span></div>
+        <div class="control"><label><span>实半轴 a（顶点到中心距离）</span><b id="hyperALbl">4.0</b></label><input type="range" id="hyperA" min="2" max="6" step="0.5" value="4" aria-label="实半轴 a"></div>
+        <div class="control"><label><span>虚半轴 b（特征矩形半高）</span><b id="hyperBLbl">3.0</b></label><input type="range" id="hyperB" min="1" max="6" step="0.5" value="3" aria-label="虚半轴 b"></div>
+        <div class="control"><label><span>动点 P 位置参数 t（可拖动画布右支）</span><b id="hyperTLbl">0.90</b></label><input type="range" id="hyperT" min="-1.2" max="1.2" step="0.1" value="0.9" aria-label="动点 P 位置参数 t"></div>
+        <p class="note math-line">在画布右半区按住拖动可让点 P 沿双曲线右支连续移动；t 为辅助参数，P(a cosh t, b sinh t)，t 的正负决定 P 在 x 轴上方或下方。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-hyper" data-preset='{"a":4,"b":3,"t":0.9}'>标准双曲线 a = 4，b = 3</button>
+          <button class="btn small math-preset-hyper" data-preset='{"a":3,"b":3,"t":0.8}'>等轴双曲线 a = b = 3</button>
+          <button class="btn small math-preset-hyper" data-preset='{"a":5,"b":2,"t":0.6}'>扁平双曲线 a = 5，b = 2</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>标准方程、焦点、离心率与渐近线</h3>
+          <p class="formula" id="hyperEq">x²/16.00 − y²/9.00 = 1</p>
+          <p class="formula" id="hyperCF">c = √(a² + b²) = √(16.00 + 9.00) = 5.00</p>
+          <p class="formula" id="hyperEF">e = c/a = 5.00/4.00 = 1.250 &gt; 1</p>
+          <p class="note math-line" id="hyperAsym">渐近线：y = ±(b/a)x = ±0.750x</p>
+          <p class="note math-line" id="hyperDef">||PF₁| − |PF₂|| = 2a = 8.00；当前 |PF₁| = 11.17，|PF₂| = 3.17，差 = 8.00</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">平面内到两定点 F₁(−c, 0)、F₂(c, 0) 的距离之差的绝对值等于常数 2a（0 &lt; 2a &lt; 2c）的点的轨迹是双曲线。焦点在 x 轴上的标准方程为 x²/a² − y²/b² = 1，其中 c² = a² + b²，实轴长 2a、虚轴长 2b、焦距 2c；离心率 e = c/a &gt; 1，e 越大开口越开阔；渐近线为 y = ±(b/a)x，可以由特征矩形 x = ±a、y = ±b 的对角线得到；等轴双曲线 a = b，e = √2，渐近线互相垂直。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">双曲线定义与 ||PF₁| − |PF₂|| = 2a 的应用（焦点三角形周长与差）、由标准方程求 a / b / c / e / 渐近线、由离心率或渐近线求方程、焦点到渐近线的距离等于 b、等轴双曲线、焦点在 y 轴时的标准方程 x² 与 y² 项互换、双曲线与椭圆的定义和 a / b / c 关系辨析、直线与双曲线的位置关系。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">双曲线定义中是距离之差的绝对值，且常数 2a 必须小于 2c；标准方程中 a² = c² − b²，而椭圆中是 a² = b² + c²，两者不要混淆；渐近线方程是 y = ±(b/a)x，不是 ±(a/b)x；焦点在 y 轴的双曲线方程为 y²/a² − x²/b² = 1，渐近线变为 y = ±(a/b)x；离心率 e &gt; 1，椭圆离心率 0 &lt; e &lt; 1；焦点到渐近线的距离为 b，不是 c。</p></div>
+    </div>
+    <div class="math-terms" aria-label="双曲线术语"><span><b>双曲线</b> hyperbola</span><span><b>实轴</b> real axis</span><span><b>虚轴</b> imaginary axis</span><span><b>焦点</b> focus</span><span><b>渐近线</b> asymptote</span><span><b>离心率</b> eccentricity</span></div>
   </div>
 </section>
 </main>

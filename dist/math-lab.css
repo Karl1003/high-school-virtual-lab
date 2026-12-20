@@ -44,6 +44,7 @@
 .c-fe{background:var(--sci-vermilion)}
 .c-fe2{background:var(--sci-amber)}
 .c-sky{background:var(--sci-accent-2)}
+.c-vt{background:var(--sci-violet)}
 .c-grid{background:var(--sci-grid);box-shadow:inset 0 0 0 1px var(--sci-axis)}
 .math-actions{
   margin-top:12px;
@@ -143,6 +144,7 @@
 }
 .math-special.on,
 .math-seq-mode.on,
+.math-stats-bin.on,
 .math-demo-btn.on{
   border-color:var(--acc);
   background:color-mix(in srgb,var(--acc) 14%,transparent);

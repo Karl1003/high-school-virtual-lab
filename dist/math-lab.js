@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -13,7 +13,9 @@ var META={
   seq:{title:'数列与求和',en:'Arithmetic and geometric sequences',route:'#seq'},
   deriv:{title:'导数与单调性',en:'Derivative, tangent and monotonicity',route:'#deriv'},
   prob:{title:'二项分布与概率',en:'Binomial distribution and probability',route:'#prob'},
-  solid:{title:'立体几何与 2.5D 投影',en:'Solid geometry and 2.5D projection',route:'#solid'}
+  solid:{title:'立体几何与 2.5D 投影',en:'Solid geometry and 2.5D projection',route:'#solid'},
+  stats:{title:'频率分布直方图与数字特征',en:'Frequency histogram and summary statistics',route:'#stats'},
+  hyper:{title:'双曲线与渐近线',en:'Hyperbola, foci and asymptotes',route:'#hyper'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -23,10 +25,13 @@ var DEFAULTS={
   seq:{mode:'arith',a1:2,d:1,q:1.5,n:10},
   deriv:{a:1,b:0,c:-3,x0:1},
   prob:{n:10,p:0.5,k:5},
-  solid:{a:4,theta:35,phi:20}
+  solid:{a:4,theta:35,phi:20},
+  stats:{binWidth:10,q:75,sel:2},
+  hyper:{a:4,b:3,t:0.9}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null};
+var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -79,22 +84,24 @@ function drawAxes(ctx,w,h,map,opt){
   ctx.font='10.5px Consolas,"Microsoft YaHei",monospace';
   ctx.fillStyle=C.muted;
   ctx.textAlign='center'; ctx.textBaseline='top';
-  for(var tx=x0;tx<=xr[1]+1e-6;tx+=step){
-    if(Math.abs(tx)<step*0.01&&hasY) continue;
+  var xTickStep=opt.xTickStep||step, yTickStep=opt.yTickStep||ystep;
+  var tx0=Math.ceil(xr[0]/xTickStep)*xTickStep, ty0=Math.ceil(yr[0]/yTickStep)*yTickStep;
+  for(var tx=tx0;tx<=xr[1]+1e-6;tx+=xTickStep){
+    if(Math.abs(tx)<xTickStep*0.01&&hasY) continue;
     var tpx=map.x(tx);
     if(tpx<pad+2||tpx>w-pad-2) continue;
     ctx.strokeStyle=C.axis; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(tpx,axisY-3); ctx.lineTo(tpx,axisY+3); ctx.stroke();
-    if(opt.xTicks!==false) ctx.fillText(tickText(tx,step),tpx,axisY+7);
+    if(opt.xTicks!==false) ctx.fillText(tickText(tx,xTickStep),tpx,axisY+7);
   }
   ctx.textAlign='right'; ctx.textBaseline='middle';
-  for(var ty=y0;ty<=yr[1]+1e-6;ty+=ystep){
-    if(Math.abs(ty)<ystep*0.01) continue;
+  for(var ty=ty0;ty<=yr[1]+1e-6;ty+=yTickStep){
+    if(Math.abs(ty)<yTickStep*0.01) continue;
     var tpy=map.y(ty);
     if(tpy<pad+2||tpy>h-pad-2) continue;
     ctx.strokeStyle=C.axis; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(axisX-3,tpy); ctx.lineTo(axisX+3,tpy); ctx.stroke();
-    if(opt.yTicks!==false) ctx.fillText(tickText(ty,ystep),axisX-7,tpy);
+    if(opt.yTicks!==false) ctx.fillText(tickText(ty,yTickStep),axisX-7,tpy);
   }
   if(hasX&&hasY){
     ctx.font='600 11px Consolas,"Microsoft YaHei",monospace';
@@ -103,8 +110,13 @@ function drawAxes(ctx,w,h,map,opt){
   }
   ctx.font='600 12.5px "Microsoft YaHei",sans-serif';
   ctx.fillStyle=C.ink;
-  ctx.textAlign='right'; ctx.textBaseline='bottom';
-  ctx.fillText(opt.xLabel||'x',w-pad-3,axisY-7);
+  if(opt.xLabelEnd){
+    ctx.textAlign='right'; ctx.textBaseline='bottom';
+    ctx.fillText(opt.xLabel||'x',w-pad,h-6);
+  }else{
+    ctx.textAlign='right'; ctx.textBaseline='bottom';
+    ctx.fillText(opt.xLabel||'x',w-pad-14,axisY-7);
+  }
   ctx.textAlign='left'; ctx.textBaseline='top';
   ctx.fillText(opt.yLabel||'y',axisX+8,pad+1);
   ctx.restore();
@@ -861,6 +873,188 @@ function solidCsvLines(){
   lines.push('棱长 a,'+N.fmt(p.a,1)); lines.push('旋转角 θ,'+N.fmt(info.theta,0)+'°'); lines.push('俯仰角 φ,'+N.fmt(info.phi,0)+'°'); lines.push('底面对角线 AC,'+N.fmt(info.ac,2)); lines.push('体对角线 AC₁,'+N.fmt(info.diag,2)); lines.push('线面角 θ,'+N.fmt(info.angleDeg,2)+'°'); lines.push('体积 V,'+N.fmt(info.vol,2)); lines.push('表面积 S,'+N.fmt(info.surf,2));
   return lines;
 }
+function subDigits(v){
+  var map='₀₁₂₃₄₅₆₇₈₉', out='';
+  String(v).split('').forEach(function(ch){ out+=map.charAt(Number(ch)); });
+  return out;
+}
+function statsPercentile(sorted,q){
+  var n=sorted.length, pos=n*q/100, isInt=Math.abs(pos-Math.round(pos))<1e-9, k, a, b, value;
+  if(isInt){ k=Math.round(pos); a=sorted[k-1]; b=sorted[k]; value=(a+b)/2; }
+  else{ k=Math.ceil(pos); a=sorted[k-1]; b=null; value=a; }
+  return {q:q,pos:pos,isInt:isInt,k:k,a:a,b:b,value:value};
+}
+function statsInfo(p){
+  var binWidth=p.binWidth>=7.5?10:5, binCount=Math.round(50/binWidth), q=clamp(Math.round(p.q),25,95);
+  var n=STATS_SCORES.length, sorted=STATS_SCORES.slice().sort(function(a,b){ return a-b; });
+  var sum=sorted.reduce(function(s,v){ return s+v; },0), mean=sum/n;
+  var sq=sorted.reduce(function(s,v){ return s+(v-mean)*(v-mean); },0), variance=sq/n, std=Math.sqrt(variance);
+  var bins=[], i;
+  for(i=0;i<binCount;i++) bins.push({lo:50+i*binWidth,hi:50+(i+1)*binWidth,count:0});
+  sorted.forEach(function(x){ var idx=clamp(Math.floor((x-50)/binWidth),0,binCount-1); bins[idx].count++; });
+  var maxCount=-1, modeBin=0, maxDensity=0, totalDensity=0, groupMean=0;
+  bins.forEach(function(b,idx){
+    b.freq=b.count/n; b.density=b.freq/binWidth; b.mid=(b.lo+b.hi)/2; b.suffix=idx===binCount-1?']':')';
+    if(b.count>maxCount){ maxCount=b.count; modeBin=idx; }
+    if(b.density>maxDensity) maxDensity=b.density;
+    totalDensity+=b.freq; groupMean+=b.mid*b.freq;
+  });
+  var sel=clamp(Math.round(p.sel),0,binCount-1), cur=bins[sel];
+  var med=statsPercentile(sorted,50), pct=statsPercentile(sorted,q), pctText;
+  if(pct.isInt) pctText='n × '+q+'% = '+N.fmt(pct.pos,0)+' 为整数 ⇒ P'+subDigits(q)+' = (x₍'+subDigits(pct.k)+'₎ + x₍'+subDigits(pct.k+1)+'₎)/2 = ('+N.fmt(pct.a,0)+' + '+N.fmt(pct.b,0)+')/2 = '+N.fmt(pct.value,2);
+  else pctText='n × '+q+'% = '+N.fmt(pct.pos,1)+' 非整数 ⇒ 取第 '+pct.k+' 项，P'+subDigits(q)+' = x₍'+subDigits(pct.k)+'₎ = '+N.fmt(pct.a,0);
+  return {n:n,sorted:sorted,binWidth:binWidth,binCount:binCount,q:q,sel:sel,cur:cur,bins:bins,maxDensity:maxDensity,totalDensity:totalDensity,sum:sum,mean:mean,variance:variance,std:std,median:med.value,pct:pct.value,pctInfo:pct,pctText:pctText,modeBin:modeBin,modeMid:(bins[modeBin].lo+bins[modeBin].hi)/2,groupMean:groupMean};
+}
+function drawStats(){
+  var cv=$('mathStatsCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=statsInfo(P.stats), top=Math.max(info.maxDensity*1.22,0.05);
+  var map=mapRect(w,h,50,100,0,top,42);
+  state.statsGeom={map:map,pad:42,binWidth:info.binWidth,binCount:info.binCount};
+  drawAxes(ctx,w,h,map,{step:info.binWidth,yStep:niceStep(top),xLabel:'成绩 / 分',yLabel:'频率 / 组距',xLabelEnd:true});
+  clipPlot(ctx,w,h,42,function(){
+    ctx.save();
+    var base=map.y(0), barW=map.sx*info.binWidth*0.84, i, b, cx, x0, y;
+    for(i=0;i<info.bins.length;i++){
+      b=info.bins[i]; cx=map.x(b.mid); y=map.y(b.density);
+      ctx.fillStyle=i===info.sel?C.histHi:C.hist;
+      ctx.globalAlpha=i===info.sel?1:0.78;
+      ctx.fillRect(cx-barW/2,y,barW,Math.max(1,base-y));
+    }
+    ctx.globalAlpha=1;
+    function vline(x,color,dash){
+      ctx.save(); ctx.setLineDash(dash); ctx.strokeStyle=color; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(map.x(x),42); ctx.lineTo(map.x(x),h-42); ctx.stroke(); ctx.restore();
+    }
+    vline(info.mean,C.statMean,[6,4]);
+    vline(info.median,C.statMedian,[2,3]);
+    vline(info.pct,C.statPct,[7,4]);
+    var selX=map.x(info.cur.mid), selY=clamp(map.y(info.cur.density)-15,74,h-52);
+    var txt='['+N.fmt(info.cur.lo,0)+', '+N.fmt(info.cur.hi,0)+info.cur.suffix+'  频数 '+info.cur.count+' · 频率 '+N.fmt(info.cur.freq,3);
+    if(selX>w*0.68) softLabel(ctx,txt,w-48,selY,C.histHi,'right');
+    else if(selX<w*0.32) softLabel(ctx,txt,48,selY,C.histHi,'left');
+    else softLabel(ctx,txt,selX,selY,C.histHi,'center');
+    ctx.restore();
+  });
+  softLabel(ctx,'x̄ = '+N.fmt(info.mean,2),clamp(map.x(info.mean),52,w-52),18,C.statMean,'center');
+  softLabel(ctx,'中位数 = '+N.fmt(info.median,2),clamp(map.x(info.median),52,w-52),36,C.statMedian,'center');
+  softLabel(ctx,'P'+subDigits(info.q)+' = '+N.fmt(info.pct,2),clamp(map.x(info.pct),52,w-52),54,C.statPct,'center');
+  syncStatsUI();
+}
+function syncStatsUI(){
+  var p=P.stats, info=statsInfo(p);
+  $$('.math-stats-bin').forEach(function(btn){
+    var on=Number(btn.dataset.width)===info.binWidth;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+  });
+  if($('statsQ')) $('statsQ').value=info.q;
+  if($('statsQLbl')) $('statsQLbl').textContent='q = '+info.q;
+  if($('statsPill')) $('statsPill').textContent='n = '+info.n+' · 组距 '+info.binWidth;
+  if($('statsMeanMetric')) $('statsMeanMetric').textContent=N.fmt(info.mean,2);
+  if($('statsMedianMetric')) $('statsMedianMetric').textContent=N.fmt(info.median,2);
+  if($('statsStdMetric')) $('statsStdMetric').textContent=N.fmt(info.std,3);
+  if($('statsPctMetricLabel')) $('statsPctMetricLabel').textContent='P'+subDigits(info.q)+' 百分位数';
+  if($('statsPctMetric')) $('statsPctMetric').textContent=N.fmt(info.pct,2);
+  if($('statsMeanFormula')) $('statsMeanFormula').textContent='x̄ = (Σxᵢ)/n = '+N.fmt(info.sum,0)+'/'+info.n+' = '+N.fmt(info.mean,2);
+  if($('statsStdFormula')) $('statsStdFormula').textContent='s² = (1/n)Σ(xᵢ − x̄)² = '+N.fmt(info.variance,2)+'，s = '+N.fmt(info.std,3);
+  if($('statsPctFormula')) $('statsPctFormula').textContent=info.pctText;
+  if($('statsBinLine')) $('statsBinLine').textContent='当前组 ['+N.fmt(info.cur.lo,0)+', '+N.fmt(info.cur.hi,0)+info.cur.suffix+'：频数 '+info.cur.count+'，频率 '+N.fmt(info.cur.freq,3)+'，频率/组距 = '+N.fmt(info.cur.density,4)+'；直方图估计众数 '+N.fmt(info.modeMid,2)+'，估计均值 '+N.fmt(info.groupMean,2)+'。';
+  if($('statsNoteLine')) $('statsNoteLine').textContent='小矩形面积 = 频率 = 频数/n，所有小矩形面积之和 = '+N.fmt(info.totalDensity,3)+' = 1。';
+}
+function statsCsvLines(){
+  var info=statsInfo(P.stats), lines=['项目,数值'];
+  lines.push('样本容量 n,'+info.n); lines.push('组距,'+info.binWidth); lines.push('样本均值 x̄,'+N.fmt(info.mean,2)); lines.push('中位数,'+N.fmt(info.median,2)); lines.push('方差 s²,'+N.fmt(info.variance,2)); lines.push('标准差 s,'+N.fmt(info.std,3));
+  lines.push('百分位数 P'+info.q+','+N.fmt(info.pct,2)); lines.push('百分位数计算,'+info.pctText);
+  lines.push('当前组,['+info.cur.lo+', '+info.cur.hi+info.cur.suffix); lines.push('当前组频数,'+info.cur.count); lines.push('当前组频率,'+N.fmt(info.cur.freq,3)); lines.push('当前组频率/组距,'+N.fmt(info.cur.density,4));
+  lines.push('直方图估计众数,'+N.fmt(info.modeMid,2)); lines.push('直方图估计均值,'+N.fmt(info.groupMean,2));
+  lines.push('频率分布,'+info.bins.map(function(b){ return '['+b.lo+', '+b.hi+b.suffix+': '+N.fmt(b.freq,3); }).join('；'));
+  return lines;
+}
+function hyperInfo(p){
+  var a=clamp(p.a,2,6), b=clamp(p.b,1,6), t=clamp(p.t,-1.2,1.2);
+  var c=Math.sqrt(a*a+b*b), e=c/a, px=a*Math.cosh(t), py=b*Math.sinh(t);
+  var f1x=-c, f2x=c, r1=Math.sqrt((px-f1x)*(px-f1x)+py*py), r2=Math.sqrt((px-f2x)*(px-f2x)+py*py);
+  var R=Math.max(c*1.35,a*2.2,b*2,6.5);
+  return {a:a,b:b,c:c,e:e,t:t,px:px,py:py,f1x:f1x,f2x:f2x,r1:r1,r2:r2,diff:r1-r2,slope:b/a,R:R};
+}
+function drawHyper(){
+  var cv=$('mathHyperCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=hyperInfo(P.hyper), R=info.R, step=niceStep(2*R), tickStep=w<520&&step<5?step*2:step;
+  var map=mapEqual(w,h,-R,R,-R,R,36);
+  state.hyperGeom={map:map,w:w,h:h};
+  drawAxes(ctx,w,h,map,{step:step,yStep:step,xTickStep:tickStep,yTickStep:tickStep,xLabel:'x',yLabel:'y'});
+  clipPlot(ctx,w,h,36,function(){
+    ctx.save();
+    ctx.strokeStyle=C.solidBack; ctx.lineWidth=1.4; ctx.setLineDash([4,4]); ctx.globalAlpha=0.75;
+    ctx.strokeRect(map.x(-info.a),map.y(info.b),map.x(info.a)-map.x(-info.a),map.y(-info.b)-map.y(info.b));
+    ctx.strokeStyle=C.asymptote; ctx.lineWidth=1.9; ctx.setLineDash([7,5]); ctx.globalAlpha=0.95;
+    var xL=map.xr[0], xR=map.xr[1];
+    [info.slope,-info.slope].forEach(function(m){
+      ctx.beginPath(); ctx.moveTo(map.x(xL),map.y(m*xL)); ctx.lineTo(map.x(xR),map.y(m*xR)); ctx.stroke();
+    });
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    function branch(sign,color){
+      ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.lineJoin='round';
+      for(var q=-1.2;q<=1.2001;q+=0.04){
+        var px=map.x(sign*info.a*Math.cosh(q)), py=map.y(info.b*Math.sinh(q));
+        if(q===-1.2) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+    branch(1,C.hyperbola);
+    branch(-1,C.hyperbolaRef);
+    var ppx=map.x(info.px), ppy=map.y(info.py), f1px=map.x(info.f1x), f2px=map.x(info.f2x), oy=map.y(0);
+    ctx.lineWidth=1.8; ctx.strokeStyle=C.tangent;
+    ctx.beginPath(); ctx.moveTo(ppx,ppy); ctx.lineTo(f1px,oy); ctx.stroke();
+    ctx.strokeStyle=C.projection;
+    ctx.beginPath(); ctx.moveTo(ppx,ppy); ctx.lineTo(f2px,oy); ctx.stroke();
+    function dot(x,y,r,color){
+      ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(x,y,r+2.2,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    dot(f1px,oy,4.2,C.foci); dot(f2px,oy,4.2,C.foci);
+    dot(map.x(-info.a),oy,3.2,C.hyperbolaRef); dot(map.x(info.a),oy,3.2,C.hyperbola);
+    dot(ppx,ppy,5.2,C.feature);
+    softLabel(ctx,'F₁',f1px,oy+18,C.foci,'center');
+    softLabel(ctx,'F₂',f2px,oy+18,C.foci,'center');
+    softLabel(ctx,'A₁',map.x(-info.a),oy-16,C.hyperbolaRef,'center');
+    softLabel(ctx,'A₂',map.x(info.a),oy-16,C.hyperbola,'center');
+    softLabel(ctx,'P',ppx+14,ppy-10,C.feature,'left');
+    softLabel(ctx,'|PF₁| = '+N.fmt(info.r1,2),(ppx+f1px)/2,(ppy+oy)/2-10,C.tangent,'center');
+    softLabel(ctx,'|PF₂| = '+N.fmt(info.r2,2),(ppx+f2px)/2+8,(ppy+oy)/2+12,C.projection,'left');
+    softLabel(ctx,'|PF₁| − |PF₂| = 2a = '+N.fmt(info.diff,2),44,20,C.feature,'left');
+    softLabel(ctx,'2a = '+N.fmt(2*info.a,2)+' < 2c = '+N.fmt(2*info.c,2),w-44,20,C.muted,'right');
+    ctx.restore();
+  });
+  syncHyperUI();
+}
+function syncHyperUI(){
+  var p=P.hyper, info=hyperInfo(p);
+  if($('hyperA')) $('hyperA').value=info.a;
+  if($('hyperB')) $('hyperB').value=info.b;
+  if($('hyperT')) $('hyperT').value=info.t;
+  if($('hyperALbl')) $('hyperALbl').textContent=N.fmt(info.a,1);
+  if($('hyperBLbl')) $('hyperBLbl').textContent=N.fmt(info.b,1);
+  if($('hyperTLbl')) $('hyperTLbl').textContent=N.fmt(info.t,2);
+  if($('hyperPill')) $('hyperPill').textContent='标准方程 x²/a² − y²/b² = 1';
+  if($('hyperAMetric')) $('hyperAMetric').textContent=N.fmt(info.a,2);
+  if($('hyperCMetric')) $('hyperCMetric').textContent=N.fmt(info.c,2);
+  if($('hyperEMetric')) $('hyperEMetric').textContent=N.fmt(info.e,3);
+  if($('hyperDiffMetric')) $('hyperDiffMetric').textContent=N.fmt(info.diff,2);
+  if($('hyperEq')) $('hyperEq').textContent='x²/'+N.fmt(info.a*info.a,2)+' − y²/'+N.fmt(info.b*info.b,2)+' = 1';
+  if($('hyperCF')) $('hyperCF').textContent='c = √(a² + b²) = √('+N.fmt(info.a*info.a,2)+' + '+N.fmt(info.b*info.b,2)+') = '+N.fmt(info.c,2);
+  if($('hyperEF')) $('hyperEF').textContent='e = c/a = '+N.fmt(info.c,2)+'/'+N.fmt(info.a,2)+' = '+N.fmt(info.e,3)+' > 1';
+  if($('hyperAsym')) $('hyperAsym').textContent='渐近线：y = ±(b/a)x = ±'+N.fmt(info.slope,3)+'x';
+  if($('hyperDef')) $('hyperDef').textContent='||PF₁| − |PF₂|| = 2a = '+N.fmt(2*info.a,2)+'；当前 |PF₁| = '+N.fmt(info.r1,2)+'，|PF₂| = '+N.fmt(info.r2,2)+'，差 = '+N.fmt(info.diff,2);
+}
+function hyperCsvLines(){
+  var p=P.hyper, info=hyperInfo(p), lines=['项目,数值'];
+  lines.push('实半轴 a,'+N.fmt(info.a,2)); lines.push('虚半轴 b,'+N.fmt(info.b,2)); lines.push('半焦距 c,'+N.fmt(info.c,2)); lines.push('离心率 e,'+N.fmt(info.e,3)); lines.push('渐近线斜率 ±b/a,'+N.fmt(info.slope,3));
+  lines.push('点 P 参数 t,'+N.fmt(info.t,2)); lines.push('点 P,('+N.fmt(info.px,2)+'，'+N.fmt(info.py,2)+')'); lines.push('|PF₁|,'+N.fmt(info.r1,2)); lines.push('|PF₂|,'+N.fmt(info.r2,2)); lines.push('|PF₁| − |PF₂|,'+N.fmt(info.diff,2)); lines.push('2a,'+N.fmt(2*info.a,2));
+  return lines;
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -871,6 +1065,8 @@ function drawModule(key){
   else if(key==='deriv') drawDeriv();
   else if(key==='prob') drawProb();
   else if(key==='solid') drawSolid();
+  else if(key==='stats') drawStats();
+  else if(key==='hyper') drawHyper();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -881,6 +1077,8 @@ function syncUI(key){
   if(key==='deriv'||!key) syncDerivUI();
   if(key==='prob'||!key) syncProbUI();
   if(key==='solid'||!key) syncSolidUI();
+  if(key==='stats'||!key) syncStatsUI();
+  if(key==='hyper'||!key) syncHyperUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -934,20 +1132,43 @@ function setParams(key,patch){
       if(k==='a') p.a=clamp(Math.round(v*2)/2,1,6);
       if(k==='theta') p.theta=((Math.round(v)%360)+360)%360;
       if(k==='phi') p.phi=clamp(Math.round(v),5,70);
+    }else if(key==='stats'){
+      if(k==='binWidth') p.binWidth=v>=7.5?10:5;
+      if(k==='q') p.q=clamp(Math.round(v),25,95);
+      if(k==='sel') p.sel=clamp(Math.round(v),0,Math.round(50/p.binWidth)-1);
+    }else if(key==='hyper'){
+      if(k==='a') p.a=clamp(Math.round(v*2)/2,2,6);
+      if(k==='b') p.b=clamp(Math.round(v*2)/2,1,6);
+      if(k==='t') p.t=clamp(Math.round(v*20)/20,-1.2,1.2);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
   if(key==='deriv'&&Math.abs(p.a)<0.2) p.a=p.a<0?-0.2:0.2;
   if(key==='prob') p.k=clamp(Math.round(p.k),0,p.n);
   if(key==='solid'){ p.theta=((Math.round(p.theta)%360)+360)%360; p.phi=clamp(Math.round(p.phi),5,70); p.a=clamp(Math.round(p.a*2)/2,1,6); }
+  if(key==='stats'){
+    p.binWidth=p.binWidth>=7.5?10:5; p.q=clamp(Math.round(p.q),25,95);
+    p.sel=clamp(Math.round(p.sel),0,Math.round(50/p.binWidth)-1);
+    if(('binWidth' in src)&&!('sel' in src)) p.sel=statsInfo(p).modeBin;
+  }
+  if(key==='hyper'){ p.a=clamp(Math.round(p.a*2)/2,2,6); p.b=clamp(Math.round(p.b*2)/2,1,6); p.t=clamp(Math.round(p.t*20)/20,-1.2,1.2); }
   syncUI(key);
   drawModule(key);
   return JSON.parse(JSON.stringify(p));
 }
 function getParams(key){ return JSON.parse(JSON.stringify(P[key])); }
 function stopAnim(){
-  if(state.anim&&state.anim.raf){ cancelAnimationFrame(state.anim.raf); }
+  var prev=state.anim;
+  if(prev&&prev.raf){ cancelAnimationFrame(prev.raf); }
   state.anim=null;
+  if(prev&&prev.key==='stats'){
+    P.stats.q=clamp(Math.round(P.stats.q),25,95);
+    syncStatsUI(); drawStats();
+  }
+  if(prev&&prev.key==='hyper'){
+    P.hyper.t=clamp(Math.round(P.hyper.t*20)/20,-1.2,1.2);
+    syncHyperUI(); drawHyper();
+  }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
 function startAnim(key,target,dur){
@@ -974,6 +1195,8 @@ function startAnim(key,target,dur){
       if(key==='deriv'){ ['a','b','c','x0'].forEach(function(k){ P.deriv[k]=Math.round(P.deriv[k]*10)/10; }); if(Math.abs(P.deriv.a)<0.2) P.deriv.a=P.deriv.a<0?-0.2:0.2; P.deriv.x0=clamp(P.deriv.x0,-3,3); }
       if(key==='prob'){ P.prob.p=clamp(Math.round(P.prob.p*20)/20,0.05,0.95); P.prob.k=clamp(Math.round(P.prob.k),0,P.prob.n); }
       if(key==='solid'){ P.solid.theta=((Math.round(P.solid.theta)%360)+360)%360; P.solid.phi=clamp(Math.round(P.solid.phi),5,70); }
+      if(key==='stats'){ P.stats.q=clamp(Math.round(P.stats.q),25,95); }
+      if(key==='hyper'){ P.hyper.a=Math.round(P.hyper.a*2)/2; P.hyper.b=Math.round(P.hyper.b*2)/2; P.hyper.t=clamp(Math.round(P.hyper.t*20)/20,-1.2,1.2); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -1005,6 +1228,10 @@ function demo(key){
     startAnim('prob',{p:P.prob.p<=0.5?0.85:0.15},3200);
   }else if(key==='solid'){
     startAnim('solid',{theta:P.solid.theta+360},5200);
+  }else if(key==='stats'){
+    startAnim('stats',{q:Math.abs(P.stats.q-62)<1?88:62},3200);
+  }else if(key==='hyper'){
+    startAnim('hyper',{t:P.hyper.t>=0?-1:1},3600);
   }
   return true;
 }
@@ -1067,9 +1294,15 @@ function csvCurrent(){
   }else if(k==='prob'){
     name='数学演示-二项分布与概率.csv';
     lines=probCsvLines();
-  }else{
+  }else if(k==='solid'){
     name='数学演示-立体几何与2.5D投影.csv';
     lines=solidCsvLines();
+  }else if(k==='stats'){
+    name='数学演示-频率分布直方图与数字特征.csv';
+    lines=statsCsvLines();
+  }else{
+    name='数学演示-双曲线与渐近线.csv';
+    lines=hyperCsvLines();
   }
   if(T.downloadCsv) T.downloadCsv(name,lines);
   setMsg('已导出 CSV：'+name);
@@ -1105,8 +1338,16 @@ function summaryCurrent(){
     var pb=probInfo(P.prob);
     return 'X ~ B('+pb.n+', '+N.fmt(pb.p,2)+')；P(X = '+pb.k+') = '+N.fmt(pb.pk,4)+'；E(X) = '+N.fmt(pb.mean,2)+'，D(X) = '+N.fmt(pb.variance,2)+'，σ = '+N.fmt(pb.sigma,3)+'；最可能取值：'+pb.modeText;
   }
-  var sd=solidInfo(P.solid);
-  return '棱长 a = '+N.fmt(sd.a,1)+'；底面对角线 AC = '+N.fmt(sd.ac,2)+'，体对角线 AC₁ = '+N.fmt(sd.diag,2)+'；AC₁ 与底面 ABCD 所成角 θ ≈ '+N.fmt(sd.angleDeg,2)+'°；V = '+N.fmt(sd.vol,2)+'，S = '+N.fmt(sd.surf,2)+'；投影 θ = '+N.fmt(sd.theta,0)+'°，φ = '+N.fmt(sd.phi,0)+'°';
+  if(k==='solid'){
+    var sd=solidInfo(P.solid);
+    return '棱长 a = '+N.fmt(sd.a,1)+'；底面对角线 AC = '+N.fmt(sd.ac,2)+'，体对角线 AC₁ = '+N.fmt(sd.diag,2)+'；AC₁ 与底面 ABCD 所成角 θ ≈ '+N.fmt(sd.angleDeg,2)+'°；V = '+N.fmt(sd.vol,2)+'，S = '+N.fmt(sd.surf,2)+'；投影 θ = '+N.fmt(sd.theta,0)+'°，φ = '+N.fmt(sd.phi,0)+'°';
+  }
+  if(k==='stats'){
+    var st=statsInfo(P.stats);
+    return 'n = '+st.n+'，组距 = '+st.binWidth+'；x̄ = '+N.fmt(st.mean,2)+'，中位数 = '+N.fmt(st.median,2)+'，s = '+N.fmt(st.std,3)+'；P'+st.q+' = '+N.fmt(st.pct,2)+'；当前组 ['+st.cur.lo+', '+st.cur.hi+st.cur.suffix+'：频数 '+st.cur.count+'，频率 '+N.fmt(st.cur.freq,3)+'，频率/组距 = '+N.fmt(st.cur.density,4);
+  }
+  var hp=hyperInfo(P.hyper);
+  return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
 }
 function saveCurrent(){
   var k=state.key;
@@ -1155,6 +1396,10 @@ function bindModuleEvents(){
   bindRange('solidA',function(v){ setParams('solid',{a:v}); setMsg(''); });
   bindRange('solidTheta',function(v){ setParams('solid',{theta:v}); setMsg(''); });
   bindRange('solidPhi',function(v){ setParams('solid',{phi:v}); setMsg(''); });
+  bindRange('statsQ',function(v){ setParams('stats',{q:v}); setMsg(''); });
+  bindRange('hyperA',function(v){ setParams('hyper',{a:v}); setMsg(''); });
+  bindRange('hyperB',function(v){ setParams('hyper',{b:v}); setMsg(''); });
+  bindRange('hyperT',function(v){ setParams('hyper',{t:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -1164,6 +1409,9 @@ function bindModuleEvents(){
   $$('.math-preset-deriv').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('deriv',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-prob').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('prob',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-solid').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('solid',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-stats').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-hyper').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('hyper',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-stats-bin').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',{binWidth:Number(btn.dataset.width)}); setMsg(''); }); });
   var tcv=$('mathTrigCanvas');
   if(tcv){
     var dragging=false;
@@ -1267,6 +1515,37 @@ function bindModuleEvents(){
     solcv.addEventListener('pointerup',function(){ sdrag=null; });
     solcv.addEventListener('pointercancel',function(){ sdrag=null; });
   }
+  var stcv=$('mathStatsCanvas');
+  if(stcv){
+    stcv.addEventListener('pointerdown',function(ev){
+      var g=state.statsGeom; if(!g) return;
+      var r=stcv.getBoundingClientRect(), x=ev.clientX-r.left;
+      var wx=g.map.xr[0]+(x-g.pad)/(r.width-2*g.pad)*(g.map.xr[1]-g.map.xr[0]);
+      setParams('stats',{sel:clamp(Math.floor((wx-50)/g.binWidth),0,g.binCount-1)});
+      setMsg('');
+    });
+  }
+  var hcv=$('mathHyperCanvas');
+  if(hcv){
+    var hdrag=false;
+    function setHyperPointer(ev){
+      var g=state.hyperGeom; if(!g) return;
+      var r=hcv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+      var wx=(x-g.w/2)/g.map.s, wy=(g.h/2-y)/g.map.s, info=hyperInfo(P.hyper);
+      var tx=clamp(Math.abs(wx)/info.a,1,Math.cosh(1.2));
+      var tt=Math.acosh(tx)*(wy<0?-1:1);
+      setParams('hyper',{t:tt}); setMsg('');
+    }
+    hcv.addEventListener('pointerdown',function(ev){
+      var r=hcv.getBoundingClientRect(), x=ev.clientX-r.left;
+      if(x<r.width*0.5) return;
+      hdrag=true; try{hcv.setPointerCapture(ev.pointerId);}catch(e){}
+      setHyperPointer(ev);
+    });
+    hcv.addEventListener('pointermove',function(ev){ if(hdrag) setHyperPointer(ev); });
+    hcv.addEventListener('pointerup',function(){ hdrag=false; });
+    hcv.addEventListener('pointercancel',function(){ hdrag=false; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -1280,7 +1559,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.2.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.3.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();
