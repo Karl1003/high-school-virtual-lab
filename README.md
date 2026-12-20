@@ -420,7 +420,7 @@
 - **双曲线与渐近线** `#hyper`：标准方程 `x²/a² − y²/b² = 1`，a（2–6）/ b（1–6）/ t（−1.2–1.2）；等比例坐标显示蓝色右支、浅蓝左支、浅蓝特征矩形、橙色虚线渐近线 `y = ±(b/a)x`、焦点 F₁ / F₂、顶点 A₁ / A₂、动点 P 与绿 / 紫焦半径；默认 a = 4、b = 3、t = 0.9 得 c = 5.00、e = 1.250、|PF₁| = 11.17、|PF₂| = 3.17、差 = 8.00 = 2a；画布右半区拖动 P 沿右支移动，自动演示往复并可暂停回整；CSV 与记录本。
 - **LabSci 2.4.0**：`math` 色板新增 `hist / histHi / statMean / statMedian / statPct / hyperbola / hyperbolaRef / asymptote`；`drawAxes` 支持独立读数刻度步长，双曲线在 390px 窄屏保留网格密度同时把刻度标签步进到 5，统计横轴标题移到右端下方不再压柱。
 - **全站与元数据**：数学页 10 标签 / 10 模块，总台 KPI 与命令面板同步，实验目录新增 `#stats` / `#hyper` 直达；`plugin.json` 2.12.0 / capabilities 194 / `hashRoutes` 10 条 / `labMath` 2.3.0 / `contentLayer.version` 2.4.0；`mathModules = 10`。
-- **验证**：`test-v2120.mjs` 源码与 dist 各 18/18 PASS、`errors = 0`；旧测试按 2.12.0 口径同步后校验 `test-v2110` 18/18 PASS；dist 55 文件 1,665,148 B、`missing refs: none`。
+- **验证**：`test-v2120.mjs` 源码与 dist 各 18/18 PASS、`errors = 0`；旧测试按 2.12.0 口径同步后校验 `test-v2110` 18/18 PASS；dist 55 文件 1,796,448 B、`missing refs: none`。
 - 详细说明见 [`docs/数学统计与双曲线层-v2.12.0.md`](docs/数学统计与双曲线层-v2.12.0.md)。
 
 ![数学演示 · 频率分布直方图与数字特征（冷光核外壳 + 固定纸版）](docs/screenshots/v2120-stats-coldlight.png)
