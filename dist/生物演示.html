@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>生物实验室 · 显微镜、质壁分离、细胞呼吸与色素提取</title>
+<title>生物演示 · 显微镜、质壁分离、细胞呼吸与色素提取</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="bio-microscope.css">
@@ -18,13 +18,14 @@
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand"><i></i><span>高中虚拟实验室</span></div>
-    <nav class="tabs" aria-label="实验室导航">
-      <a class="tab" href="实验室总台.html">总台</a>
-      <a class="tab" href="物理实验室.html">物理实验室</a>
-      <a class="tab" href="化学实验室.html">化学实验室</a>
-      <a class="tab on" href="生物实验室.html">生物实验室</a>
-      <a class="tab" href="模型工具.html">模型</a>
+    <div class="brand"><i></i><span>高中虚拟演示</span></div>
+    <nav class="tabs" aria-label="演示导航">
+      <a class="tab" href="演示总台.html">总台</a>
+      <a class="tab" href="分步演示.html">分步演示</a>
+      <a class="tab" href="物理演示.html">物理演示</a>
+      <a class="tab" href="化学演示.html">化学演示</a>
+      <a class="tab on" href="生物演示.html">生物演示</a>
+      <a class="tab" href="模型演示.html">模型</a>
       <a class="tab" href="实验目录.html">实验目录</a>
     </nav>
     <span class="spacer"></span>
@@ -35,9 +36,9 @@
 <section class="view on" id="view-bio">
   <div class="page-head">
     <div>
-      <div class="kicker">生物实验室 · 分子与细胞 · 显微观察与探究实验</div>
-      <h1>生物实验台</h1>
-      <p class="sub">四个生物交互实验台：<b>高倍显微镜</b>（对光 → 放片 → 低倍调焦 → 移像 → 高倍镜 → 细准焦 → 记录）、<b>探究植物细胞的吸水和失水（质壁分离与复原）</b>、<b>探究酵母菌细胞呼吸的方式</b>（有氧/无氧对照、石灰水 CO₂ 检测与酸性重铬酸钾酒精检测的连续动画）以及<b>绿叶中色素的提取和分离</b>（研磨 → 过滤 → 画线 → 纸层析四条色素带连续分开）。</p>
+      <div class="kicker">生物演示 · 分子与细胞 · 显微观察与探究实验</div>
+      <h1>生物演示</h1>
+      <p class="sub">四个生物交互演示：<b>高倍显微镜</b>（对光 → 放片 → 低倍调焦 → 移像 → 高倍镜 → 细准焦 → 记录）、<b>探究植物细胞的吸水和失水（质壁分离与复原）</b>、<b>探究酵母菌细胞呼吸的方式</b>（有氧/无氧对照、石灰水 CO₂ 检测与酸性重铬酸钾酒精检测的连续动画）以及<b>绿叶中色素的提取和分离</b>（研磨 → 过滤 → 画线 → 纸层析四条色素带连续分开）。</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
       <div class="subtabs" role="tablist" aria-label="生物实验切换">
@@ -466,7 +467,7 @@
   <div class="card-head"><h2 style="margin:0">实验记录本</h2><button class="btn small" id="nbClose">关闭</button></div>
   <p class="note" style="margin-top:0">记录保存在本机浏览器；可导出 CSV，不自动写入工作台台账。</p>
   <div class="table-wrap" style="max-height:280px">
-    <table><thead><tr><th>时间</th><th>实验室</th><th>实验</th><th>记录摘要</th></tr></thead><tbody id="nbList"><tr><td colspan="4" class="note">还没有保存的实验记录</td></tr></tbody></table>
+    <table><thead><tr><th>时间</th><th>模块</th><th>实验</th><th>记录摘要</th></tr></thead><tbody id="nbList"><tr><td colspan="4" class="note">还没有保存的实验记录</td></tr></tbody></table>
   </div>
   <div class="row" style="margin-top:10px"><button class="btn small" id="nbExport">导出记录本 CSV</button><button class="btn small" id="nbClear">清空记录本</button></div>
 </aside>

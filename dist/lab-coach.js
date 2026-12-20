@@ -48,7 +48,7 @@
       ]
     },
     'chem:bench':{
-      name:'溶液台 · 混合与现象', custom:'bench', host:'#benchArt',
+      name:'溶液混合演示 · 混合与现象', custom:'bench', host:'#benchArt',
       hots:[
         {x:47,y:54,title:'烧杯与溶液',text:'烧杯用于配制、加热、混合液体，加热时需垫陶土网。加入液体后观察颜色、沉淀、气泡、温度变化——现象是推断反应的证据。',tags:['烧杯','现象证据']},
         {x:38,y:64,side:'right',title:'液面与体积',text:'本台为定性演示：体积只用于计算浓度趋势，不计算限量与产率。真实实验中量取液体用量筒，平视凹液面最低处（仰视读数偏小、俯视读数偏大）。',tags:['量筒读数','定性实验']},
@@ -92,7 +92,7 @@
       ]
     },
     'chem:limit':{
-      name:'限量反应台 · 过量与剩余计算', custom:'limit', host:'#limitArt',
+      name:'限量反应演示 · 过量与剩余计算', custom:'limit', host:'#limitArt',
       hots:[
         {x:16,y:52,side:'right',title:'电子天平 · 投料称量',text:'投料总质量 = Σ n·M（m = n × 摩尔质量）。反应前后元素种类、原子个数不变，总质量守恒；但生成物质量要用限量反应物来算，不能拿过量物的量直接算。',tags:['摩尔质量','质量守恒']},
         {x:32,y:56,side:'left',title:'烧杯 · 反应容器与现象',text:'溶液中的置换/复分解反应：看气泡、沉淀、颜色变化。铁与 CuSO₄ 溶液反应，蓝色变浅绿并析出红色 Cu；Na₂CO₃ 与盐酸产生 CO₂ 气泡；Al 与盐酸产生 H₂。',tags:['实验现象','限量反应物']},
@@ -139,7 +139,7 @@
   };
 
   var CUSTOM={
-    bench:{title:'溶液台：混合与现象',book:'化学 · 必修第一册',ch:'离子反应与典型反应',type:'交互实验',rtype:'复分解反应 / 中和反应'},
+    bench:{title:'溶液混合演示：混合与现象',book:'化学 · 必修第一册',ch:'离子反应与典型反应',type:'交互实验',rtype:'复分解反应 / 中和反应'},
     co2:{title:'实验室制取 CO₂',book:'化学 · 必修第一册',ch:'常见气体的实验室制法',type:'交互实验',rtype:'复分解反应'},
     balance:{title:'化学方程式的配平 · 天平法',book:'化学 · 全高中',ch:'质量守恒定律与化学方程式',type:'交互工具',rtype:'化学方程式配平（质量守恒）'},
     microscope:{title:'用高倍显微镜观察多种细胞',book:'生物 · 必修1 分子与细胞',ch:'细胞是生命活动的基本单位 · 显微观察',type:'探究·实践',rtype:'显微观察（生物实验）'},
@@ -584,7 +584,7 @@
       }
     }
 
-    if(data.rx && (examTab==='formula' || examTab==='essence')) body+='<div class="exam-block"><a class="btn small" href="模型工具.html#reaction-'+data.rx+'">看反应微观演示 →</a></div>';
+    if(data.rx && (examTab==='formula' || examTab==='essence')) body+='<div class="exam-block"><a class="btn small" href="模型演示.html#reaction-'+data.rx+'">看反应微观演示 →</a></div>';
     if(data.safety && examTab==='essence') body+='<div class="exam-block"><h3>安全提示</h3><p>'+esc(data.safety)+'</p></div>';
     q('#examBody').innerHTML=body;
     if(examTab==='steps' && PROCEDURES[key] && PROCEDURES[key].steps){
@@ -1051,7 +1051,7 @@
     'phy:incline':{t:'打点计时器纸带放大',sel:'#phyTape',cap:function(){return (tx('#phyTapeInfo')||'纸带')+' · 舍去开头密集点，每 5 个时间间隔取 1 个计数点（中间隔 4 个点，T=0.1 s）；毫米刻度尺一次读数再作差，cm 换成 m。';}},
     'phy:projectile':{t:'平抛轨迹与测量卷尺放大',sel:'#projCanvas',cap:function(){return 'v₀ '+(tx('#projV0'))+' · h '+(tx('#projH'))+' · t '+(tx('#projT'))+' · x '+(tx('#projX'))+'；频闪点间隔 0.1 s，可对照速度分解与上次轨迹虚线。';}},
     'phy:circuit':{t:'电路实验板细节放大',sel:'#circCanvas',cap:function(){return '干路电流 I = '+(tx('#circI'))+' · 电压表 U = '+(tx('#circV'))+' · 总电阻 '+(tx('#circR'))+' · '+(tx('#circModeMetric'))+'；读数前确认电路通路、量程与电压表测量对象。';}},
-    'chem:bench':{t:'溶液台烧杯与量筒细节放大',sel:'#benchArt',cap:function(){return '烧杯内液体 '+(tx('#benchVol'))+' · 量筒量取 '+(tx('#benchCylText'))+' · 温度 '+(tx('#benchTemp'))+' · '+(tx('#benchLook'))+'；量筒平视凹液面最低处，仰视读数偏小、俯视读数偏大；双击或按 Z 打开量筒读数放大示意。';}},
+    'chem:bench':{t:'溶液混合演示烧杯与量筒细节放大',sel:'#benchArt',cap:function(){return '烧杯内液体 '+(tx('#benchVol'))+' · 量筒量取 '+(tx('#benchCylText'))+' · 温度 '+(tx('#benchTemp'))+' · '+(tx('#benchLook'))+'；量筒平视凹液面最低处，仰视读数偏小、俯视读数偏大；双击或按 Z 打开量筒读数放大示意。';}},
     'chem:co2':{t:'CO₂ 制取装置细节放大',sel:'#chemArt',cap:function(){return '状态：'+(tx('#chemState')||'未开始')+'。先检查气密性，再装药品；长颈漏斗下端必须液封，导管口刚过橡皮塞即可。';}},
     'chem:prep':{t:'容量瓶与定容细节放大',sel:'#prepArt',cap:function(){return (tx('#prepMsg')||'配制溶液')+' · 定容时视线与凹液面最低处相平；玻璃棒紧靠刻度线以下引流。';}},
     'chem:balance':{t:'配平天平细节放大',sel:'#balCanvas',cap:function(){return '左盘 '+(tx('#balMassL'))+' · 右盘 '+(tx('#balMassR'))+' · '+(tx('#balConserve'))+'；指针居中表示两边质量相等，先配平再改系数。';}},

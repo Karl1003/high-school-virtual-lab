@@ -1,6 +1,6 @@
 ---
 name: lab-interactive-builder
-description: 把高中物理/化学/生物实验做成可交互的虚拟实验台：先逆向专业模拟软件提炼交互模式，再按“真实场景 + 器材热区 + 术语括号注 + 考点速查 + 自动演示 + 闭环测试”落地。用于新增/改造实验室页面、实验台、模型工具或将其打包为开源插件时。
+description: 把高中物理/化学/生物实验做成可交互的虚拟演示：先逆向专业模拟软件提炼交互模式，再按“真实场景 + 器材热区 + 术语括号注 + 考点速查 + 自动演示 + 全量分步演示 + 闭环测试”落地。用于新增/改造演示页面、交互实验台、模型或将其打包为开源插件时。
 ---
 
 # 虚拟实验台构建 Skill（lab-interactive-builder）
@@ -87,12 +87,14 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 | `实验室原型/chem-limit.js` + `chem-limit.css` | 限量反应台（4 组反应、n/系数 判限量、反应前后粒子、质量守恒校验、数据表/CSV/记录本） |
 | `实验室原型/model-builder.js` + `model-builder.css` | 拼分子工坊（原子托盘/10 目标/联动三维模型） |
 | `实验室原型/lab-scope.js` | 细胞显微视野独立模块：`window.LabScope`（三细胞 × `schema/light/tem` 信息、绘制、命中与缩放平移），零依赖、无注释 |
-| `实验室原型/bio-microscope.js` + `bio-microscope.css` + `生物实验室.html` | 高倍显微镜实验台（对光/放片/低倍调焦/移像/高倍镜/细调/记录、细胞计数换算） |
+| `实验室原型/bio-microscope.js` + `bio-microscope.css` + `生物演示.html` | 高倍显微镜实验台（对光/放片/低倍调焦/移像/高倍镜/细调/记录、细胞计数换算） |
 | `实验室原型/bio-plasmolysis.js` + `bio-plasmolysis.css` | 质壁分离与复原独立模块：`window.BioPlasmolysis`（多细胞组织场、连续渗透动画、0.3/0.5 g/mL 蔗糖对照、`draw/reset/demo/onShow/state`），零依赖、无注释 |
 | `实验室原型/bio-respiration.js` + `bio-respiration.css` | 探究酵母菌细胞呼吸的方式独立模块：`window.BioRespiration`（有氧/无氧双装置、连续浑浊度、酸性重铬酸钾橙色→灰绿色、暂停/日志/CSV、`draw/reset/demo/onShow/state`），零依赖、无注释 |
 | `实验室原型/bio-pigments.js` + `bio-pigments.css` | 绿叶中色素的提取和分离独立模块：`window.BioPigments`（试剂选择、研磨/过滤/画线/纸层析连续分离、四条色素带、缺 SiO₂/CaCO₃ 异常对照、`draw/reset/demo/onShow/state`），零依赖、无注释 |
 | `实验室原型/bio-tabs.js` | 生物四页签协调模块：`window.BioTabs`（`set/active/ids`、显示与 aria、页头实验卡链接、`hashchange`、派发 `bio-tab-change`），零依赖、无注释 |
 | `E:\Projects\rea\test-v240.mjs` | 呼吸/色素两个实验台全链路验证（连续动画、暂停冻结、异常对照、教练、深链、目录、390px） |
+| `实验室原型/分步演示.html` + `demo-stage.js` + `demo-player.js` + `demo-player.css` | 全量分步演示：100 实验映射 54 个参数化 Canvas 场景，播放器连续动画、步骤同步、记录本、深链与双基底；`window.DemoStage` / `window.DemoPlayer`，零注释 |
+| `E:\Projects\rea\test-v250.mjs` | 分步演示与全量改名回归（100 场景绘制、100 实验相位动态、连续帧变化、深链、筛选、390px、零注释） |
 | `实验室原型/experiments-data.js` | 100 个全高中实验卡数据（`window.LAB_CATALOG`） |
 | `实验室原型/实验目录.html` + `catalog.js` | 目录、筛选、实验卡抽屉、器材药品库 |
 | `E:\Projects\rea\build-catalog.mjs` | 教材实验 + 旧 43 卡 → 生成 `experiments-data.js` |
@@ -139,3 +141,5 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟实验�
 
 - **质壁分离与复原（v2.3.0）**：生物实验台新增子页签 `#bio-plasmolysis`（与 `#bio-microscope` 并列，`.subtabs[data-bio]`，hash `#plasmolysis`），组织场、连续动画、指标与记录本/CSV 全部收在独立 `bio-plasmolysis.js`（`window.BioPlasmolysis`：`draw / reset / demo / onShow / state`）与 `bio-plasmolysis.css`，不得把绘制塞进 `lab-coach.js` 或 `lab-app.js`；规范实验名为“探究植物细胞的吸水和失水”，材料固定紫色洋葱鳞片叶外表皮，不得写成“洋葱上表皮细胞”或内表皮；标准 0.3 g/mL 蔗糖失水（5.0 s）→ 清水复原（4.6 s），0.5 g/mL 高浓度对照（3.4 s）致细胞死亡且清水不能复原（3.2 s 仅记录）；动画必须由 rAF 连续推进 `p`（液泡相对体积 `round((1-0.42p)(1-0.46p)*100)`，p=1 时 31%），不能逐帧换图；原生质层 = 细胞膜 + 液泡膜 + 两层膜之间的细胞质，细胞壁全透性且基本不变，分离间隙充满蔗糖溶液；暂停需冻结进度与画布；页签切换时 `activeKey()` / `resetActive()` / `demoActive()` 与 `LENS_DEF` 需支持新键；接入时同步 `LABS['bio:plasmolysis']` 4 热区、`PROCEDURES` 6 步、`PREDICT` 4 选项、`TERMS` 7 条、`LabInfo` 第 12 键、`MODULE_DEFS`（18→19）、`catalog.js` visualHref/infoKey、SW-08 实验卡、`pack.mjs` 白名单、`build-manifest.mjs`、`plugin.json`（2.3.0、capabilities 134、hashRoutes `#plasmolysis`）；测试以 `test-v230.mjs` 源码 + dist 各 20 项为准，并同步 `test-v210`（19 模块 / 12 交互台）、`test-v1100`（12 实验）、`test-usability-v110`（12 预测）。
 - **呼吸与色素提取实验台（v2.4.0）**：生物页四个子页签由 `bio-tabs.js` 统一协调，禁止各实验脚本各自绑定 subtab 点击或 hash；`BioTabs.set()` 切换面板与 `aria-selected`、调用 `onShow()`、同步 `#bioCardLink`、派发 `bio-tab-change`（`lab-v2.js` 用它同步 `#v2InfoTitle`，`lab-coach.js` 用 `refresh()`）。`bio-respiration.js` 必须 rAF 连续推进（有氧 5.0 s、无氧 6.2 s、酒精检测 1.6 s），有氧最终浑浊度 100%、无氧 56%，不得用逐帧换图；无氧酒精检测由橙色连续渐变到灰绿色；`demo()` 中无氧检测计时必须晚于无氧反应完成（`testN` 6920 ms，反应在 ~6660 ms 完成），否则测试会提前返回而永不检测。`bio-pigments.js` 必须 rAF 连续推进研磨 1.6 s / 过滤 1.5 s / 层析 6.0 s，四条色素带按 Rf 0.88 / 0.62 / 0.45 / 0.32 从细线连续分开，层析液不能没过滤液细线；缺 SiO₂ 质量 62%、缺 CaCO₃ 质量 60% 且叶绿素带明显变浅；无水乙醇为研磨前置，滤液细线至少 2 次才能层析。两个实验台接入时须同步 `LABS` 热区/`PROCEDURES` 6 步/`PREDICT` 4 选项/`TERMS`/`LENS_DEF`/`resetActive`/`demoActive`、`LabInfo` 两个键（全站 14）、`MODULE_DEFS`（19→22）、`catalog.js`、SW-10/SW-11 实验卡、`pack.mjs` 白名单、`build-manifest.mjs`、`plugin.json`（2.4.0、capabilities 145、hashRoutes `#respiration` `#pigments`）；测试以 `test-v240.mjs` 源码 + dist 各 41 项为准，并同步 `test-v210`（22 模块 / 14 交互台）、`test-v1100`（14 实验）、`test-usability-v110`（14 预测）、`test-catalog-v095`（考点 352）。
+
+- **全量分步演示与“演示”口径（v2.5.0）**：全站对外统一称“演示”，页面统一为 `演示总台 / 分步演示 / 实验目录 / 物理演示 / 化学演示 / 生物演示 / 模型演示`，旧命名文件与运行态旧文案退场；`demo-stage.js` 只负责 `SCENES`（54 个参数化 Canvas 场景）+ `MAP`（100 实验映射）+ `window.DemoStage.draw/sceneOf/mapping/palette`，不得把播放器状态塞进场景；`demo-player.js` 负责列表、状态机、步骤自动推进、深链、记录本、双基底重绘与 `window.DemoPlayer`，每次绘制必须同时向 `DemoStage.draw` 传入 `phase` 与 `p`（场景用 `ease(e.p)` / `e.time` 驱动位移、生长、高亮、粒子等连续变化，禁止逐帧换图）；所有 100 个实验在相位 8%→92% 之间必须产生可见像素变化且 `DemoStage.lastError` 为空；场景内不得出现未定义全局（strict 模式），新增映射必须同步补 `test-v250.mjs` 场景计数与映射断言；新增演示页面/文件必须进 `pack.mjs` 白名单并由 `build-manifest.mjs` 从 `demo-stage.js` 派生 `counts.demo`（labs/scenes/exclusive）；`plugin.json` 同步版本、`pages`、`hashRoutes`、`labDemo` 元数据与能力计数；验收以 `test-v250.mjs` 源码 + dist 各 35 项为准，并复跑 `test-v240/v230/v220/v210/v200/v190/v1100`。

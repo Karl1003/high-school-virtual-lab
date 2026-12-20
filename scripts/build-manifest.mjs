@@ -46,12 +46,17 @@ const exp = runWindowScript('experiments-data.js');
 const rx = runWindowScript('reaction-data.js');
 const pt = runWindowScript('periodic-data.js');
 const info = runWindowScript('lab-info.js').LabInfo;
+const stage = runWindowScript('demo-stage.js').DemoStage;
 const models = extractModels();
 
 const labs = exp.LAB_CATALOG.labs;
 const bySubject = {};
 const groups = {};
-for (const l of labs) bySubject[l.s] = (bySubject[l.s] || 0) + 1;
+const demoScenes = new Set();
+for (const l of labs) {
+  bySubject[l.s] = (bySubject[l.s] || 0) + 1;
+  demoScenes.add(stage.sceneOf(l).name);
+}
 for (const m of Object.values(models)) {
   const g = m.group || 'chem';
   groups[g] = (groups[g] || 0) + 1;
@@ -69,7 +74,12 @@ const manifest = {
     models: Object.keys(models).length,
     modelGroups: groups,
     reactions: rx.REACTION_DATA.length,
-    elements: pt.PERIODIC_TABLE.elements.length
+    elements: pt.PERIODIC_TABLE.elements.length,
+    demo: {
+      labs: labs.length,
+      scenes: demoScenes.size,
+      exclusive: labs.filter(l => l.visual).length
+    }
   }
 };
 

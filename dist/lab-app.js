@@ -23,7 +23,14 @@
       var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
       return {w:r.width,h:r.height};
     }
-    window.LabTools={$,$$,downloadCsv,fitCanvas,setFlow};
+    function visualHref(v){
+      if(!v) return '';
+      if(v.type==='model') return '模型演示.html#'+v.key;
+      if(['microscope','plasmolysis','respiration','pigments'].indexOf(v.key)>=0) return '生物演示.html#'+v.key;
+      if(['bench','co2','prep','titration','balance','limit'].indexOf(v.key)>=0) return '化学演示.html#'+v.key;
+      return '物理演示.html#'+v.key;
+    }
+    window.LabTools={$,$$,downloadCsv,fitCanvas,setFlow,visualHref:visualHref};
     var Store=window.LabV2.store;
     var LabNotebook=(function(){
       function read(){ return Store.getList('notebook'); }
@@ -44,7 +51,7 @@
       function clear(){ write([]); render(); }
       function exportCsv(){
         var a=read(); if(!a.length) return false;
-        var lines=['时间,实验室,实验,记录摘要'];
+        var lines=['时间,模块,实验,记录摘要'];
         a.forEach(function(r){ lines.push([r.time,r.lab,r.experiment,r.summary].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',')); });
         downloadCsv('实验记录本.csv', lines); return true;
       }
@@ -99,7 +106,7 @@
       function setHashSilent(h){ try{ history.replaceState(null,'',h||(location.pathname+location.search)); }catch(e){} }
       function readRecent(){ var a=Store.getList('recent'); return Array.isArray(a)?a:[]; }
       function remember(id){ try{ var a=readRecent().filter(function(x){ return x!==id; }); a.unshift(id); Store.setList('recent',a.slice(0,5)); }catch(e){} }
-      function isModelPage(){ return pageFile()==='模型工具.html'; }
+      function isModelPage(){ return pageFile()==='模型演示.html'; }
       function openModule(mode){
         if(isModelPage() && window.ModelLab && window.ModelLab.setMode){
           setHashSilent(mode==='view'?'':'#'+mode);
@@ -107,7 +114,7 @@
           window.scrollTo(0,0);
           return;
         }
-        go('模型工具.html'+(mode==='view'?'':'#'+mode));
+        go('模型演示.html'+(mode==='view'?'':'#'+mode));
       }
       function openExperiment(id){
         if(pageFile()==='实验目录.html' && window.ExpCatalog){
@@ -121,11 +128,12 @@
         items=[]; byId={};
         function add(it){ items.push(it); byId[it.id]=it; }
         var pages=[
-          ['实验室总台.html','实验室总台','总台 · 物理 / 化学 / 生物 / 模型 / 实验目录入口','总台 首页 导航 入口 home'],
-          ['物理实验室.html','物理实验室','斜面小车 · 弹簧形变 · 平抛运动 · 电路欧姆定律','物理 斜面 弹簧 平抛 电路 欧姆定律'],
-          ['化学实验室.html','化学实验室','溶液台 · 配制溶液 · 中和滴定 · 制取 CO₂ · 配平天平 · 限量反应','化学 溶液 配制 滴定 二氧化碳 配平 限量'],
-          ['生物实验室.html','生物实验室','高倍显微镜 · 对光 · 低倍调焦 · 移像居中 · 高倍细调','生物 显微镜 高倍 低倍 对光'],
-          ['模型工具.html','模型工具','分子、晶体、生物结构与 2.5D 电场 · 拼分子 · 反应组合 · 元素周期表','模型 分子 晶体 电场 周期表 拼分子 反应'],
+          ['演示总台.html','演示总台','总台 · 物理 / 化学 / 生物 / 模型 / 实验目录入口','总台 首页 导航 入口 home'],
+          ['分步演示.html','分步演示','100 个高中实验全量分步演示播放器 · 现象 / 原理 / 考点同步','分步演示 播放器 全量 动画 100 实验'],
+          ['物理演示.html','物理演示','斜面小车 · 弹簧形变 · 平抛运动 · 电路欧姆定律','物理 斜面 弹簧 平抛 电路 欧姆定律'],
+          ['化学演示.html','化学演示','溶液混合演示 · 配制溶液 · 中和滴定 · 制取 CO₂ · 配平天平 · 限量反应','化学 溶液 配制 滴定 二氧化碳 配平 限量'],
+          ['生物演示.html','生物演示','高倍显微镜 · 对光 · 低倍调焦 · 移像居中 · 高倍细调','生物 显微镜 高倍 低倍 对光'],
+          ['模型演示.html','模型演示','分子、晶体、生物结构与 2.5D 电场 · 拼分子 · 反应组合 · 元素周期表','模型 分子 晶体 电场 周期表 拼分子 反应'],
           ['实验目录.html','实验目录','100 个高中教材实验卡 · 器材药品库 · 考点与易错','实验目录 实验卡 器材 药品 库']
         ];
         pages.forEach(function(p){
@@ -141,7 +149,7 @@
           ['periodic','元素周期表','全表元素与 Bohr 结构','Bohr 原子结构 · 电子排布 · 常见化合物与反应','周']
         ];
         mods.forEach(function(m){
-          add({ id:'module:'+m[0], cat:'module', catLabel:'模型工具', badge:m[4], title:m[1], sub:m[2]+' · '+m[3], exact:[m[0].toLowerCase(),m[1].toLowerCase()], hay:[m[1],m[2],m[3],'模型工具','模型',m[0]].join(' '), run:function(){ openModule(m[0]); }});
+          add({ id:'module:'+m[0], cat:'module', catLabel:'模型演示', badge:m[4], title:m[1], sub:m[2]+' · '+m[3], exact:[m[0].toLowerCase(),m[1].toLowerCase()], hay:[m[1],m[2],m[3],'模型演示','模型',m[0]].join(' '), run:function(){ openModule(m[0]); }});
         });
         if(window.ModelCatalog && window.ModelCatalog.length){
           var gLabel={chem:'化学模型',phys:'物理模型',bio:'生物模型'};
@@ -163,7 +171,7 @@
                 window.ModelLab.openReaction(r.key);
                 return;
               }
-              go('模型工具.html#reaction-'+encodeURIComponent(r.key));
+              go('模型演示.html#reaction-'+encodeURIComponent(r.key));
             }});
           });
         }
@@ -176,7 +184,7 @@
                 window.ModelPeriodic.open(e.s);
                 return;
               }
-              go('模型工具.html#periodic-'+e.s);
+              go('模型演示.html#periodic-'+e.s);
             }});
           });
         }
@@ -945,7 +953,7 @@
         '<clipPath id="bclip"><path d="M154 76 L154 262 Q154 286 178 286 L282 286 Q306 286 306 262 L306 76 Z"/></clipPath></defs>'+
         '<line x1="40" y1="302" x2="420" y2="302" stroke="#33475c" stroke-width="3"/>'+
         '<text x="42" y="72" fill="#e6edf3" font-size="14">250 mL 烧杯</text>'+
-        '<text x="42" y="94" fill="#8b9bb0" font-size="12">溶液台 · 定性演示</text>'+
+        '<text x="42" y="94" fill="#8b9bb0" font-size="12">溶液混合演示 · 定性演示</text>'+
         '<path d="M146 64 Q146 56 154 56 L306 56 Q314 56 314 64 L314 262 Q314 292 284 292 L176 292 Q146 292 146 262 Z" fill="url(#bglass)" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.5"/>'+
         (h>0?'<rect x="154" y="'+(286-h)+'" width="152" height="'+h+'" fill="'+liquid+'" clip-path="url(#bclip)"/>':'')+
         '<line x1="314" y1="96" x2="328" y2="96" stroke="#8b9bb0"/><text x="333" y="100" fill="#8b9bb0" font-size="11">200</text>'+
@@ -1048,7 +1056,7 @@
       bench.rows.forEach(function(r){
         lines.push([r.n,r.reagent,r.volume,r.phen,r.eq].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(','));
       });
-      downloadCsv('溶液台-操作记录.csv',lines);
+      downloadCsv('溶液混合演示-操作记录.csv',lines);
     });
     $$('.subtab[data-chem]').forEach(function(b){
       b.addEventListener('click',function(){
@@ -1074,7 +1082,7 @@
     if($('#benchSave')) $('#benchSave').addEventListener('click',function(){
       if(!bench.rows.length){ $('#benchPhen').textContent='暂无数据：先加入试剂后再保存。'; return; }
       var last=bench.rows[bench.rows.length-1];
-      LabNotebook.add({lab:'化学',experiment:'溶液台',summary:bench.rows.length+' 步；总体积 '+bench.total+' mL；温度 '+bench.temp.toFixed(1)+' °C；末步 '+last.reagent+' → '+last.phen+'；'+last.eq});
+      LabNotebook.add({lab:'化学',experiment:'溶液混合演示',summary:bench.rows.length+' 步；总体积 '+bench.total+' mL；温度 '+bench.temp.toFixed(1)+' °C；末步 '+last.reagent+' → '+last.phen+'；'+last.eq});
     });
     if($('#co2Save')) $('#co2Save').addEventListener('click',function(){
       LabNotebook.add({lab:'化学',experiment:'实验室制取 CO₂',summary:'步骤 '+chem.correct+' / '+chemSteps.length+'；'+(chem.idx>=chemSteps.length?'已完成并生成结论':'进行中')});

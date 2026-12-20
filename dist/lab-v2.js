@@ -74,7 +74,7 @@
       var blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json;charset=utf-8'});
       var a=document.createElement('a');
       a.href=URL.createObjectURL(blob);
-      a.download='高中虚拟实验室-学习数据.json';
+      a.download='高中虚拟演示-学习数据.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -83,7 +83,7 @@
     }
     function cleanList(arr,max){ return (Array.isArray(arr)?arr:[]).filter(function(x){return x!=null}).slice(0,max); }
     function importSnapshot(data){
-      if(!data||typeof data!=='object'||data.schema!=='lab-v2-store') throw new Error('文件不是实验室 V2 学习数据');
+      if(!data||typeof data!=='object'||data.schema!=='lab-v2-store') throw new Error('文件不是演示 V2 学习数据');
       var notebook=cleanList(data.notebook,100).filter(function(x){return typeof x==='object';}).map(function(x){
         return {time:String(x.time||''),lab:String(x.lab||''),experiment:String(x.experiment||''),summary:String(x.summary||'')};
       });
@@ -146,12 +146,13 @@
       ['chem-prep','溶液配制','ChemPrep'],
       ['chem-titration','中和滴定','ChemTitration'],
       ['chem-balance','配平天平','ChemBalance'],
-      ['chem-limit','限量反应台','ChemLimit'],
+      ['chem-limit','限量反应演示','ChemLimit'],
       ['bio-tabs','生物实验页签','BioTabs'],
       ['bio-microscope','高倍显微镜','BioMicroscope'],
       ['bio-plasmolysis','质壁分离与复原','BioPlasmolysis'],
       ['bio-respiration','酵母菌细胞呼吸','BioRespiration'],
-      ['bio-pigments','色素提取与分离','BioPigments']
+      ['bio-pigments','色素提取与分离','BioPigments'],
+      ['demo-player','全量分步演示','DemoPlayer']
     ];
   function discoverModules(){
     MODULE_DEFS.forEach(function(d,i){ if(window[d[2]] && !modules[d[0]]) registerModule(d[0],{title:d[1],api:window[d[2]],order:i+1}); });
@@ -185,7 +186,8 @@
       reactions:c.reactions||0,
       elements:c.elements||0,
       bySubject:c.bySubject||{},
-      modelGroups:c.modelGroups||{}
+      modelGroups:c.modelGroups||{},
+      demo:c.demo||{}
     };
   }
   function enhanceTopbar(){
@@ -194,7 +196,7 @@
       var tag=document.createElement('span');
       tag.className='v2-tag';
       tag.textContent='V2';
-      tag.title='高中虚拟实验室 V2 · 统一内核';
+      tag.title='高中虚拟演示 V2 · 统一内核';
       brand.appendChild(tag);
     }
     var file=pageFile();
@@ -324,11 +326,15 @@
     var c=countText();
     var html='';
     if(kind==='catalog'){
-      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>离线实验库</b><span>实验卡 '+c.experiments+' · 交互实验台 '+c.interactiveLabs+' · 信息模块 '+c.infoModules+' · 器材药品库</span></div>'+
+      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>离线实验库</b><span>实验卡 '+c.experiments+' · 交互演示 '+c.interactiveLabs+' · 信息模块 '+c.infoModules+' · 器材药品库</span></div>'+
         '<div class="v2-page-strip-chips"><span>物理 '+(c.bySubject.WL||0)+'</span><span>化学 '+(c.bySubject.HX||0)+'</span><span>生物 '+(c.bySubject.SW||0)+'</span></div>';
     }else if(kind==='model'){
       html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>结构 · 场 · 反应一体化模型页</b><span>模型 '+c.models+' · 反应组合 '+c.reactions+' · 元素周期表 '+c.elements+' 元素 · 化学 / 生物 / 物理同页</span></div>'+
         '<div class="v2-page-strip-chips"><span>化学 '+(c.modelGroups.chem||0)+'</span><span>生物 '+(c.modelGroups.bio||0)+'</span><span>物理 '+(c.modelGroups.phys||0)+'</span></div>';
+    }else if(kind==='demo'){
+      var dc=c.demo||{};
+      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>全量分步演示播放器</b><span>实验卡 '+c.experiments+' · 分步演示 '+(dc.labs||c.experiments)+' · 场景 '+(dc.scenes||0)+' · 专属交互 '+c.interactiveLabs+'</span></div>'+
+        '<div class="v2-page-strip-chips"><span>物理 '+(c.bySubject.WL||0)+'</span><span>化学 '+(c.bySubject.HX||0)+'</span><span>生物 '+(c.bySubject.SW||0)+'</span></div>';
     }
     if(!html) return;
     var strip=document.createElement('div');
@@ -347,7 +353,7 @@
     var host=document.getElementById('v2Recent');
     if(!host) return;
     var visits=Store.getList('visits').filter(function(v){ return v&&typeof v==='object'&&v.file; });
-    if(!visits.length){ host.innerHTML='<p class="v2-empty">从任一实验台或模型页开始后，这里会记录最近访问。</p>'; return; }
+    if(!visits.length){ host.innerHTML='<p class="v2-empty">从任一演示或模型页开始后，这里会记录最近访问。</p>'; return; }
     host.innerHTML='<ol class="v2-recent-list">'+visits.slice(0,6).map(function(v){
       var current=v.file===pageFile();
       return '<li class="v2-recent-item'+(current?' current':'')+'"><a href="'+esc(v.file)+'"'+(current?' aria-current="page"':'')+'><span class="v2-recent-title">'+esc(v.title||v.file)+'</span><span class="v2-recent-sub">'+esc(v.sub||v.file)+'</span></a><span class="v2-recent-meta">'+(current?'当前页':esc(formatVisitTime(v.time)))+'</span></li>';
@@ -374,7 +380,7 @@
     if(kpi){
       var items=[
         ['实验卡',c.experiments,'物理 '+(c.bySubject.WL||0)+' · 化学 '+(c.bySubject.HX||0)+' · 生物 '+(c.bySubject.SW||0)],
-        ['交互实验台',c.interactiveLabs,'标准流程 · 数据采集 · 自动演示'],
+        ['交互演示',c.interactiveLabs,'专属交互 '+(c.interactiveLabs)+' · 全量分步 '+((c.demo&&c.demo.labs)||c.experiments)],
         ['结构模型',c.models,'化学 '+(c.modelGroups.chem||0)+' · 生物 '+(c.modelGroups.bio||0)+' · 物理 '+(c.modelGroups.phys||0)],
         ['反应组合',c.reactions,'断键成键 · 电子转移 · 电荷偏移'],
         ['元素周期表',c.elements,'Bohr 结构 · 常见化合物与反应'],
@@ -433,6 +439,7 @@
     enhanceLabStrip();
     enhancePageStrip('catalog');
     enhancePageStrip('model');
+    enhancePageStrip('demo');
     enhancePortal();
     registerV2Commands();
     bindRefresh();

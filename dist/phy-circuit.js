@@ -343,7 +343,7 @@
     var c=calc();
     window.LabNotebook.add({lab:'物理',experiment:'探究电流与电压、电阻的关系（欧姆定律）',summary:modeName()+'；U='+fmt(st.E,1)+' V；r='+fmt(c.r,1)+' Ω；R₁='+st.R1+' Ω，R₂='+st.R2+' Ω；R总='+fmt(c.Rtot,2)+' Ω；I='+fmt(c.I,2)+' A；电压表U_V='+fmt(c.Uv,2)+' V；路端电压U路='+fmt(c.Uterm,2)+' V'});
   });
-  $('#circReset').addEventListener('click',function(){ reset(); $('#circHint').textContent='已重置电路实验台：开关断开，默认 3.0 V / 10 Ω / 20 Ω 串联。'; });
+  $('#circReset').addEventListener('click',function(){ reset(); $('#circHint').textContent='已重置电路演示：开关断开，默认 3.0 V / 10 Ω / 20 Ω 串联。'; });
   window.addEventListener('resize',function(){ draw(); });
   window.PhyCircuit={draw:draw,reset:reset,demo:demo,onShow:function(){ sync(); }};
   reset(); startAnim();

@@ -63,13 +63,14 @@
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="brand"><i></i><span>高中虚拟实验室</span></div>
-    <nav class="tabs" aria-label="实验室导航">
-      <a class="tab" href="实验室总台.html">总台</a>
-      <a class="tab" href="物理实验室.html">物理实验室</a>
-      <a class="tab" href="化学实验室.html">化学实验室</a>
-      <a class="tab" href="生物实验室.html">生物实验室</a>
-      <a class="tab" href="模型工具.html">模型</a>
+    <div class="brand"><i></i><span>高中虚拟演示</span></div>
+    <nav class="tabs" aria-label="演示导航">
+      <a class="tab" href="演示总台.html">总台</a>
+      <a class="tab" href="分步演示.html">分步演示</a>
+      <a class="tab" href="物理演示.html">物理演示</a>
+      <a class="tab" href="化学演示.html">化学演示</a>
+      <a class="tab" href="生物演示.html">生物演示</a>
+      <a class="tab" href="模型演示.html">模型</a>
       <a class="tab on" href="实验目录.html">实验目录</a>
     </nav>
     <span class="spacer"></span>
@@ -82,17 +83,17 @@
     <div>
       <div class="kicker">高中全学段 · 必修 + 选择性必修</div>
       <h1>实验目录与实验卡</h1>
-      <p class="sub">覆盖物理、化学、生物全高中教材实验：每卡含实验目的、实验本质、反应类型、仪器设备、药品材料、步骤、现象、考点与易错；化学实验可直达对应反应微观演示，可交互/模型的实验直接跳转实验台或结构模型。</p>
+      <p class="sub">覆盖物理、化学、生物全高中教材实验：每卡含实验目的、实验本质、反应类型、仪器设备、药品材料、步骤、现象、考点与易错；化学实验可直达对应反应微观演示，可交互/模型的实验直接跳转演示或结构模型。</p>
     </div>
   </div>
   <div class="cat-stats" id="catStats"></div>
   <div class="cat-toolbar" id="catSubjects"></div>
   <div class="row" style="margin-bottom:12px">
-    <span class="note">交互实验台直达：</span>
-    <a class="btn small" href="化学实验室.html#balance">配平天平</a>
-    <a class="btn small" href="模型工具.html#build">拼分子工坊</a>
-    <a class="btn small" href="物理实验室.html#projectile">平抛 · 卷尺与轨迹对照</a>
-    <a class="btn small" href="生物实验室.html#microscope">高倍显微镜实验台</a>
+    <span class="note">交互演示直达：</span>
+    <a class="btn small" href="化学演示.html#balance">配平天平</a>
+    <a class="btn small" href="模型演示.html#build">拼分子工坊</a>
+    <a class="btn small" href="物理演示.html#projectile">平抛 · 卷尺与轨迹对照</a>
+    <a class="btn small" href="生物演示.html#microscope">高倍显微镜演示</a>
   </div>
   <div class="cat-toolbar filter">
     <input class="cat-search" id="catSearch" aria-label="搜索实验、仪器、药品或考点" placeholder="搜索实验名、仪器、药品、考点…">
@@ -120,7 +121,7 @@
   <div class="card-head"><h2 style="margin:0">实验记录本</h2><button class="btn small" id="nbClose">关闭</button></div>
   <p class="note" style="margin-top:0">记录保存在本机浏览器；可导出 CSV，不自动写入工作台台账。</p>
   <div class="table-wrap" style="max-height:280px">
-    <table><thead><tr><th>时间</th><th>实验室</th><th>实验</th><th>记录摘要</th></tr></thead><tbody id="nbList"><tr><td colspan="4" class="note">还没有保存的实验记录</td></tr></tbody></table>
+    <table><thead><tr><th>时间</th><th>模块</th><th>实验</th><th>记录摘要</th></tr></thead><tbody id="nbList"><tr><td colspan="4" class="note">还没有保存的实验记录</td></tr></tbody></table>
   </div>
   <div class="row" style="margin-top:10px"><button class="btn small" id="nbExport">导出记录本 CSV</button><button class="btn small" id="nbClear">清空记录本</button></div>
 </aside>

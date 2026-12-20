@@ -449,7 +449,7 @@
     ctx.fillStyle='#24384a'; ctx.fillRect(0,h*0.79,w,3);
     
     ctx.textAlign='left'; ctx.fillStyle='#8fd9c8'; ctx.font='700 12px system-ui,sans-serif';
-    ctx.fillText('化学实验台 · '+r.name, 16, 22);
+    ctx.fillText('化学演示 · '+r.name, 16, 22);
     ctx.textAlign='right'; ctx.fillStyle=st.phase===2?'#9fe3c1':(st.phase===1?'#fde68a':'#93a8bb');
     ctx.font='600 11.5px system-ui,sans-serif';
     ctx.fillText(st.phase===0?'待反应':(st.phase===1?'反应中…':'已反应'), w-14, 22);
@@ -509,7 +509,7 @@
     var id=st.rx;
     st.a=RX[id].A.def; st.b=RX[id].B.def; st.phase=0; st.progress=0; st.recorded=false; st.rows=[];
     renderRows(); updateSliders(); updateEquation();
-    $('#limitHint').textContent='已重置实验台：恢复默认投料，清空记录；先按化学计量数之比判断限量反应物与过量反应物，再点击“开始反应”。';
+    $('#limitHint').textContent='已重置演示：恢复默认投料，清空记录；先按化学计量数之比判断限量反应物与过量反应物，再点击“开始反应”。';
     sync();
   }
   function demo(){
@@ -557,7 +557,7 @@
       var pSym=r.prod.split(' ')[0], pMol=(r.prod.match(/([\d.]+) mol/)||[])[1]||'';
       lines.push([r.n,r.name,aSym,fmt(r.a),bSym,fmt(r.b),r.lim,pSym,pMol,r.mass,r.left,r.phen].map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(','));
     });
-    Tools.downloadCsv('限量反应台-实验数据.csv',lines);
+    Tools.downloadCsv('限量反应演示-实验数据.csv',lines);
   });
   $('#limitSave').addEventListener('click',function(){
     if(st.phase!==2){ $('#limitHint').textContent='先完成反应并记录数据，再保存到记录本。'; return; }
