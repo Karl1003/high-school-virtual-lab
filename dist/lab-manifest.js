@@ -1,0 +1,1 @@
+window.LAB_MANIFEST={"schema":"workbench/lab-manifest/v2","version":"2.0.0","generated":"2026-12-20","counts":{"experiments":100,"bySubject":{"WL":24,"SW":36,"HX":40},"interactiveLabs":11,"infoModules":8,"models":21,"modelGroups":{"chem":11,"bio":7,"phys":3},"reactions":16,"elements":118}};

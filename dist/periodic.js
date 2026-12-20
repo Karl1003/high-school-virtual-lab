@@ -1,4 +1,4 @@
-/* 模型页 · 元素周期表视图（离线自包含；数据见 periodic-data.js） */
+
 (function(){
   'use strict';
   var DATA=window.PERIODIC_TABLE;

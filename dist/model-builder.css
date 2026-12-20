@@ -1,4 +1,4 @@
-/* ===== 模型 · 拼分子工坊与反应组合 ===== */
+
 #modelTabs{margin:0 0 14px}
 .model-topbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 6px;min-width:0}
 .model-summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;flex:1 1 360px;margin:0;padding:4px 9px;border:1px solid var(--line-soft);border-radius:10px;background:#101720;font-size:12.5px;color:var(--muted);min-width:0}

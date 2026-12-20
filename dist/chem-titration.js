@@ -2,7 +2,7 @@
   'use strict';
   if(!document.getElementById('view-chem') || !document.getElementById('titArt')) return;
   var T=window.LabTools, $=T.$;
-  var C_HCL=0.1000, V_NAOH=20.00, C_TRUE=0.1040, V_EQ=C_TRUE*V_NAOH/C_HCL; // 20.80 mL
+  var C_HCL=0.1000, V_NAOH=20.00, C_TRUE=0.1040, V_EQ=C_TRUE*V_NAOH/C_HCL; 
   var st={V:0,started:false,finished:false,records:[],step:0};
   function pHat(V){
     var nOH=C_TRUE*V_NAOH/1000, nH=C_HCL*V/1000, Vt=(V_NAOH+V)/1000;
@@ -19,28 +19,28 @@
     return {idx:'步骤 3 / 5',msg:'已接近滴定终点，改用半滴加入并摇匀，直到红色恰好褪去且半分钟内不恢复。'};
   }
   function renderArt(){
-    var V=st.V, drop=Math.min(100,Math.max(0,V*1.8)); // 液面下降示意
+    var V=st.V, drop=Math.min(100,Math.max(0,V*1.8)); 
     var col=colorAt(V), liquid=col==='无色'?'#dff6ff':'#f06b8a';
-    var lvl=74-drop*0.42; // 管内液面
+    var lvl=74-drop*0.42; 
     var html='<svg viewBox="0 0 440 300" role="img" aria-label="酸式滴定管滴定锥形瓶装置">'+
       '<line x1="40" y1="280" x2="410" y2="280" stroke="#33475c" stroke-width="3"/>'+
-      /* 铁架台 */
+      
       '<rect x="62" y="24" width="10" height="256" fill="#2a3644" stroke="#5b6f86"/>'+
       '<rect x="54" y="266" width="120" height="10" rx="3" fill="#2a3644" stroke="#5b6f86"/>'+
       '<path d="M72 66 L168 66" stroke="#5b6f86" stroke-width="5"/>'+
       '<rect x="156" y="58" width="26" height="16" rx="3" fill="#2a3644" stroke="#6c829a"/>'+
-      /* 滴定管 */
+      
       '<rect x="176" y="18" width="18" height="176" rx="3" fill="rgba(159,216,255,.08)" stroke="#9fd8ff" stroke-opacity=".8" stroke-width="1.8"/>'+
       '<rect x="178" y="'+(lvl)+'" width="14" height="'+(190-lvl)+'" fill="rgba(120,190,245,.5)"/>'+
       '<path d="M185 194 L185 208" stroke="#9fd8ff" stroke-width="3"/>'+
       '<path d="M185 208 L185 222" stroke="#c9d8e8" stroke-width="2"/>'+
       '<circle cx="185" cy="205" r="5" fill="#e0a84f" stroke="#8a6427"/>'+
       '<path d="M196 197 L214 204" stroke="#e0a84f" stroke-width="4" stroke-linecap="round"/>'+
-      /* 刻度 */
+      
       '<g stroke="#9fd8ff" stroke-opacity=".5" stroke-width="1">'+
       '<line x1="176" y1="36" x2="186" y2="36"/><line x1="176" y1="56" x2="184" y2="56"/><line x1="176" y1="76" x2="186" y2="76"/><line x1="176" y1="96" x2="184" y2="96"/><line x1="176" y1="116" x2="186" y2="116"/><line x1="176" y1="136" x2="184" y2="136"/></g>'+
       '<text x="200" y="38" fill="#8b9bb0" font-size="10">0</text><text x="200" y="138" fill="#8b9bb0" font-size="10">25 mL</text>'+
-      /* 锥形瓶 */
+      
       '<path d="M168 224 L182 224 L202 268 Q206 278 192 278 L158 278 Q144 278 148 268 Z" fill="rgba(159,216,255,.08)" stroke="#9fd8ff" stroke-opacity=".8" stroke-width="2"/>'+
       '<path d="M156 252 L196 252 L202 268 Q206 278 192 278 L158 278 Q144 278 148 268 Z" fill="'+liquid+'" fill-opacity="'+(col==='无色'?'.45':'.55')+'"/>'+
       '<text x="226" y="252" fill="#8b9bb0" font-size="11">锥形瓶（待测 NaOH 20.00 mL + 酚酞 2 滴）</text>'+
@@ -48,7 +48,7 @@
       '<text x="286" y="44" fill="#e6edf3" font-size="13">酸式滴定管（0.1000 mol/L HCl）</text>'+
       '<text x="286" y="64" fill="#8b9bb0" font-size="11">已放出：'+V.toFixed(2)+' mL</text>'+
       '<text x="286" y="82" fill="#8b9bb0" font-size="11">读数：'+V.toFixed(2)+' mL</text>'+
-      /* 液滴 */
+      
       (st.started && !st.finished && colorAt(V)!=='无色'?'<path d="M185 224 q4 6 0 10 q-4 -4 0 -10" fill="#9fd8ff" opacity=".8"/>':'')+
       '</svg>';
     $('#titArt').innerHTML=html;
@@ -64,16 +64,16 @@
     c.strokeStyle='rgba(42,54,68,.8)'; c.lineWidth=1;
     for(var p=0;p<=14;p+=2){var yy=Y(p);c.beginPath();c.moveTo(L,yy);c.lineTo(w-R,yy);c.stroke();c.fillStyle='#5d7189';c.font='10px Consolas,monospace';c.fillText(String(p),6,yy+3)}
     for(var v=0;v<=vmax;v+=5){var xx=X(v);c.beginPath();c.moveTo(xx,Tp);c.lineTo(xx,h-B);c.stroke();c.fillStyle='#5d7189';c.fillText(v+'',xx-5,h-7)}
-    /* 理论曲线（淡） */
+    
     c.strokeStyle='rgba(79,156,249,.35)'; c.lineWidth=1.6; c.beginPath();
     for(var i=0;i<=250;i++){var vv=i/250*vmax, pp=pHat(vv); if(i===0)c.moveTo(X(vv),Y(pp)); else c.lineTo(X(vv),Y(pp));}
     c.stroke();
-    /* 已滴加部分（高亮） */
+    
     c.strokeStyle='#3fb6a8'; c.lineWidth=2.2; c.beginPath();
     var n=Math.max(2,Math.ceil(st.V/vmax*400));
     for(var j=0;j<=n;j++){var v2=st.V*j/n, p2=pHat(v2); if(j===0)c.moveTo(X(v2),Y(p2)); else c.lineTo(X(v2),Y(p2));}
     c.stroke();
-    /* 当前点 */
+    
     var cxp=X(st.V), cyp=Y(pHat(st.V));
     c.fillStyle='#e0a84f'; c.beginPath(); c.arc(cxp,cyp,4,0,Math.PI*2); c.fill();
     c.fillStyle='#8b9bb0'; c.font='10px "Microsoft YaHei",sans-serif'; c.fillText('pH',6,Tp+8); c.fillText('V(HCl)/mL',w-R-58,h-7);

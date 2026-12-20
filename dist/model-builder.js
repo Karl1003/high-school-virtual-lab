@@ -106,7 +106,7 @@
     if(!$('#modelBuild') || getComputedStyle($('#modelBuild')).display==='none') return;
     var size=T.fitCanvas(cv), w=size.w, h=size.h;
     ctx.clearRect(0,0,w,h);
-    /* 拼装台背景：圆底烧瓶轮廓 */
+    
     ctx.save();
     ctx.strokeStyle='rgba(120,150,180,.28)'; ctx.lineWidth=2;
     ctx.beginPath();
@@ -116,7 +116,7 @@
     ctx.lineTo(w/2+26,h*0.12); ctx.stroke();
     ctx.fillStyle='rgba(63,182,168,.04)'; ctx.fill();
     ctx.restore();
-    /* 目标与成功状态 */
+    
     var t=currentTarget();
     ctx.textAlign='center';
     ctx.font='12px "Microsoft YaHei"'; ctx.fillStyle='rgba(139,155,176,.9)';
@@ -131,7 +131,7 @@
       ctx.fillStyle='rgba(139,155,176,.75)'; ctx.font='13px "Microsoft YaHei"';
       ctx.fillText('点击右侧原子，把原子放进拼装瓶',w/2,h*0.54);
     }
-    /* 原子绘制：网格排布 */
+    
     var tokens=st.tokens, n=tokens.length;
     if(n){
       var cols=Math.min(6,Math.max(1,Math.ceil(Math.sqrt(n*1.8))));
@@ -275,7 +275,7 @@
       if(rk) setTimeout(function(){ if(window.ModelReaction && window.ModelReaction.open) window.ModelReaction.open(rk); },30);
       window.scrollTo(0,0);
     }else if(h && !document.querySelector('#modelChips .model-chip[data-key="'+h+'"]')){
-      /* 保留默认模型 */
+      
     }else if(h){ setMode('view'); }
   }
   window.addEventListener('hashchange',fromHash);

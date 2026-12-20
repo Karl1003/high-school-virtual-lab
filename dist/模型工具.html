@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="model-builder.css">
 <link rel="stylesheet" href="periodic.css">
 <link rel="stylesheet" href="lab-bases.css">
+<link rel="stylesheet" href="lab-v2.css">
 </head>
 <body>
 <header class="top">
@@ -27,13 +28,13 @@
   </div>
 </header>
 <main>
-<!-- ===== 视图：模型 ===== -->
+
   <section class="view on" id="view-model">
     <div class="page-head">
       <div>
         <div class="kicker">模型 · 化学 · 物理 · 生物</div>
         <h1>微观粒子、晶体、生物结构与电场模型</h1>
-        <p class="sub">覆盖化学分子、离子/共价晶体，物理 2.5D 空间模型（点电荷电场与电势、平行板电容器匀强电场、带电粒子偏转），以及生物膜、DNA、酶—底物复合物、肽链、ATP、线粒体：电场模型用 X/Y/Z 透视投影呈现立体空间，可调参数、旋转视角、滚轮缩放并拖动探针读取 E、φ、F、Ep；每个模型配中英文学术术语、观察要点和反应本质。“拼分子”练组成，“反应组合”看断键与成键、化合价升降、电子转移与 δ+/δ− 电荷偏移，并可移动指针读取能量曲线 / 滴定 pH 曲线；“元素周期表”整表并入模型页，点任意元素看 Bohr 原子结构示意图、电子层与排布式、常见化合物与反应，重点元素的化合物可直达对应模型，模型信息卡里的组成元素也能一键跳回周期表。</p>
+        <p class="sub">化学分子与晶体、物理 2.5D 电场与电势、生物膜 / DNA / 蛋白质 / 细胞器同页联动；配球棍、比例、棍状、叠层与电子式/结构式表示法、双语术语与观察要点。拼分子练组成，反应组合看断键成键、电子转移与电荷偏移，元素周期表查 118 种元素的 Bohr 结构、常见化合物与反应。</p>
       </div>
       <div class="row" id="modelHeadActions"><button class="btn small" id="modelSave">保存到记录本</button><button class="btn" id="modelReset">复位视角</button></div>
     </div>
@@ -278,6 +279,8 @@
     </div>
     <div class="row" style="margin-top:10px"><button class="btn small" id="nbExport">导出记录本 CSV</button><button class="btn small" id="nbClear">清空记录本</button></div>
   </aside>
+<script src="lab-manifest.js"></script>
+<script src="lab-v2.js"></script>
 <script src="lab-app.js"></script>
 <script src="periodic-data.js"></script>
 <script src="periodic.js"></script>

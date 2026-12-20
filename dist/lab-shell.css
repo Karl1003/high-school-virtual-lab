@@ -133,7 +133,7 @@ tbody tr:hover{background:rgba(79,156,249,.06)}
   #phyCanvas{height:300px}
   #modelCanvas{height:340px}
 }
-/* ===== 分台与实验记录本 ===== */
+
 .tab{text-decoration:none}
 a.tab{display:inline-block}
 .portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -152,11 +152,11 @@ a.tab{display:inline-block}
 .v-open{color:#3fb6a8 !important;border-color:rgba(63,182,168,.45) !important;text-decoration:none;cursor:pointer}
 .v-open:hover{background:rgba(63,182,168,.14)}
 
-/* 操作导轨与器材栏 */
+
 .workflow{background:rgba(16,23,32,.5);border:1px solid var(--line-soft);border-radius:var(--r-soft);padding:9px 11px}
 .apparatus-bar{background:rgba(16,23,32,.72);border:1px solid var(--line-soft);border-radius:var(--r-soft);padding:10px 12px}
 
-/* 可用性收口：信息层级、 sticky 操作区与窄屏 */
+
 .page-head{gap:18px;align-items:end}
 .page-head .sub{max-width:760px}
 .page-head .row{width:100%;justify-content:flex-end}
@@ -183,14 +183,14 @@ a.tab{display:inline-block}
   .page-head .row{justify-content:flex-start}
 }
 
-/* 滚动条 */
+
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-thumb{background:#2a3644;border-radius:999px;border:2px solid #0d1117}
 *::-webkit-scrollbar-thumb:hover{background:#3d4d61}
 *::-webkit-scrollbar-track{background:transparent}
 *::-webkit-scrollbar-corner{background:transparent}
 
-/* 快捷命令面板（Ctrl+K） */
+
 .palette-trigger{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;line-height:1.35}
 .palette-trigger kbd{font:10.5px/1.2 Consolas,monospace;color:var(--muted);background:#0f151d;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
 .palette-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;padding:10vh 12px 16px;background:rgba(4,8,13,.66);backdrop-filter:blur(3px)}

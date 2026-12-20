@@ -1,6 +1,4 @@
-/* 实验室双基底：冷光核 coldlight / 苏维埃波 soviet
-   仅两种基底；组件只引用令牌；画布统一使用深色实验场（--stage-bg）保证科学绘图可读。
-   同心圆角：外圆角 4px 时，内层距外缘超过 4px 的内圆角取 0；苏维埃全 0 直角。 */
+
 
 html[data-base="coldlight"]{
   color-scheme:dark;
@@ -31,7 +29,7 @@ html[data-base="soviet"]{
   --mono:ui-monospace,"Cascadia Code",Consolas,"Microsoft YaHei",monospace;
 }
 
-/* ===== 冷光核：工程蓝图 + HUD 读数 ===== */
+
 html[data-base="coldlight"] body{
   background-color:var(--bg);
   background-image:
@@ -195,7 +193,7 @@ html[data-base="coldlight"] .smiles-copy{border-radius:2px;background:var(--pane
 html[data-base="coldlight"] .crystal-card,
 html[data-base="coldlight"] .crystal-pill{border-radius:2px}
 
-/* ===== 苏维埃波：海报纸 + 硬边构成 ===== */
+
 html[data-base="soviet"] body{
   background-color:var(--bg);
   background-image:
@@ -418,7 +416,7 @@ html[data-base="soviet"] .hot{border-radius:0}
 html[data-base="soviet"] .hot .hot-tip{border-radius:0;border:2px solid var(--line);background:var(--panel);color:var(--text)}
 html[data-base="soviet"] .hot .hot-tip b{color:var(--acc)}
 
-/* ===== 双基底共用：焦点可见与动效降级 ===== */
+
 html[data-base="coldlight"] :focus-visible,
 html[data-base="soviet"] :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){

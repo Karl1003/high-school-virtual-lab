@@ -20,22 +20,22 @@
       '<line x1="28" y1="284" x2="432" y2="284" stroke="#33475c" stroke-width="3"/>'+
       '<text x="36" y="42" fill="#e6edf3" font-size="14">配制 100 mL 1.00 mol/L NaCl 溶液</text>'+
       '<text x="36" y="63" fill="#8b9bb0" font-size="12">'+(done?'已完成：定容、摇匀':'当前：'+steps[s].title)+'</text>'+
-      /* 电子天平 */
+      
       '<g opacity="'+(s<=2?1:.42)+'">'+
       '<rect x="38" y="230" width="112" height="34" rx="5" fill="#1b2430" stroke="#9fd8ff" stroke-width="1.6"/>'+
       '<rect x="52" y="238" width="52" height="16" rx="2" fill="#0a0e14" stroke="#3a4d64"/>'+
       '<text x="57" y="250" fill="#bff3df" font-size="10" font-family="Consolas,monospace">'+(s>=1?'5.85 g':'0.00 g')+'</text>'+
       '<path d="M112 238 L138 226 L138 244 Z" fill="#3a4b60" stroke="#9fd8ff" stroke-width="1.4"/>'+
       '<text x="58" y="278" fill="#8b9bb0" font-size="11">电子天平</text></g>'+
-      /* 烧杯 */
+      
       '<path d="M176 164 L264 164 L262 272 Q262 280 252 280 L188 280 Q178 280 178 272 Z" fill="url(#pglass)" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.4"/>'+
       (beakerLiquid?'<rect x="181" y="'+(276-beakerLiquid)+'" width="78" height="'+beakerLiquid+'" fill="rgba(120,190,245,.4)"/>':'')+
       (solid?'<g fill="#e6edf3"><circle cx="204" cy="268" r="3"/><circle cx="220" cy="272" r="3"/><circle cx="238" cy="268" r="3"/><circle cx="228" cy="274" r="2.5"/></g>':'')+
       '<line x1="178" y1="190" x2="190" y2="190" stroke="#9fd8ff" stroke-opacity=".6"/><line x1="178" y1="212" x2="186" y2="212" stroke="#9fd8ff" stroke-opacity=".6"/>'+
       '<text x="192" y="300" fill="#8b9bb0" font-size="11">烧杯（50 mL 水）</text>'+
-      /* 玻璃棒 */
+      
       (s>=2&&s<=3?'<line x1="182" y1="150" x2="256" y2="266" stroke="#dff7ff" stroke-width="3" stroke-linecap="round"/>':'')+
-      /* 容量瓶 */
+      
       '<path d="M336 108 L348 108 L348 160 L300 250 Q294 274 322 274 L416 274 Q444 274 438 250 L390 160 L390 108 L402 108" fill="url(#pglass)" stroke="#9fd8ff" stroke-opacity=".8" stroke-width="2.4"/>'+
       '<rect x="320" y="'+(270-flaskH)+'" width="100" height="'+flaskH+'" fill="rgba(120,190,245,.36)" clip-path="url(#pflask)" opacity=".85"/>'+
       '<line x1="348" y1="152" x2="390" y2="152" stroke="#e0a84f" stroke-width="1.5"/>'+

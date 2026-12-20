@@ -77,7 +77,7 @@
     ctx.setLineDash([]);
     ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(startX,startY); ctx.lineTo(mx,my); ctx.stroke();
-    /* 卷尺刻度 */
+    
     var dx=mx-startX, dy=my-startY, len=Math.hypot(dx,dy);
     if(len>20){
       var ux=dx/len, uy=dy/len, nx=-uy, ny=ux;
@@ -110,7 +110,7 @@
     var scale=Math.min(plotW/maxX, plotH/maxY);
     var groundY=h-B, startX=L+8, startY=groundY-st.h*scale;
     st.layout={startX:startX,startY:startY,scale:scale,maxX:maxX,maxY:maxY,groundY:groundY};
-    /* 网格 */
+    
     ctx.save(); ctx.strokeStyle='rgba(42,54,68,.7)'; ctx.lineWidth=1;
     for(var gx=1;gx*scale<=plotW+1 && gx<=Math.ceil(maxX);gx++){
       var xx=startX+gx*scale;
@@ -125,16 +125,16 @@
       ctx.fillStyle='#5d7189'; ctx.fillText(gy+' m',4,yy+3);
     }
     ctx.restore();
-    /* 地面与平台 */
+    
     ctx.strokeStyle='#44576d'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(L,groundY); ctx.lineTo(w-R,groundY); ctx.stroke();
     ctx.strokeStyle='#6c829a'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(startX-8,startY); ctx.lineTo(startX,startY); ctx.stroke();
     ctx.setLineDash([4,5]); ctx.strokeStyle='rgba(108,130,154,.7)'; ctx.lineWidth=1.4;
     ctx.beginPath(); ctx.moveTo(startX,startY); ctx.lineTo(startX,groundY); ctx.stroke(); ctx.setLineDash([]);
-    /* 历史对照轨迹（最多 5 条，含当前） */
+    
     drawTrails(startX,startY,scale,Tp,R,w,groundY);
-    /* 轨迹与频闪点 */
+    
     var tNow=st.finished?tf:st.t;
     ctx.strokeStyle='rgba(63,182,168,.85)'; ctx.lineWidth=2.2;
     ctx.beginPath();
@@ -146,7 +146,7 @@
     for(var k=0;k<st.rows.length;k++){
       var r=st.rows[k]; if(r.t>tNow+1e-6) break;
       var px2=startX+r.x*scale, py2=startY+r.y*scale;
-      /* 竖直自由落体对照点 */
+      
       ctx.fillStyle='rgba(139,155,176,.55)';
       ctx.beginPath(); ctx.arc(startX,py2,3.2,0,Math.PI*2); ctx.fill();
       ctx.strokeStyle='rgba(79,156,249,.35)'; ctx.lineWidth=1;
@@ -154,7 +154,7 @@
       ctx.fillStyle='#3fb6a8';
       ctx.beginPath(); ctx.arc(px2,py2,4.2,0,Math.PI*2); ctx.fill();
     }
-    /* 当前小球与速度分解 */
+    
     var bx=startX+st.v0*tNow*scale, by=startY+0.5*G*tNow*tNow*scale;
     var grd=ctx.createRadialGradient(bx-3,by-4,1,bx,by,9);
     grd.addColorStop(0,'#fff'); grd.addColorStop(.35,'#ffb86b'); grd.addColorStop(1,'#a05b16');
@@ -171,7 +171,7 @@
     ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei",sans-serif';
     ctx.fillText('抛出点 O（斜槽末端水平）',startX+10,Math.max(14,startY-8));
     ctx.fillText('竖直分运动对照',startX+8,groundY-8);
-    /* 测量卷尺 */
+    
     drawMeasure(startX,startY,scale);
   }
   function updateKv(){

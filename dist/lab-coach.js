@@ -9,7 +9,7 @@
   function qa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel))}
   function click(sel){var el=q(sel); if(el && !el.disabled){el.click(); return true} return false}
 
-  /* ================= 实验定义：热区、名称、速查映射 ================= */
+  
   var LABS={
     'phy:incline':{
       name:'斜面小车 · 探究加速度与力、质量的关系', catalog:'WL-07', host:'#phy-incline .canvas-wrap',
@@ -120,7 +120,7 @@
     limit:{title:'探究限量反应物与过量计算',book:'化学 · 必修第一册',ch:'物质的量 · 化学方程式计算',type:'定量探究实验',rtype:'复分解 / 置换 / 化合反应（定量）'}
   };
 
-  /* ================= 标准流程（依据教材规范与标准演示视频整理） ================= */
+  
   var PROCEDURES={
     'phy:incline':{
       source:'教材“探究加速度与力、质量的关系”标准操作 + 打点计时器演示视频规范（纸带压复写纸下、先通电 1～2 s 再释放、及时关电）',
@@ -240,7 +240,7 @@
     }
   };
 
-  /* ================= 实验前预测（先想后做，完成后对照） ================= */
+  
   var PREDICT={
     'phy:incline':{q:'同一斜面上，已平衡摩擦力（或忽略摩擦）后，仅增大小车质量，小车的加速度如何变化？',options:['变大','变小','不变','无法判断'],answer:2,explain:'a = g(sinθ − μcosθ)，质量 m 在分子分母中被约去；同一斜面上质量不同的小车加速度相同。只有改变拉力 F 并保持 m 不变时，才用 a = F/m 讨论加速度与质量的关系。'},
     'phy:spring':{q:'若 F-x 图像的横轴误用“弹簧总长 l”而不是“伸长量 x”，图线与横轴的交点表示什么？',options:['劲度系数 k','0','弹簧原长 l₀','弹性限度'],answer:2,explain:'F = k(l − l₀)：当 F = 0 时 l = l₀，所以图线与横轴交点是原长；图线斜率仍是劲度系数 k。用伸长量 x 作横轴时图线才过原点。'},
@@ -321,7 +321,7 @@
     });
   }
 
-  /* ================= 术语词典 ================= */
+  
   var TERMS={
     '润洗':{tip:'用待装液少量多次冲洗仪器内壁，防止残留水稀释溶液。',detail:'滴定管、移液管使用前必须用待装液润洗 2～3 次；锥形瓶只用水洗净，绝不能润洗。考点：酸式滴定管未润洗 → 标准液被稀释 → 消耗体积偏大 → 待测浓度偏大。',tags:['滴定','误差分析']},
     '半滴':{tip:'使液滴悬而未落，用锥形瓶内壁靠下，再用少量蒸馏水冲下。',detail:'接近终点时改用半滴（约 0.02 mL）加入并摇匀。终点判断：红色恰好褪去且 30 s 内不恢复。考点：半滴操作是减小滴定误差的关键操作。',tags:['滴定终点','操作规范']},
@@ -369,7 +369,7 @@
   };
   var TERM_KEYS=Object.keys(TERMS).sort(function(a,b){return b.length-a.length});
 
-  /* ================= 底部教练栏 ================= */
+  
   var dock=document.createElement('div');
   dock.className='coach-dock'; dock.id='coachDock'; dock.setAttribute('aria-label','实验教练栏');
   dock.innerHTML='<i class="cd-dot"></i><span class="cd-name" id="coachName"></span>'+
@@ -409,7 +409,7 @@
     '<div><span>术语解释</span><span>悬停看注，点击/右键深读</span></div>';
   document.body.appendChild(help);
 
-  /* ================= 实验速查抽屉 ================= */
+  
   var drawer=document.createElement('aside'); drawer.className='exam-drawer'; drawer.id='examDrawer'; drawer.setAttribute('aria-label','实验信息模块');
   drawer.innerHTML='<div class="exam-head"><div><div class="kicker">实验信息模块 · 可单独取用</div><h2 id="examTitle"></h2><small id="examSub"></small></div><button class="exam-close" id="examClose">关闭 Esc</button></div>'+
     '<div class="exam-tabs" id="examTabs"></div><div class="exam-body" id="examBody"></div>';
@@ -523,7 +523,7 @@
   q('#coachReset').addEventListener('click',resetActive);
   q('#coachDemo').addEventListener('click',demoActive);
 
-  /* ================= 热区与倾倒动画 ================= */
+  
   function ensurePour(host){
     if(!host || q(':scope > .pour-stream',host)) return;
     var s=document.createElement('span'); s.className='pour-stream'; s.setAttribute('aria-hidden','true'); host.appendChild(s);
@@ -557,7 +557,7 @@
     clearTimeout(host._pourT); host._pourT=setTimeout(function(){host.classList.remove('pouring')},900);
   }
 
-  /* ================= 术语括号注与深读 ================= */
+  
   function decorateTerms(){
     var roots=qa('#view-phy .note, #view-phy .formula, #view-phy .footer-note, #view-chem .note, #view-chem .formula, #view-chem .footer-note, #view-chem .m-sec p, #view-bio .note, #view-bio .footer-note, #view-bio .card.soft li');
     roots.forEach(function(root){
@@ -608,7 +608,7 @@
     var el=e.target.closest && e.target.closest('.term'); if(el){e.preventDefault(); hideTermTip(); openTerm(el.dataset.term);}
   });
 
-  /* ================= 当前实验识别 ================= */
+  
   function activeKey(){
     if(document.getElementById('view-phy')){
       var b=q('.subtab[data-phy].on'); if(b) return 'phy:'+b.dataset.phy;
@@ -629,7 +629,7 @@
     if(drawer.classList.contains('open')) renderExam();
   }
 
-  /* ================= 自动演示 / 重置 ================= */
+  
   var demoTimers=[];
   function later(fn,ms){demoTimers.push(setTimeout(fn,ms))}
   function clearDemo(){demoTimers.forEach(clearTimeout); demoTimers=[];}
@@ -694,7 +694,7 @@
     }else{ toast('当前页面暂无可演示的实验'); }
   }
 
-  /* ================= 实验便签（贴在旁边） ================= */
+  
   var stickyOpen=true;
   try{ stickyOpen=localStorage.getItem('labStickyOpen')!=='0'; }catch(err){}
   function stickySetOpen(open){
@@ -761,7 +761,7 @@
   });
   document.addEventListener('pointerup',function(){ if(lsDrag){ lsDrag=null; stickyEl.classList.remove('dragging'); } });
 
-  /* ================= 细节放大镜（读数/关键部位） ================= */
+  
   var lensState={scale:1,x:0,y:0,drag:null};
   function applyLens(){
     q('#llPan').style.transform='translate('+lensState.x+'px,'+lensState.y+'px) scale('+lensState.scale+')';
@@ -1024,7 +1024,7 @@
     e.preventDefault(); openLens();
   });
 
-  /* ================= 快捷键 ================= */
+  
   document.addEventListener('keydown',function(e){
     if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     var k=e.key.toLowerCase();
@@ -1050,7 +1050,7 @@
     else if(k==='?' || k==='h'){ e.preventDefault(); help.classList.toggle('open'); }
   });
 
-  /* 子页切换时刷新教练栏与热区 */
+  
   document.addEventListener('click',function(e){
     if(e.target.closest('.subtab')) setTimeout(refresh,30);
     if(e.target.closest('#benchAdd,#titDrop5,#titDrop1,#titDropHalf,#prepNext')) setTimeout(pulsePour,0);
@@ -1061,9 +1061,9 @@
   }
   window.addEventListener('hashchange',function(){setTimeout(function(){refresh();openInfoFromHash();},60)});
 
-  window.LabCoach={openExam:openExam,closeExam:closeExam,examData:examData,render:renderExam,getTab:function(){return examTab}};
+  window.LabCoach={openExam:openExam,closeExam:closeExam,examData:examData,render:renderExam,getActiveKey:function(){return activeKey()},getTab:function(){return examTab}};
   document.addEventListener('lab-info-open',function(e){ if(e.detail&&e.detail.blockId) openExam(e.detail.blockId); });
-  /* ================= 初始化 ================= */
+  
   observeApparatus();
   decorateTerms();
   refresh();

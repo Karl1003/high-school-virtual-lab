@@ -24,10 +24,10 @@
       return {w:r.width,h:r.height};
     }
     window.LabTools={$,$$,downloadCsv,fitCanvas,setFlow};
+    var Store=window.LabV2.store;
     var LabNotebook=(function(){
-      var KEY='wb-lab-notebook-v1';
-      function read(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):[]}catch(e){return[]}}
-      function write(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+      function read(){ return Store.getList('notebook'); }
+      function write(a){ Store.setList('notebook',a); }
       function render(){
         var n=read();
         if($('#nbCount')) $('#nbCount').textContent=String(n.length);
@@ -59,14 +59,13 @@
     })();
     window.LabNotebook=LabNotebook;
     var LabBase=(function(){
-      var KEY='wb-lab-base-v1';
       var names={coldlight:'冷光核',soviet:'苏维埃波'};
       function normalize(v){ return v==='soviet'?'soviet':'coldlight'; }
       function get(){ return normalize(document.documentElement.getAttribute('data-base')); }
       function apply(v){
         var b=normalize(v);
         document.documentElement.setAttribute('data-base',b);
-        try{ localStorage.setItem(KEY,b); }catch(e){}
+        try{ Store.setText('base',b); }catch(e){}
         var btn=document.getElementById('labBaseBtn');
         if(btn){
           btn.textContent='基底 · '+names[b];
@@ -91,15 +90,15 @@
     })();
     window.LabBase=LabBase;
     var LabPalette=(function(){
-      var RECENT_KEY='wb-lab-palette-recent-v1', MAX=40;
-      var byId={}, items=[], shown=[], active=-1, open=false, prevFocus=null, prevOverflow='', built=false;
+      var MAX=40;
+      var byId={}, items=[], shown=[], extra=[], active=-1, open=false, prevFocus=null, prevOverflow='', built=false;
       var root,input,list,countEl,trigger;
       function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
       function pageFile(){ var f=location.pathname.split('/').pop()||''; try{ return decodeURIComponent(f); }catch(e){ return f; } }
       function go(href){ location.href=href; }
       function setHashSilent(h){ try{ history.replaceState(null,'',h||(location.pathname+location.search)); }catch(e){} }
-      function readRecent(){ try{ var a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-      function remember(id){ try{ var a=readRecent().filter(function(x){ return x!==id; }); a.unshift(id); localStorage.setItem(RECENT_KEY,JSON.stringify(a.slice(0,5))); }catch(e){} }
+      function readRecent(){ var a=Store.getList('recent'); return Array.isArray(a)?a:[]; }
+      function remember(id){ try{ var a=readRecent().filter(function(x){ return x!==id; }); a.unshift(id); Store.setList('recent',a.slice(0,5)); }catch(e){} }
       function isModelPage(){ return pageFile()==='模型工具.html'; }
       function openModule(mode){
         if(isModelPage() && window.ModelLab && window.ModelLab.setMode){
@@ -188,7 +187,15 @@
             add({ id:'exp:'+l.id, cat:'experiment', catLabel:'实验卡', badge:sj.charAt(0), title:l.title, sub:sj+' · '+l.id+' · '+(l.type||''), exact:[l.id.toLowerCase(),(l.title||'').toLowerCase()], hay:[l.title,l.id,l.book,l.ch,l.type,l.rtype||'',l.see||'',l.why||'',l.essence||'',(l.purpose||[]).join(' '),(l.points||[]).join(' '),(l.traps||[]).join(' '),(l.equip||[]).join(' '),(l.materials||[]).join(' '),'实验卡 实验目录'].join(' '), run:function(){ openExperiment(l.id); }});
           });
         }
+        extra.forEach(function(it){ if(it&&it.id&&!byId[it.id]){ items.push(it); byId[it.id]=it; } });
         built=true;
+      }
+      function register(list){
+        (list||[]).forEach(function(it){
+          if(!it||!it.id) return;
+          if(built){ if(!byId[it.id]){ items.push(it); byId[it.id]=it; } }
+          else extra.push(it);
+        });
       }
       function scoreItem(it,q,tokens){
         var hay=(it.hay||it.title||'').toLowerCase(), title=(it.title||'').toLowerCase();
@@ -320,12 +327,12 @@
         },true);
         window.addEventListener('hashchange',function(){ if(open) close(); });
       }
-      return { init:init, open:openPalette, close:close };
+      return { init:init, open:openPalette, close:close, register:register };
     })();
     window.LabPalette=LabPalette;
 
   if(document.getElementById('view-phy')){
-  /* ================= 物理实验室：斜面小车 ================= */
+  
     var G=9.8, L=3.2;
     var phy={
       theta:25, mu:0.15, mass:1, t:0, x:0, v:0, running:false, finished:false,
@@ -469,22 +476,22 @@
       var x0=left+16, y0=bottom-8;
       var x1=x0+Math.cos(th)*slopeLen, y1=y0-Math.sin(th)*slopeLen;
       var x2=x0+Math.cos(th)*slopeLen, y2=y0;
-      /* 背景网格 */
+      
       ctx.strokeStyle='rgba(139,155,176,.08)'; ctx.lineWidth=1;
       for(var gx=0;gx<w;gx+=36){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}
       for(var gy=0;gy<h;gy+=36){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
-      /* 斜面 */
+      
       ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.closePath();
       var grad=ctx.createLinearGradient(x0,y0,x1,y1);
       grad.addColorStop(0,'rgba(63,182,168,.18)'); grad.addColorStop(1,'rgba(79,156,249,.09)');
       ctx.fillStyle=grad; ctx.fill();
       ctx.strokeStyle='#3a4d64'; ctx.lineWidth=2; ctx.stroke();
-      /* 地面 */
+      
       ctx.strokeStyle='#2a3644'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(left-10,bottom-8); ctx.lineTo(right+8,bottom-8); ctx.stroke();
-      /* 角度弧 */
+      
       ctx.strokeStyle='rgba(224,168,79,.8)'; ctx.beginPath(); ctx.arc(x0,y0,46,-th,0); ctx.stroke();
       ctx.fillStyle='#e0a84f'; ctx.font='12px Consolas,monospace'; ctx.fillText(phy.theta+'°',x0+52,y0-12);
-      /* 滑块位置沿斜面（从顶部往下） */
+      
       var frac=Math.min(1,phy.x/L);
       var px=x1+(x0-x1)*frac, py=y1+(y0-y1)*frac;
       var bw=44,bh=28;
@@ -494,9 +501,9 @@
       roundRect(ctx,-bw/2,-bh/2,bw,bh,6); ctx.fill(); ctx.stroke();
       ctx.fillStyle='#eaf5ff'; ctx.font='bold 12px Consolas,monospace'; ctx.fillText('m',-4,4);
       ctx.restore();
-      /* 受力箭头：重力、支持力、摩擦力、速度 */
-      var nx=-Math.sin(th), ny=-Math.cos(th); /* 斜面外法向（左上） */
-      var ux=Math.cos(th), uy=-Math.sin(th);  /* 沿斜面向上 */
+      
+      var nx=-Math.sin(th), ny=-Math.cos(th); 
+      var ux=Math.cos(th), uy=-Math.sin(th);  
       function arrow(x,y,dx,dy,color,label){
         var len=Math.hypot(dx,dy); if(len<2) return;
         ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=2;
@@ -511,13 +518,13 @@
       var stuck=phyStuck();
       if(!stuck) arrow(cx,cy,ux*scale*0.55,uy*scale*0.55,'#e0a84f','f');
       if(phy.v>0.05) arrow(cx,cy,-ux*Math.min(90,phy.v*22),-uy*Math.min(90,phy.v*22),'#a78bfa','v');
-      /* 终点标尺 */
+      
       ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
       ctx.fillText('起点',x1-34,y1-10);
       ctx.fillText('终点',x0-30,y0+16);
       ctx.fillStyle='#e6edf3'; ctx.font='13px Consolas,monospace';
       ctx.fillText('x = '+phy.x.toFixed(2)+' / '+L.toFixed(1)+' m',left+12,30);
-      /* 状态标签 */
+      
       if(stuck && !phy.finished){
         ctx.fillStyle='#e0a84f'; ctx.font='13px "Microsoft YaHei"';
         ctx.fillText('tanθ ≤ μ：静摩擦足以平衡，滑块保持静止',left+12,h-16);
@@ -572,7 +579,7 @@
       if($('#view-model') && $('#view-model').classList.contains('on')) drawModel();
     });
   
-    /* ================= 物理实验室：探究弹簧形变 ================= */
+    
     var springs=[{name:'A · 较软',k:12},{name:'B · 较硬',k:22}];
     var spring={idx:0,zeroed:false,n:0,rows:[],msg:'先点击“校零”确定弹簧原长，再逐次加挂钩码并记录数据。'};
     var spCanvas=$('#springCanvas'), spCtx=spCanvas.getContext('2d');
@@ -602,13 +609,13 @@
       ctx.strokeStyle='rgba(139,155,176,.08)'; ctx.lineWidth=1;
       for(var gx=0;gx<w;gx+=36){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,h);ctx.stroke()}
       for(var gy=0;gy<h;gy+=36){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(w,gy);ctx.stroke()}
-      /* 桌面与铁架台 */
+      
       ctx.strokeStyle='#2a3644'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(24,tableY); ctx.lineTo(w-24,tableY); ctx.stroke();
       ctx.fillStyle='#2a3644'; roundRect(ctx,standX-52,tableY-10,104,10,3); ctx.fill();
       ctx.strokeStyle='#8b9bb0'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(standX,tableY-10); ctx.lineTo(standX,44); ctx.stroke();
       ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(standX,72); ctx.lineTo(standX+22,72); ctx.stroke();
       ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText('铁架台',standX-44,tableY+20);
-      /* 弹簧 */
+      
       var natural=86, top=64, stretchPx=springXcm()*9;
       var sTop=top+16, sBot=sTop+natural+stretchPx;
       ctx.strokeStyle='#9fd8ff'; ctx.lineWidth=2.4; ctx.beginPath();
@@ -616,14 +623,14 @@
       var coils=16, stepY=(natural+stretchPx)/coils;
       for(var i=1;i<=coils;i++){ ctx.lineTo(standX+(i%2?12:-12), sTop+i*stepY-stepY/2); ctx.lineTo(standX, sTop+i*stepY); }
       ctx.stroke();
-      /* 指针与原长线 */
+      
       var originY=sTop+natural;
       ctx.strokeStyle='rgba(224,168,79,.55)'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(standX-34,originY); ctx.lineTo(standX+96,originY); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle='#e0a84f'; ctx.beginPath(); ctx.moveTo(standX,sBot); ctx.lineTo(standX+12,sBot-5); ctx.lineTo(standX+12,sBot+5); ctx.closePath(); ctx.fill();
       ctx.fillStyle='#8b9bb0'; ctx.font='11px "Microsoft YaHei"';
       ctx.fillText('原长位置 x=0',standX+16,originY-6);
-      /* 刻度尺 */
+      
       var rulerX=standX+102, rulerTop=originY-22, rulerH=244;
       ctx.fillStyle='rgba(16,23,32,.9)'; ctx.strokeStyle='#9fd8ff'; ctx.lineWidth=1.4;
       roundRect(ctx,rulerX,rulerTop,30,rulerH,4); ctx.fill(); ctx.stroke();
@@ -635,7 +642,7 @@
         ctx.beginPath(); ctx.moveTo(rulerX,yy); ctx.lineTo(rulerX+(major?14:8),yy); ctx.stroke();
         if(major){ ctx.fillStyle='#8b9bb0'; ctx.fillText(String(cm),rulerX+16,yy+3.5); }
       }
-      /* 钩码 */
+      
       var hx=standX, hangTop=sBot;
       ctx.strokeStyle='#c3d2e2'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(hx,hangTop); ctx.lineTo(hx,hangTop+12); ctx.stroke();
       for(var k=0;k<spring.n;k++){
@@ -647,7 +654,7 @@
       if(spring.n===0){
         ctx.fillStyle='#4a5e75'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText('未挂钩码',hx-26,hangTop+30);
       }
-      /* 顶部状态文字 */
+      
       ctx.fillStyle='#e6edf3'; ctx.font='13px "Microsoft YaHei"';
       ctx.fillText('探究弹簧伸长与弹力关系 · '+springs[spring.idx].name,24,26);
       ctx.fillStyle='#8b9bb0'; ctx.font='12px "Microsoft YaHei"';
@@ -769,7 +776,7 @@
   }
 
   if(document.getElementById('view-chem')){
-  /* ================= 化学实验室：制取 CO₂ ================= */
+  
     var chemSteps=[
       {title:'选择反应试剂',desc:'实验室制取 CO₂ 常用哪组试剂？',options:[
         {label:'大理石 + 稀盐酸',ok:true,why:'正确：反应速率适中，便于控制；生成 CO₂。'},
@@ -810,29 +817,29 @@
       var full=done>=5;
       $('#chemArt').innerHTML='<svg viewBox="0 0 460 340" role="img" aria-label="锥形瓶发生装置与向上排空气收集装置">'+
         '<defs><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff7ff" stop-opacity=".16"/><stop offset="1" stop-color="#9fd8ff" stop-opacity=".05"/></linearGradient></defs>'+
-        /* 桌面 */
+        
         '<line x1="30" y1="302" x2="430" y2="302" stroke="#33475c" stroke-width="3"/>'+
-        /* 锥形瓶 */
+        
         '<path d="M210 122 L250 122 L266 286 L194 286 Z" fill="url(#glass)" stroke="#9fd8ff" stroke-opacity=".7" stroke-width="2.5"/>'+
         '<rect x="210" y="108" width="40" height="18" rx="4" fill="none" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.5"/>'+
-        /* 液体与固体 */
+        
         '<path d="M200 246 L260 246 L266 286 L194 286 Z" fill="'+liquid+'" opacity=".55"/>'+
         '<path d="M204 276 Q230 264 256 276 L258 286 L202 286 Z" fill="'+solid+'" opacity=".85"/>'+
         bubbles+
-        /* 长颈漏斗 */
+        
         '<path d="M230 62 L230 258" stroke="#9fd8ff" stroke-opacity=".7" stroke-width="16" stroke-linecap="round"/>'+
         '<path d="M230 62 L230 258" stroke="#0d1117" stroke-width="11" stroke-linecap="round"/>'+
         '<path d="M214 58 Q230 42 246 58 Z" fill="none" stroke="#9fd8ff" stroke-opacity=".8" stroke-width="2.5"/>'+
-        /* 双孔塞 */
+        
         '<rect x="207" y="98" width="46" height="14" rx="5" fill="#57677a" stroke="#8b9bb0" stroke-width="1.5"/>'+
-        /* 导管：发生瓶 -> 收集瓶 */
+        
         '<path d="M244 100 C300 88 320 88 340 128 L340 248" fill="none" '+gasLine+' stroke-linecap="round"/>'+
-        /* 集气瓶 */
+        
         '<rect x="300" y="150" width="78" height="136" rx="7" fill="url(#glass)" stroke="#9fd8ff" stroke-opacity=".7" stroke-width="2.5"/>'+
         '<line x1="300" y1="152" x2="378" y2="152" stroke="#9fd8ff" stroke-opacity=".75" stroke-width="2.5"/>'+
-        /* 瓶内气体 */
+        
         '<rect x="304" y="'+(full?156:(188-chem.correct*6))+'" width="70" height="'+(full?126:(108+chem.correct*6))+'" rx="5" fill="#9fd8ff" opacity="'+(full?.22:.08+chem.correct*.02)+'"/>'+
-        /* 标签 */
+        
         '<text x="54" y="82" fill="#e6edf3" font-size="14">发生装置</text>'+
         '<text x="54" y="104" fill="#8b9bb0" font-size="12">固液不加热型</text>'+
         '<text x="305" y="138" fill="#e6edf3" font-size="14">收集装置</text>'+
@@ -884,7 +891,7 @@
       renderChem();
     });
   
-    /* ================= 化学实验室：溶液台 ================= */
+    
     var benchReagents={
       hcl:{name:'稀盐酸',formula:'HCl',look:'无色',color:null,ions:'H⁺、Cl⁻'},
       naoh:{name:'氢氧化钠溶液',formula:'NaOH',look:'无色',color:null,ions:'Na⁺、OH⁻'},
@@ -1075,7 +1082,7 @@
   }
 
   if(document.getElementById('view-model')){
-  /* ================= 模型工具：三维投影 ================= */
+  
     var ATOM={H:{c:'#f2f5f8',r:0.34,label:'H',size:.34},C:{c:'#6b7380',r:0.42,label:'C',size:.42},O:{c:'#ef5b5b',r:0.44,label:'O',size:.44},N:{c:'#5b8ef0',r:0.44,label:'N',size:.44},Na:{c:'#a78bfa',r:0.4,label:'Na⁺',size:.4},Cl:{c:'#4ecb8f',r:0.56,label:'Cl⁻',size:.56},S:{c:'#e0b84f',r:0.46,label:'S',size:.46},F:{c:'#7ee787',r:0.32,label:'F',size:.32},B:{c:'#f08a6c',r:0.4,label:'B',size:.4}};
     var models={
       h2o:{name:'水分子 H₂O',kind:'共价分子',geometry:'V 形（角形）',polarity:'极性分子',lonePairs:[{atom:0,dir:[-0.42,0.78,0.46]},{atom:0,dir:[0.42,0.78,-0.46]}],domains:{bond:2,lone:2,shape:'四面体电子构型'},note:'O 原子与两个 H 原子形成极性共价键；V 形结构，键角约 104.5°，是极性分子。',watch:'注意孤对电子对成键电子对的排斥，使键角小于 109.5°。',atoms:[{e:'O',pos:[0,.16,0]},{e:'H',pos:[-.759,-.438,0]},{e:'H',pos:[.759,-.438,0]}],bonds:[[0,1,'c'],[0,2,'c']],angle:[1,0,2,'104.5°'],length:'O—H 约 96 pm',legend:['O 红 · H 白','共价键']},
@@ -1100,7 +1107,7 @@
       deflect:{name:'带电粒子在匀强电场中的偏转',group:'phys',en:'Deflection of a charged particle in a uniform electric field',kind:'偏转电场 · 2.5D 空间模型',geometry:'两平行极板间的偏转电场与粒子轨迹',polarity:'上板高电势（红）、下板低电势（蓝）',bondType:'类平抛运动（a = eU₂/(md)）',note:'电子经加速电压 U₁ 加速后以 v₀ 垂直进入偏转电场；板间只受竖直方向电场力，做类平抛运动：沿板方向匀速，垂直板方向初速度为 0 的匀加速。纵向位移按比例放大显示。',watch:'qU₁ = ½mv₀²；a = eU₂/(md)；t = L/v₀；偏转位移 y = U₂L²/(4U₁d)；偏转角 tanθ = U₂L/(2U₁d)。增大 U₂ 或减小 U₁、d 都会使偏转增大；若 y > d/2 则打在极板上。',custom:'deflect',srx:0.32,sry:-0.52,params:[{key:'u1',label:'加速电压 U₁',min:200,max:2000,step:100,value:800,unit:'V'},{key:'u2',label:'偏转电压 U₂',min:10,max:200,step:10,value:80,unit:'V'},{key:'len',label:'板长 L',min:2,max:8,step:1,value:4,unit:'cm'},{key:'d',label:'板间距 d',min:1,max:4,step:0.5,value:2,unit:'cm'}],legend:['红板 + · 蓝板 − · 绿箭头：偏转电场','青线：电子轨迹 · 黄虚线：出射方向'],terms:[{zh:'带电粒子的加速',en:'acceleration of a charged particle',note:'qU=½mv²，电场力做功等于动能变化；v₀=√(2qU/m)。'},{zh:'类平抛运动',en:'projectile-like motion in a uniform field',note:'初速度与受力方向垂直：沿初速度方向匀速，沿受力方向匀加速。'},{zh:'偏转位移',en:'deflection displacement',note:'y=qUL²/(2mv₀²d)=U₂L²/(4U₁d)（由 qU₁=½mv₀² 代入）。'},{zh:'偏转角',en:'deflection angle',note:'tanθ=v_y/v₀=qUL/(mv₀²d)=U₂L/(2U₁d)；出射速度反向延长线过板长中点。'}]},
       mito:{name:'线粒体（有氧呼吸场所）',group:'bio',en:'Mitochondrion',kind:'细胞器结构',geometry:'双层膜细胞器（内膜折叠成嵴）',polarity:'有氧呼吸的主要场所',bondType:'磷脂双分子层（外膜 · 内膜）',note:'线粒体由双层膜包被：外膜平整，内膜向内折叠形成嵴，嵴增大了内膜面积；内部为线粒体基质，含有少量 DNA、RNA 和核糖体。',watch:'有氧呼吸第二阶段在线粒体基质进行，第三阶段在线粒体内膜上进行；线粒体普遍存在于真核细胞中。',custom:'mito',legend:['外膜 · 内膜（嵴）· 基质','双层膜细胞器'],terms:[{zh:'线粒体',en:'mitochondrion',note:'真核细胞中进行有氧呼吸的主要场所，双层膜细胞器。'},{zh:'嵴',en:'cristae',note:'线粒体内膜向内折叠形成的褶皱，增大了内膜面积。'},{zh:'线粒体基质',en:'mitochondrial matrix',note:'内膜包围的腔内液体，含与丙酮酸和水反应相关的酶。'},{zh:'有氧呼吸',en:'aerobic respiration',note:'细胞在氧的参与下，通过多种酶的催化，把葡萄糖彻底氧化分解成 CO₂ 和 H₂O 并释放大量能量的过程。'}]}
     };
-    /* 构造 3×3×3 NaCl 晶格（一个面心立方常规晶胞：顶点+面心 Na⁺，棱心+体心 Cl⁻） */
+    
     (function(){
       var step=1.02, base=-step;
       for(var ix=0;ix<3;ix++)for(var iy=0;iy<3;iy++)for(var iz=0;iz<3;iz++){
@@ -1128,7 +1135,7 @@
       }).filter(function(o){ return Math.abs(o.a.pos[0])<0.02 && Math.abs(o.a.pos[1])<0.02 && Math.abs(o.a.pos[2])<0.02; })[0].i;
       models.nacl.octaNeighbors=[nb['x+'],nb['x-'],nb['y+'],nb['y-'],nb['z+'],nb['z-']];
     })();
-    /* 构造金刚石型常规晶胞：顶点 8 + 面心 6 + 内部 4 个 C，共 18 个位点、净含 8 个 C */
+    
     (function(){
       var a=2.16, half=a/2, d=a*Math.sqrt(3)/4;
       function push(u,v,w,site){ models.diamond.atoms.push({e:'C',pos:[(u-0.5)*a,(v-0.5)*a,(w-0.5)*a],site:site}); }
@@ -1405,7 +1412,7 @@
         var m=models[key], st=MODEL_STRUCT[key];
         msg.textContent='已命中：'+raw+' → '+m.name+(st&&st.formula?'（'+st.formula+(st.smiles?' · SMILES '+st.smiles:'')+'）':'')+'；本地结构表直读，未调用外部解析器。';
         msg.className='note ok';
-        if(window.ModelSelect && window.ModelSelect(key)){ /* 由模型页统一处理分组与渲染 */ }
+        if(window.ModelSelect && window.ModelSelect(key)){  }
         else if(window.ModelLab && window.ModelLab.openModel) window.ModelLab.openModel(key);
         else { var chip=document.querySelector('#modelChips .model-chip[data-key="'+key+'"]'); if(chip) chip.click(); }
       }else{
@@ -2307,7 +2314,7 @@
         var cfg=ATOM[p.e];
         return {x:p.x,y:p.y,z:p.z,r:Math.max(16,frontR(p,cfg)+6)};
       }) : null;
-      /* 晶胞框：8 个顶点与 12 条棱（背面棱先画、正面棱后画） */
+      
       var cellEdgesBack=[], cellEdgesFront=[];
       if(isCrystal && model.cellFrame!==false){
         var st=ck==='nacl'?(m.step||1.02):(m.cellHalf||1.08), cp=[];
@@ -2323,7 +2330,7 @@
         cellEdgesBack.forEach(function(ed){ ctx.beginPath(); ctx.moveTo(ed.a.x,ed.a.y); ctx.lineTo(ed.b.x,ed.b.y); ctx.stroke(); });
         ctx.restore();
       }
-      /* 配位多面体：NaCl 八面体（体心 Cl⁻ + 6 个面心 Na⁺）/ 金刚石正四面体（内部 C + 4 个近邻 C） */
+      
       var polyNeighbors=ck==='nacl'?m.octaNeighbors:ck==='diamond'?m.crystalNeighbors:null;
       var polyCenter=ck==='nacl'?m.octaCenter:ck==='diamond'?m.crystalCenter:null;
       var showPoly=isCrystal && !!model.octa && !!polyNeighbors && polyCenter!=null && polyNeighbors.length===(ck==='nacl'?6:4);
@@ -2344,16 +2351,16 @@
         });
       }
       var pickIdx=(isCrystal && model.picked!=null && projected[model.picked])?model.picked:null;
-      /* 原子：按 z 排序，远处先画 */
+      
       var order=projected.map(function(p,i){return {p:p,i:i}}).sort(function(a,b){return a.p.z-b.p.z});
-      /* 叠层模型：先铺半透明比例球（范德华半径占位） */
+      
       if(mode==='overlay'){
         order.forEach(function(o){
           var p=o.p, cfg=ATOM[p.e], rad=Math.max(10,cfg.size*1.35*scale*0.62*p.f);
           drawGhost(ctx,p.x,p.y,rad,cfg.c);
         });
       }
-      /* 键 */
+      
       ctx.save(); ctx.globalAlpha=showPoly ? 0.3 : 1;
       bonds.forEach(function(b){
         var p=projected[b[0]], q=projected[b[1]], type=b[2];
@@ -2400,7 +2407,7 @@
         }
       });
       ctx.restore();
-      /* 前景原子：球棍球 / 比例球 / 叠层内部小球 / 棍状端点 */
+      
       order.forEach(function(o){
         var p=o.p, cfg=ATOM[p.e], rad=frontR(p,cfg);
         var dimmed=showPoly && !polyFocus[o.i] && o.i!==pickIdx;
@@ -2427,7 +2434,7 @@
         }
         ctx.restore();
       });
-      /* 配位多面体棱与高亮环 */
+      
       if(showPoly){
         var polyEdges=ck==='nacl'?[[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[2,5],[3,4],[3,5]]:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
         ctx.save(); ctx.strokeStyle='rgba(125,211,252,.92)'; ctx.lineWidth=1.8;
@@ -2439,7 +2446,7 @@
           ctx.strokeStyle=i===polyCenter?'rgba(167,139,250,.95)':'rgba(125,211,252,.9)'; ctx.lineWidth=2; ctx.stroke();
         });
       }
-      /* 点击选中的离子 / 原子：金色高亮环 */
+      
       if(pickIdx!=null){
         var pk=projected[pickIdx], pcfg=ATOM[pk.e], prad=frontR(pk,pcfg);
         ctx.save(); ctx.strokeStyle='#ffd166'; ctx.lineWidth=2.4;
@@ -2448,13 +2455,13 @@
         ctx.beginPath(); ctx.arc(pk.x,pk.y,prad+11,0,Math.PI*2); ctx.stroke();
         ctx.restore();
       }
-      /* 晶胞正面棱 */
+      
       if(cellEdgesFront.length){
         ctx.save(); ctx.strokeStyle='rgba(143,190,255,.62)'; ctx.lineWidth=1.5;
         cellEdgesFront.forEach(function(ed){ ctx.beginPath(); ctx.moveTo(ed.a.x,ed.a.y); ctx.lineTo(ed.b.x,ed.b.y); ctx.stroke(); });
         ctx.restore();
       }
-      /* 孤对电子：示意为紫点电子云 */
+      
       if(model.showLone && m.lonePairs && m.lonePairs.length){
         m.lonePairs.forEach(function(lp){
           var ca=atoms[lp.atom], c=projected[lp.atom];
@@ -2469,7 +2476,7 @@
           ctx.restore();
         });
       }
-      /* 键角标注 */
+      
       if(model.showAngle && m.angle){
         var ia=m.angle[0], ic=m.angle[1], ib=m.angle[2];
         var A=projected[ia], C=projected[ic], B=projected[ib];
@@ -2483,7 +2490,7 @@
         ctx.fillText(m.angle[3],lx,ly); ctx.textAlign='left';
         if(m.length){ ctx.fillStyle='#bfe9e2'; ctx.font='12px "Microsoft YaHei"'; ctx.fillText(m.length,14,h-16); }
       }
-      /* 电荷偏移：δ+/δ− 与键偶极箭头 */
+      
       if(model.showPolar && atoms && atoms.length){
         var pol=modelPolarInfo(m);
         if(pol && pol.arrows.length){
@@ -2513,7 +2520,7 @@
           ctx.fillText(pol.arrows.length?'δ− 电子对偏向电负性大的原子 · 箭头指向 δ−':'非极性键：共用电子对不偏移',14,38);
         }
       }
-      /* 底部提示 */
+      
       ctx.fillStyle='rgba(139,155,176,.8)'; ctx.font='12px "Microsoft YaHei"';
       ctx.fillText('拖动旋转 · 滚轮缩放 · 当前：'+m.name+' · '+REP_INFO[mode].short,14,20);
       if(isCrystal && mode!=='lewis'){
