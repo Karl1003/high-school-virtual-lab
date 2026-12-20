@@ -147,7 +147,8 @@
       ['chem-titration','中和滴定','ChemTitration'],
       ['chem-balance','配平天平','ChemBalance'],
       ['chem-limit','限量反应台','ChemLimit'],
-      ['bio-microscope','高倍显微镜','BioMicroscope']
+      ['bio-microscope','高倍显微镜','BioMicroscope'],
+      ['bio-plasmolysis','质壁分离与复原','BioPlasmolysis']
     ];
   function discoverModules(){
     MODULE_DEFS.forEach(function(d,i){ if(window[d[2]] && !modules[d[0]]) registerModule(d[0],{title:d[1],api:window[d[2]],order:i+1}); });

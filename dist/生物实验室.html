@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>生物实验室 · 高倍显微镜实验台</title>
+<title>生物实验室 · 高倍显微镜与质壁分离</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="bio-microscope.css">
+<link rel="stylesheet" href="bio-plasmolysis.css">
 <link rel="stylesheet" href="lab-bases.css">
 <link rel="stylesheet" href="lab-info.css">
 <link rel="stylesheet" href="lab-v2.css">
@@ -33,11 +34,18 @@
   <div class="page-head">
     <div>
       <div class="kicker">生物实验室 · 分子与细胞 · 显微观察</div>
-      <h1>生物实验台（高倍显微镜观察）</h1>
-      <p class="sub">一个完整的显微观察标准流程：对光 → 放装片 → 低倍镜调焦 → 移像至中央 → 转高倍镜 → 细准焦调焦 → 观察记录。覆盖目镜与物镜放大倍数、倒像与移像口诀、高倍镜视野变化、视野细胞数目换算等高频考点；支持实验记录本与 CSV 导出。</p>
+      <h1>生物实验台</h1>
+      <p class="sub">两个显微观察实验：高倍显微镜（对光 → 放片 → 低倍调焦 → 移像 → 高倍镜 → 细准焦 → 记录）与<b>探究植物细胞的吸水和失水（质壁分离与复原）</b>——多细胞成片排列的紫色洋葱鳞片叶外表皮，用连续动画呈现水分子进出、液泡缩小加深、原生质层与细胞壁分离与复原；支持 0.5 g/mL 高浓度对照、引流操作、记录本与 CSV 导出。</p>
     </div>
-    <div class="row"><a class="btn small" href="实验目录.html">实验目录</a><a class="btn small primary" href="实验目录.html">查看实验卡 SW-01</a></div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+      <div class="subtabs" role="tablist" aria-label="生物实验切换">
+        <button class="subtab on" data-bio="microscope" role="tab" aria-selected="true">高倍显微镜</button>
+        <button class="subtab" data-bio="plasmolysis" role="tab" aria-selected="false">质壁分离与复原</button>
+      </div>
+      <div class="row"><a class="btn small" href="实验目录.html">实验目录</a><a class="btn small primary" href="实验目录.html#exp-SW-08">查看实验卡 SW-08</a></div>
+    </div>
   </div>
+  <div id="bio-microscope">
   <div class="workflow" id="microFlow" aria-label="显微镜观察流程">
     <span class="flow-step on"><b>1</b>对光</span>
     <span class="flow-step"><b>2</b>放装片</span>
@@ -150,7 +158,106 @@
       </ul>
     </div>
   </div>
-  <p class="footer-note">说明：本台以洋葱鳞片叶表皮细胞装片为例，目镜取 10×，物镜 10× → 40×，放大倍数 100× → 400×；视野细胞为示意绘制，数量换算按考试口径计算。</p>
+  <p class="footer-note">说明：本台以洋葱鳞片叶外表皮细胞装片为例，目镜取 10×，物镜 10× → 40×，放大倍数 100× → 400×；视野细胞为示意绘制，数量换算按考试口径计算。</p>
+  </div>
+  <div id="bio-plasmolysis" style="display:none">
+    <div class="workflow" id="plasFlow" aria-label="质壁分离与复原实验流程">
+      <span class="flow-step done"><b>1</b>制片（清水）</span>
+      <span class="flow-step on"><b>2</b>低倍观察初始</span>
+      <span class="flow-step"><b>3</b>引流加蔗糖</span>
+      <span class="flow-step"><b>4</b>观察质壁分离</span>
+      <span class="flow-step"><b>5</b>引流加清水</span>
+      <span class="flow-step"><b>6</b>观察质壁分离复原</span>
+    </div>
+    <div class="apparatus-bar" aria-label="质壁分离实验器材">
+      <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M20 3 L20 14"/><rect x="10" y="16" width="20" height="5" rx="2"/><path d="M28 13 L31 18"/></svg><b>光学显微镜</b></span>
+      <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="10" y="6" width="20" height="12" rx="2"/><path d="M14 6 L14 3 M26 6 L26 3"/></svg><b>紫色洋葱鳞片叶外表皮</b></span>
+      <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="7" y="9" width="26" height="7" rx="2"/><path d="M11 9 L11 5 L29 5 L29 9"/></svg><b>载玻片 / 盖玻片</b></span>
+      <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M15 4 L25 4 L23 14 L17 14 Z"/><path d="M20 14 L20 20"/></svg><b>0.3 g/mL 蔗糖溶液</b></span>
+      <span class="apparatus-chip"><svg viewBox="0 0 40 24"><path d="M16 5 L24 5 L22 15 L18 15 Z"/><path d="M20 15 L20 20 M16 20 L24 20"/></svg><b>清水 / 滴管</b></span>
+      <span class="apparatus-chip"><svg viewBox="0 0 40 24"><rect x="9" y="8" width="22" height="10" rx="2"/><path d="M14 8 L14 18 M20 8 L20 18 M26 8 L26 18"/></svg><b>吸水纸</b></span>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="apparatus" id="plasArt" aria-label="紫色洋葱鳞片叶外表皮细胞群的显微视野">
+          <canvas id="plasCanvas" aria-label="质壁分离与复原动态显微视野：多细胞排列，水分子进出，原生质层与细胞壁分离及复原"></canvas>
+        </div>
+        <div class="metrics plas-metrics" style="margin-top:12px">
+          <div class="metric"><span>外界溶液</span><b id="plasMedium">清水</b></div>
+          <div class="metric"><span>水分子净流向</span><b id="plasFlowDir">动态平衡</b></div>
+          <div class="metric"><span>液泡体积（相对）</span><b id="plasVacuole">100%</b></div>
+          <div class="metric"><span>液泡颜色</span><b id="plasColor">浅紫</b></div>
+          <div class="metric"><span>原生质层位置</span><b id="plasProto">紧贴细胞壁</b></div>
+          <div class="metric"><span>细胞活性</span><b id="plasAlive">正常（具活性）</b></div>
+        </div>
+        <div class="card soft" style="margin-top:12px">
+          <div class="card-head" style="margin-bottom:6px"><h3 style="margin:0">观察提示</h3><span class="pill" id="plasStatus">初始状态</span></div>
+          <p class="note" id="plasHint" style="margin:0"></p>
+          <p class="note" style="margin:6px 0 0">细胞液相对浓度：<b id="plasConcVal">相对 100%</b> · 视野为 400× 示意，细胞成片排列，注意观察不同细胞开始分离的先后差异。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>质壁分离实验操作台</h2><span class="pill">按流程操作</span></div>
+        <div class="micro-sec">
+          <h3>① 观察初始装片 <span class="note" style="font-weight:400;margin-left:6px">紫色大液泡 · 原生质层紧贴细胞壁</span></h3>
+          <div class="micro-row">
+            <button class="btn small" id="plasReset">重置实验</button>
+            <button class="btn small" id="plasPause" aria-pressed="false">暂停动画</button>
+          </div>
+        </div>
+        <div class="micro-sec">
+          <h3>② 引流法更换外界溶液 <span class="note" style="font-weight:400;margin-left:6px">滴管滴加 · 吸水纸对侧吸引</span></h3>
+          <div class="micro-row">
+            <button class="btn primary" id="plasSucrose">滴加 0.3 g/mL 蔗糖（引流）</button>
+            <button class="btn" id="plasWater" disabled>滴加清水（引流）</button>
+          </div>
+          <div class="micro-row plas-conc" style="margin-top:8px" role="group" aria-label="蔗糖溶液浓度选择">
+            <button class="btn small" id="plasConcStd" aria-pressed="true">标准：0.3 g/mL 蔗糖</button>
+            <button class="btn small" id="plasConcHigh" aria-pressed="false">拓展对照：0.5 g/mL（过高）</button>
+          </div>
+          <p class="note" style="margin:7px 0 0">引流操作：在盖玻片一侧滴加溶液，在另一侧用吸水纸吸引，重复 2～3 次，使盖玻片下液体充分替换。</p>
+        </div>
+        <div class="micro-sec">
+          <h3>③ 操作要点</h3>
+          <ul class="note" style="margin:0;padding-left:18px;line-height:1.7">
+            <li>选材：紫色洋葱鳞片叶<b>外表皮</b>——大液泡呈紫色，便于观察原生质层位置；洋葱内表皮液泡无色，不选作首选材料。</li>
+            <li>蔗糖浓度：标准用 0.3 g/mL；浓度过低现象不明显，过高（如 0.5 g/mL）会使细胞过度失水死亡而不能复原。</li>
+            <li>动态本质：外界浓度 &gt; 细胞液浓度 → 渗透失水；外界浓度 &lt; 细胞液浓度 → 渗透吸水。</li>
+          </ul>
+        </div>
+        <div class="micro-sec">
+          <h3>④ 记录</h3>
+          <div class="micro-row">
+            <button class="btn small" id="plasSave" disabled>保存到记录本</button>
+            <button class="btn small" id="plasCsv" disabled>导出操作 CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-head"><h2>实验现象记录</h2><span class="pill" id="plasCount">0 条</span></div>
+        <div class="table-wrap plas-rows">
+          <table>
+            <thead><tr><th>#</th><th>阶段</th><th>观察现象</th><th>本质解释</th></tr></thead>
+            <tbody id="plasRows"><tr><td colspan="4" class="note">还没有记录：完成一次引流操作后会自动记入。</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card soft">
+        <h3>高频考点与举一反三</h3>
+        <ul class="note plas-key">
+          <li><b>实验名称</b>：探究植物细胞的吸水和失水（观察质壁分离与复原）；选材需用成熟的植物细胞（有大液泡），紫色洋葱鳞片叶外表皮效果最好。</li>
+          <li><b>质壁分离</b>：外界溶液浓度大于细胞液浓度时，细胞渗透失水，原生质层与细胞壁分离；<b>细胞壁全透性、基本不变</b>，间隙充满外界溶液。</li>
+          <li><b>质壁分离复原</b>：滴加清水后，外界溶液浓度小于细胞液浓度，细胞渗透吸水，原生质层重新紧贴细胞壁。</li>
+          <li><b>原理</b>：原生质层（细胞膜 + 液泡膜 + 两层膜之间的细胞质）相当于半透膜，且具有选择透过性；膜两侧存在浓度差。</li>
+          <li><b>举一反三</b>：KNO₃、尿素、乙二醇等可透过膜进入细胞 → 质壁分离后自动复原；黑藻叶肉细胞可借助叶绿体观察；动物细胞无细胞壁，只会吸水涨破或失水皱缩，不发生质壁分离。</li>
+          <li><b>应用</b>：证明成熟植物细胞能通过渗透作用吸水或失水；判断细胞死活；粗略比较细胞液浓度大小。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-note">说明：本台为标准教材实验的示意模拟，视野中 400× 下多细胞排列、原生质层收缩及水分子流向均为教学放大表达；颜色深浅随液泡体积与细胞液相对浓度变化，不代表真实吸光度测量。</p>
+  </div>
 </section>
 </main>
 <aside class="nb-drawer" id="nbDrawer" aria-label="实验记录本">
@@ -165,6 +272,7 @@
 <script src="lab-v2.js"></script>
 <script src="lab-app.js"></script>
 <script src="bio-microscope.js"></script>
+<script src="bio-plasmolysis.js"></script>
 <script src="experiments-data.js"></script>
 <script src="lab-info.js"></script>
 <script src="lab-coach.js"></script>
