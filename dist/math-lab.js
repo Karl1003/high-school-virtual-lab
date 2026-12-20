@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -17,7 +17,9 @@ var META={
   stats:{title:'频率分布直方图与数字特征',en:'Frequency histogram and summary statistics',route:'#stats'},
   hyper:{title:'双曲线与渐近线',en:'Hyperbola, foci and asymptotes',route:'#hyper'},
   parabola:{title:'抛物线与焦点准线',en:'Parabola, focus and directrix',route:'#parabola'},
-  normal:{title:'正态分布与 3σ 原则',en:'Normal distribution and three-sigma rule',route:'#normal'}
+  normal:{title:'正态分布与 3σ 原则',en:'Normal distribution and three-sigma rule',route:'#normal'},
+  regression:{title:'线性回归与最小二乘',en:'Linear regression and least squares',route:'#regression'},
+  indep:{title:'独立性检验与 2×2 列联表',en:'Independence test and chi-square contingency table',route:'#indep'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -31,11 +33,15 @@ var DEFAULTS={
   stats:{binWidth:10,q:75,sel:2},
   hyper:{a:4,b:3,t:0.9},
   parabola:{p:2,t:1.2},
-  normal:{mu:0,sigma:1,k:1}
+  normal:{mu:0,sigma:1,k:1},
+  regression:{slope:1.2,intercept:0.5,noise:1,pull:0},
+  indep:{a:28,b:22,c:16,d:34}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
 var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null};
+var REG_X=[-4,-3,-2,-1,0,1,2,3,4,5];
+var REG_PATTERN=[0.8,-0.6,0.4,-0.9,0.5,-0.3,0.7,-0.8,0.6,-0.4];
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -1236,6 +1242,204 @@ function normalCsvLines(){
   lines.push('3σ 原则,'+N.fmt(info.p1*100,2)+'% / '+N.fmt(info.p2*100,2)+'% / '+N.fmt(info.p3*100,2)+'%');
   return lines;
 }
+function regInfo(p){
+  var slope=clamp(p.slope,-2,2), intercept=clamp(p.intercept,-3,3), noise=clamp(p.noise,0,2), pull=clamp(p.pull,-6,6);
+  var pts=REG_X.map(function(x,i){ return {x:x,y:intercept+slope*x+noise*REG_PATTERN[i]+(i===REG_X.length-1?pull:0)}; });
+  var n=pts.length, sx=0, sy=0;
+  pts.forEach(function(q){ sx+=q.x; sy+=q.y; });
+  var xbar=sx/n, ybar=sy/n, sxx=0, sxy=0, syy=0;
+  pts.forEach(function(q){ var dx=q.x-xbar, dy=q.y-ybar; sxx+=dx*dx; sxy+=dx*dy; syy+=dy*dy; });
+  var b=sxx>1e-12?sxy/sxx:0, a=ybar-b*xbar;
+  var r=sxy/Math.sqrt(sxx*syy);
+  if(!isFinite(r)) r=0;
+  var r2=r*r, q=0, preds=[];
+  pts.forEach(function(pt){ var yh=a+b*pt.x, e=pt.y-yh; preds.push(yh); q+=e*e; });
+  return {pts:pts,n:n,xbar:xbar,ybar:ybar,sxx:sxx,sxy:sxy,syy:syy,b:b,a:a,r:r,r2:r2,q:q,preds:preds,slope:slope,intercept:intercept,noise:noise,pull:pull};
+}
+function drawRegression(){
+  var cv=$('mathRegressionCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=regInfo(P.regression), narrow=w<520, pad=34;
+  var ylo=Infinity, yhi=-Infinity;
+  info.pts.forEach(function(pt){ if(pt.y<ylo) ylo=pt.y; if(pt.y>yhi) yhi=pt.y; });
+  var yl1=info.a+info.b*(-6), yl2=info.a+info.b*7;
+  ylo=Math.min(ylo,yl1,yl2)-1; yhi=Math.max(yhi,yl1,yl2)+1;
+  var ystep=niceStep(yhi-ylo);
+  var ymin=Math.floor(ylo/ystep)*ystep, ymax=Math.ceil(yhi/ystep)*ystep;
+  if(ymax-ymin<ystep*4){ ymax=ymin+ystep*4; }
+  var map=mapRect(w,h,-6,7,ymin,ymax,pad);
+  state.regGeom={map:map,w:w,h:h,pad:pad,yr:map.yr};
+  drawAxes(ctx,w,h,map,{step:1,yStep:ystep,xTickStep:narrow?2:1,yTickStep:ystep,xLabel:'x',yLabel:'y',origin:'O'});
+  clipPlot(ctx,w,h,pad,function(){
+    ctx.save();
+    ctx.strokeStyle=C.residual; ctx.lineWidth=2.8; ctx.lineCap='butt';
+    info.pts.forEach(function(pt,i){
+      ctx.beginPath(); ctx.moveTo(map.x(pt.x),map.y(pt.y)); ctx.lineTo(map.x(pt.x),map.y(info.preds[i])); ctx.stroke();
+    });
+    ctx.strokeStyle=C.regLine; ctx.lineWidth=2.6; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(map.x(-6),map.y(yl1)); ctx.lineTo(map.x(7),map.y(yl2)); ctx.stroke();
+    var mx=map.x(info.xbar), my=map.y(info.ybar);
+    ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(mx,my,7.8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=C.meanPoint; ctx.beginPath(); ctx.arc(mx,my,4.8,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=C.meanPoint; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(mx-9,my); ctx.lineTo(mx+9,my); ctx.moveTo(mx,my-9); ctx.lineTo(mx,my+9); ctx.stroke();
+    info.pts.forEach(function(pt,i){
+      var X=map.x(pt.x), Y=map.y(pt.y), last=i===info.n-1;
+      ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(X,Y,last?7.4:6.2,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=last?C.regLine:C.scatter; ctx.beginPath(); ctx.arc(X,Y,last?5.2:4.2,0,Math.PI*2); ctx.fill();
+      if(last){ ctx.strokeStyle=C.regLine; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(X,Y,9.4,0,Math.PI*2); ctx.stroke(); }
+    });
+    var lastPt=info.pts[info.n-1], lx=map.x(lastPt.x), ly=map.y(lastPt.y);
+    if(lx>w-pad-64) softLabel(ctx,'P₁₀',lx-16,ly-13,C.regLine,'right');
+    else softLabel(ctx,'P₁₀',lx+14,ly-13,C.regLine,'left');
+    if(!narrow) softLabel(ctx,'(x̄, ȳ)',mx+10,my+16,C.meanPoint,'left');
+    ctx.restore();
+  });
+  var eqText='ŷ = '+N.fmt(info.b,3)+'x'+(info.a>=0?' + ':' − ')+N.fmt(Math.abs(info.a),3);
+  softLabel(ctx,eqText,pad+8,14,C.regLine,'left');
+  softLabel(ctx,narrow?'R² = '+N.fmt(info.r2,3):'r = '+N.fmt(info.r,4)+'，R² = '+N.fmt(info.r2,4),w-pad-8,14,C.ink,'right');
+  syncRegressionUI();
+}
+function syncRegressionUI(){
+  var p=P.regression, info=regInfo(p);
+  if($('regSlope')) $('regSlope').value=info.slope;
+  if($('regIntercept')) $('regIntercept').value=info.intercept;
+  if($('regNoise')) $('regNoise').value=info.noise;
+  if($('regPull')) $('regPull').value=info.pull;
+  if($('regSlopeLbl')) $('regSlopeLbl').textContent='原始斜率 '+N.fmt(info.slope,1);
+  if($('regInterceptLbl')) $('regInterceptLbl').textContent='截距 '+N.fmt(info.intercept,1);
+  if($('regNoiseLbl')) $('regNoiseLbl').textContent='波动 '+N.fmt(info.noise,1);
+  if($('regPullLbl')) $('regPullLbl').textContent='P₁₀ 偏移 '+N.fmt(info.pull,1);
+  if($('regPill')) $('regPill').textContent='最小二乘回归 ŷ = bx + a';
+  if($('regEqMetric')) $('regEqMetric').textContent=N.fmt(info.b,3)+'x'+(info.a>=0?' + ':' − ')+N.fmt(Math.abs(info.a),3);
+  if($('regRMetric')) $('regRMetric').textContent=N.fmt(info.r,4);
+  if($('regR2Metric')) $('regR2Metric').textContent=N.fmt(info.r2,4);
+  if($('regQMetric')) $('regQMetric').textContent=N.fmt(info.q,3);
+  var eq='ŷ = '+N.fmt(info.b,3)+'x'+(info.a>=0?' + ':' − ')+N.fmt(Math.abs(info.a),3);
+  if($('regEq')) $('regEq').textContent=eq;
+  if($('regSlopeFormula')) $('regSlopeFormula').textContent='b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)² = '+N.fmt(info.sxy,3)+' / '+N.fmt(info.sxx,3)+' = '+N.fmt(info.b,4);
+  if($('regInterceptFormula')) $('regInterceptFormula').textContent='a = ȳ − b x̄ = '+N.fmt(info.ybar,3)+' − '+N.fmt(info.b,4)+' × '+N.fmt(info.xbar,2)+' = '+N.fmt(info.a,4);
+  if($('regCorrFormula')) $('regCorrFormula').textContent='r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²] = '+N.fmt(info.r,4);
+  if($('regFitFormula')) $('regFitFormula').textContent='R² = r² = '+N.fmt(info.r2,4)+'；残差平方和 Q = Σ(yᵢ − ŷᵢ)² = '+N.fmt(info.q,4);
+  if($('regCenterNote')) $('regCenterNote').textContent='样本中心 (x̄, ȳ) = ('+N.fmt(info.xbar,2)+', '+N.fmt(info.ybar,2)+')；回归直线必过样本中心。';
+}
+function regressionCsvLines(){
+  var info=regInfo(P.regression), lines=['项目,数值'];
+  lines.push('原始斜率,'+N.fmt(info.slope,1)); lines.push('原始截距,'+N.fmt(info.intercept,1)); lines.push('波动幅度,'+N.fmt(info.noise,1)); lines.push('P₁₀ 偏移,'+N.fmt(info.pull,1));
+  lines.push('回归方程,ŷ = '+N.fmt(info.b,4)+'x'+(info.a>=0?' + ':' − ')+N.fmt(Math.abs(info.a),4)); lines.push('样本中心,('+N.fmt(info.xbar,2)+'，'+N.fmt(info.ybar,2)+')');
+  lines.push('相关系数 r,'+N.fmt(info.r,4)); lines.push('决定系数 R²,'+N.fmt(info.r2,4)); lines.push('残差平方和 Q,'+N.fmt(info.q,4));
+  return lines;
+}
+function indepInfo(p){
+  var a=clamp(Math.round(p.a),1,60), b=clamp(Math.round(p.b),1,60), c=clamp(Math.round(p.c),1,60), d=clamp(Math.round(p.d),1,60);
+  var n=a+b+c+d, r1=a+b, r2=c+d, c1=a+c, c2=b+d;
+  var denom=r1*r2*c1*c2;
+  var chi=denom>0?n*Math.pow(a*d-b*c,2)/denom:0;
+  var pv=clamp(2*(1-normalCdf(Math.sqrt(Math.max(0,chi)))),0,1);
+  var level=chi>10.828?3:chi>6.635?2:chi>3.841?1:0;
+  var short=level===3?'α = 0.001 有关联':level===2?'α = 0.01 有关联':level===1?'α = 0.05 有关联':'证据不足';
+  var text=level===3?'在 α = 0.001 水平认为有关联':level===2?'在 α = 0.01 水平认为有关联（α = 0.001 水平证据不足）':level===1?'在 α = 0.05 水平认为有关联（α = 0.01 水平证据不足）':'没有充分证据认为有关联（χ² ≤ 3.841）';
+  return {a:a,b:b,c:c,d:d,n:n,r1:r1,r2:r2,c1:c1,c2:c2,e11:r1*c1/n,e12:r1*c2/n,e21:r2*c1/n,e22:r2*c2/n,chi:chi,pv:pv,level:level,short:short,text:text};
+}
+function drawIndep(){
+  var cv=$('mathIndepCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=indepInfo(P.indep), narrow=w<520, pad=16;
+  clearPaper(ctx,w,h);
+  var labelW=narrow?30:42, gap=narrow?10:20;
+  var availW=w-2*pad-labelW-gap;
+  var tableW=Math.min(availW*0.52,narrow?180:280), cellW=tableW/2;
+  var barsX=pad+labelW+tableW+gap, barsW=Math.max(48,w-pad-barsX);
+  var scaleTop=h-84, zoneTop=30, zoneBot=scaleTop-18, headH=18, tableLeft=pad+labelW;
+  var rowH=clamp((zoneBot-zoneTop-headH)/2,38,narrow?58:118);
+  var topY=zoneTop+Math.max(0,Math.floor((zoneBot-zoneTop-headH-2*rowH)/2));
+  var tableTop=topY+headH;
+  var cells=[{k:'a',v:info.a,e:info.e11,r:0,c:0},{k:'b',v:info.b,e:info.e12,r:0,c:1},{k:'c',v:info.c,e:info.e21,r:1,c:0},{k:'d',v:info.d,e:info.e22,r:1,c:1}];
+  state.indepGeom={w:w,h:h,cells:cells.map(function(cell){ return {k:cell.k,x:tableLeft+cell.c*cellW,y:tableTop+cell.r*rowH,w:cellW,h:rowH}; })};
+  ctx.save();
+  ctx.font=(narrow?'10px':'11px')+' "Microsoft YaHei",sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=C.tableA; ctx.fillText('类别 1',tableLeft+cellW/2,topY+8);
+  ctx.fillStyle=C.tableB; ctx.fillText('类别 2',tableLeft+cellW*1.5,topY+8);
+  ctx.fillStyle=C.muted; ctx.textAlign='right';
+  ctx.fillText('组 A',tableLeft-7,tableTop+rowH/2);
+  ctx.fillText('组 B',tableLeft-7,tableTop+rowH*1.5);
+  cells.forEach(function(cell){
+    var X=tableLeft+cell.c*cellW, Y=tableTop+cell.r*rowH;
+    ctx.fillStyle=cell.c===0?C.tableA:C.tableB; ctx.globalAlpha=0.11; ctx.fillRect(X,Y,cellW,rowH); ctx.globalAlpha=1;
+    ctx.strokeStyle=C.axis; ctx.lineWidth=1.1; ctx.strokeRect(X+0.5,Y+0.5,cellW-1,rowH-1);
+    ctx.fillStyle=C.muted; ctx.font='9px Consolas,monospace'; ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText(cell.k,X+5,Y+4);
+    ctx.fillStyle=C.ink; ctx.font='700 '+(narrow?'13px':'16px')+' Consolas,"Microsoft YaHei",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(cell.v),X+cellW/2,Y+rowH*0.38);
+    ctx.fillStyle=C.muted; ctx.font=(narrow?'9.5px':'10.5px')+' Consolas,"Microsoft YaHei",monospace';
+    ctx.fillText('E = '+N.fmt(cell.e,1),X+cellW/2,Y+rowH*0.72);
+  });
+  ctx.font=(narrow?'9.5px':'10.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillStyle=C.tableA; ctx.fillRect(barsX,topY+4,8,8); ctx.fillStyle=C.muted; ctx.fillText('类别 1',barsX+12,topY+8);
+  var lx2=barsX+Math.min(62,barsW*0.45);
+  ctx.fillStyle=C.tableB; ctx.fillRect(lx2,topY+4,8,8); ctx.fillStyle=C.muted; ctx.fillText('类别 2',lx2+12,topY+8);
+  var bh=clamp(rowH*0.42,14,22);
+  function drawBar(rowY,v1,v2){
+    var total=v1+v2, w1=barsW*v1/total, y=rowY-bh/2;
+    ctx.fillStyle=C.tableA; ctx.fillRect(barsX,y,w1,bh);
+    ctx.fillStyle=C.tableB; ctx.fillRect(barsX+w1,y,barsW-w1,bh);
+    ctx.strokeStyle=C.axis; ctx.lineWidth=1; ctx.strokeRect(barsX+0.5,y+0.5,barsW-1,bh-1);
+    ctx.font='600 '+(narrow?'9.5px':'10.5px')+' Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    if(w1>=36){ ctx.fillStyle=C.paper; ctx.fillText(N.fmt(v1/total*100,1)+'%',barsX+w1/2,rowY+0.5); }
+    if(barsW-w1>=36){ ctx.fillStyle=C.ink; ctx.fillText(N.fmt(v2/total*100,1)+'%',barsX+w1+(barsW-w1)/2,rowY+0.5); }
+  }
+  drawBar(tableTop+rowH/2,info.a,info.b);
+  drawBar(tableTop+rowH*1.5,info.c,info.d);
+  var trackTop=scaleTop+18, trackH=15, trackBot=trackTop+trackH;
+  var sx0=pad+4, sx1=w-pad-4, maxV=Math.max(12,Math.ceil(info.chi+1));
+  function SX(v){ return sx0+clamp(v/maxV,0,1)*(sx1-sx0); }
+  ctx.fillStyle=C.muted; ctx.font=(narrow?'10px':'11px')+' "Microsoft YaHei",sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('χ² 统计量（df = 1）',sx0,scaleTop+6);
+  ctx.fillStyle=C.chiHit; ctx.font='700 '+(narrow?'10.5px':'11.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.textAlign='right'; ctx.fillText('χ² = '+N.fmt(info.chi,3)+'，P ≈ '+N.fmt(info.pv,4),sx1,scaleTop+6);
+  ctx.fillStyle=C.grid; ctx.fillRect(sx0,trackTop,sx1-sx0,trackH);
+  ctx.fillStyle=C.tableA; ctx.globalAlpha=0.2; ctx.fillRect(SX(0),trackTop,SX(3.841)-SX(0),trackH); ctx.globalAlpha=1;
+  ctx.fillStyle=C.tableB; ctx.globalAlpha=0.26; ctx.fillRect(SX(3.841),trackTop,SX(6.635)-SX(3.841),trackH); ctx.globalAlpha=1;
+  ctx.fillStyle=C.chiHit; ctx.globalAlpha=0.24; ctx.fillRect(SX(6.635),trackTop,SX(maxV)-SX(6.635),trackH); ctx.globalAlpha=1;
+  ctx.strokeStyle=C.axis; ctx.lineWidth=1; ctx.strokeRect(sx0+0.5,trackTop+0.5,sx1-sx0-1,trackH-1);
+  [3.841,6.635,10.828].forEach(function(v){
+    var X=SX(v);
+    ctx.strokeStyle=C.chiCrit; ctx.lineWidth=1.7; ctx.beginPath(); ctx.moveTo(X,trackTop-4); ctx.lineTo(X,trackBot+3); ctx.stroke();
+    ctx.fillStyle=C.ink; ctx.font=(narrow?'9px':'10px')+' Consolas,monospace'; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(N.fmt(v,3),X,trackBot+7);
+  });
+  var hx=SX(info.chi);
+  ctx.strokeStyle=C.chiHit; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(hx,trackTop-5); ctx.lineTo(hx,trackBot+3); ctx.stroke();
+  ctx.fillStyle=C.chiHit; ctx.beginPath(); ctx.moveTo(hx,trackTop-12); ctx.lineTo(hx-5,trackTop-4); ctx.lineTo(hx+5,trackTop-4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  syncIndepUI();
+}
+function syncIndepUI(){
+  var p=P.indep, info=indepInfo(p);
+  ['a','b','c','d'].forEach(function(k){
+    var el=$('indep'+k.toUpperCase()); if(el) el.value=info[k];
+    var lb=$('indep'+k.toUpperCase()+'Lbl'); if(lb) lb.textContent=k+' = '+info[k];
+  });
+  if($('indepPill')) $('indepPill').textContent='2×2 列联表 χ² 检验';
+  if($('indepChiMetric')) $('indepChiMetric').textContent=N.fmt(info.chi,3);
+  if($('indepDfMetric')) $('indepDfMetric').textContent='1';
+  if($('indepCritMetric')) $('indepCritMetric').textContent='3.841 / 6.635';
+  if($('indepConclusionMetric')) $('indepConclusionMetric').textContent=info.short;
+  if($('indepFormula')) $('indepFormula').textContent='χ² = n(ad − bc)² / [(a+b)(c+d)(a+c)(b+d)]';
+  if($('indepFormulaNum')) $('indepFormulaNum').textContent='χ² = '+info.n+' × ('+info.a+'×'+info.d+' − '+info.b+'×'+info.c+')² / [('+info.a+'+'+info.b+')('+info.c+'+'+info.d+')('+info.a+'+'+info.c+')('+info.b+'+'+info.d+')] = '+N.fmt(info.chi,3);
+  if($('indepExpectFormula')) $('indepExpectFormula').textContent='期望频数 E₁₁ = (a+b)(a+c)/n = '+info.r1+'×'+info.c1+'/'+info.n+' = '+N.fmt(info.e11,1)+'；E₁₂ = '+N.fmt(info.e12,1)+'；E₂₁ = '+N.fmt(info.e21,1)+'；E₂₂ = '+N.fmt(info.e22,1);
+  if($('indepChiRule')) $('indepChiRule').textContent='自由度 df = (2−1)(2−1) = 1；临界值：χ²₀.₀₅ = 3.841，χ²₀.₀₁ = 6.635，χ²₀.₀₀₁ = 10.828；P ≈ '+N.fmt(info.pv,4);
+  if($('indepConclusion')) $('indepConclusion').textContent='χ² = '+N.fmt(info.chi,3)+'，'+info.text+'。';
+}
+function indepCsvLines(){
+  var info=indepInfo(P.indep), lines=['项目,数值'];
+  lines.push('a（组A·类别1）,'+info.a); lines.push('b（组A·类别2）,'+info.b); lines.push('c（组B·类别1）,'+info.c); lines.push('d（组B·类别2）,'+info.d);
+  lines.push('合计 n,'+info.n); lines.push('χ² 统计量,'+N.fmt(info.chi,3)); lines.push('自由度 df,1'); lines.push('P 值,'+N.fmt(info.pv,4)); lines.push('结论,'+info.text);
+  return lines;
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -1250,6 +1454,8 @@ function drawModule(key){
   else if(key==='hyper') drawHyper();
   else if(key==='parabola') drawParabola();
   else if(key==='normal') drawNormal();
+  else if(key==='regression') drawRegression();
+  else if(key==='indep') drawIndep();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -1264,6 +1470,8 @@ function syncUI(key){
   if(key==='hyper'||!key) syncHyperUI();
   if(key==='parabola'||!key) syncParabolaUI();
   if(key==='normal'||!key) syncNormalUI();
+  if(key==='regression'||!key) syncRegressionUI();
+  if(key==='indep'||!key) syncIndepUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -1332,6 +1540,13 @@ function setParams(key,patch){
       if(k==='mu') p.mu=clamp(Math.round(v*2)/2,-3,3);
       if(k==='sigma') p.sigma=clamp(Math.round(v*10)/10,0.5,2);
       if(k==='k') p.k=clamp(Math.round(v*4)/4,0.5,3);
+    }else if(key==='regression'){
+      if(k==='slope') p.slope=clamp(Math.round(v*10)/10,-2,2);
+      if(k==='intercept') p.intercept=clamp(Math.round(v*10)/10,-3,3);
+      if(k==='noise') p.noise=clamp(Math.round(v*10)/10,0,2);
+      if(k==='pull') p.pull=clamp(Math.round(v*10)/10,-6,6);
+    }else if(key==='indep'){
+      if(k==='a'||k==='b'||k==='c'||k==='d') p[k]=clamp(Math.round(v),1,60);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
@@ -1346,6 +1561,8 @@ function setParams(key,patch){
   if(key==='hyper'){ p.a=clamp(Math.round(p.a*2)/2,2,6); p.b=clamp(Math.round(p.b*2)/2,1,6); p.t=clamp(Math.round(p.t*20)/20,-1.2,1.2); }
   if(key==='parabola'){ p.p=clamp(Math.round(p.p*2)/2,1,6); p.t=clamp(Math.round(p.t*20)/20,-1.8,1.8); }
   if(key==='normal'){ p.mu=clamp(Math.round(p.mu*2)/2,-3,3); p.sigma=clamp(Math.round(p.sigma*10)/10,0.5,2); p.k=clamp(Math.round(p.k*4)/4,0.5,3); }
+  if(key==='regression'){ p.slope=clamp(Math.round(p.slope*10)/10,-2,2); p.intercept=clamp(Math.round(p.intercept*10)/10,-3,3); p.noise=clamp(Math.round(p.noise*10)/10,0,2); p.pull=clamp(Math.round(p.pull*10)/10,-6,6); }
+  if(key==='indep'){ ['a','b','c','d'].forEach(function(k){ p[k]=clamp(Math.round(p[k]),1,60); }); }
   syncUI(key);
   drawModule(key);
   return JSON.parse(JSON.stringify(p));
@@ -1370,6 +1587,17 @@ function stopAnim(){
   if(prev&&prev.key==='normal'){
     P.normal.k=clamp(Math.round(P.normal.k*4)/4,0.5,3);
     syncNormalUI(); drawNormal();
+  }
+  if(prev&&prev.key==='regression'){
+    P.regression.slope=clamp(Math.round(P.regression.slope*10)/10,-2,2);
+    P.regression.intercept=clamp(Math.round(P.regression.intercept*10)/10,-3,3);
+    P.regression.noise=clamp(Math.round(P.regression.noise*10)/10,0,2);
+    P.regression.pull=clamp(Math.round(P.regression.pull*10)/10,-6,6);
+    syncRegressionUI(); drawRegression();
+  }
+  if(prev&&prev.key==='indep'){
+    ['a','b','c','d'].forEach(function(k){ P.indep[k]=clamp(Math.round(P.indep[k]),1,60); });
+    syncIndepUI(); drawIndep();
   }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
@@ -1401,6 +1629,8 @@ function startAnim(key,target,dur){
       if(key==='hyper'){ P.hyper.a=Math.round(P.hyper.a*2)/2; P.hyper.b=Math.round(P.hyper.b*2)/2; P.hyper.t=clamp(Math.round(P.hyper.t*20)/20,-1.2,1.2); }
       if(key==='parabola'){ P.parabola.p=clamp(Math.round(P.parabola.p*2)/2,1,6); P.parabola.t=clamp(Math.round(P.parabola.t*20)/20,-1.8,1.8); }
       if(key==='normal'){ P.normal.mu=clamp(Math.round(P.normal.mu*2)/2,-3,3); P.normal.sigma=clamp(Math.round(P.normal.sigma*10)/10,0.5,2); P.normal.k=clamp(Math.round(P.normal.k*4)/4,0.5,3); }
+      if(key==='regression'){ P.regression.slope=clamp(Math.round(P.regression.slope*10)/10,-2,2); P.regression.intercept=clamp(Math.round(P.regression.intercept*10)/10,-3,3); P.regression.noise=clamp(Math.round(P.regression.noise*10)/10,0,2); P.regression.pull=clamp(Math.round(P.regression.pull*10)/10,-6,6); }
+      if(key==='indep'){ ['a','b','c','d'].forEach(function(k){ P.indep[k]=clamp(Math.round(P.indep[k]),1,60); }); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -1440,6 +1670,10 @@ function demo(key){
     startAnim('parabola',{t:P.parabola.t>0?-1.6:1.6},3600);
   }else if(key==='normal'){
     startAnim('normal',{k:Math.abs(P.normal.k-3)<0.01?1:3},3200);
+  }else if(key==='regression'){
+    startAnim('regression',{pull:Math.abs(P.regression.pull)<0.5?5:0},3600);
+  }else if(key==='indep'){
+    startAnim('indep',{a:P.indep.a>=35?28:40},3200);
   }
   return true;
 }
@@ -1514,9 +1748,15 @@ function csvCurrent(){
   }else if(k==='parabola'){
     name='数学演示-抛物线与焦点准线.csv';
     lines=parabolaCsvLines();
-  }else{
+  }else if(k==='normal'){
     name='数学演示-正态分布与3σ原则.csv';
     lines=normalCsvLines();
+  }else if(k==='regression'){
+    name='数学演示-线性回归与最小二乘.csv';
+    lines=regressionCsvLines();
+  }else{
+    name='数学演示-独立性检验与列联表.csv';
+    lines=indepCsvLines();
   }
   if(T.downloadCsv) T.downloadCsv(name,lines);
   setMsg('已导出 CSV：'+name);
@@ -1567,6 +1807,14 @@ function summaryCurrent(){
   if(k==='normal'){
     var no=normalInfo(P.normal);
     return 'X ~ N('+N.fmt(no.mu,2)+', '+N.fmt(no.sigma,2)+'²)；μ = '+N.fmt(no.mu,2)+'，σ = '+N.fmt(no.sigma,2)+'；P(|X − μ| < '+N.fmt(no.k,2)+'σ) = '+N.fmt(no.prob,4)+'（'+N.fmt(no.prob*100,2)+'%）；区间 ['+N.fmt(no.lo,2)+', '+N.fmt(no.hi,2)+']；3σ 原则：'+N.fmt(no.p1*100,2)+'% / '+N.fmt(no.p2*100,2)+'% / '+N.fmt(no.p3*100,2)+'%';
+  }
+  if(k==='regression'){
+    var rg=regInfo(P.regression);
+    return 'ŷ = '+N.fmt(rg.b,4)+'x'+(rg.a>=0?' + ':' − ')+N.fmt(Math.abs(rg.a),4)+'；样本中心 ('+N.fmt(rg.xbar,2)+', '+N.fmt(rg.ybar,2)+')；r = '+N.fmt(rg.r,4)+'，R² = '+N.fmt(rg.r2,4)+'；残差平方和 Q = '+N.fmt(rg.q,4);
+  }
+  if(k==='indep'){
+    var ig=indepInfo(P.indep);
+    return 'a = '+ig.a+'，b = '+ig.b+'，c = '+ig.c+'，d = '+ig.d+'，n = '+ig.n+'；χ² = '+N.fmt(ig.chi,3)+'，df = 1，P ≈ '+N.fmt(ig.pv,4)+'；'+ig.text;
   }
   var hp=hyperInfo(P.hyper);
   return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
@@ -1627,6 +1875,14 @@ function bindModuleEvents(){
   bindRange('normalMu',function(v){ setParams('normal',{mu:v}); setMsg(''); });
   bindRange('normalSigma',function(v){ setParams('normal',{sigma:v}); setMsg(''); });
   bindRange('normalK',function(v){ setParams('normal',{k:v}); setMsg(''); });
+  bindRange('regSlope',function(v){ setParams('regression',{slope:v}); setMsg(''); });
+  bindRange('regIntercept',function(v){ setParams('regression',{intercept:v}); setMsg(''); });
+  bindRange('regNoise',function(v){ setParams('regression',{noise:v}); setMsg(''); });
+  bindRange('regPull',function(v){ setParams('regression',{pull:v}); setMsg(''); });
+  bindRange('indepA',function(v){ setParams('indep',{a:v}); setMsg(''); });
+  bindRange('indepB',function(v){ setParams('indep',{b:v}); setMsg(''); });
+  bindRange('indepC',function(v){ setParams('indep',{c:v}); setMsg(''); });
+  bindRange('indepD',function(v){ setParams('indep',{d:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -1640,6 +1896,8 @@ function bindModuleEvents(){
   $$('.math-preset-hyper').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('hyper',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-parabola').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('parabola',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-normal').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('normal',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-regression').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('regression',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-indep').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('indep',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-stats-bin').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',{binWidth:Number(btn.dataset.width)}); setMsg(''); }); });
   var tcv=$('mathTrigCanvas');
   if(tcv){
@@ -1806,6 +2064,48 @@ function bindModuleEvents(){
     ncv.addEventListener('pointerup',function(){ ndrag=false; });
     ncv.addEventListener('pointercancel',function(){ ndrag=false; });
   }
+  var rgcv=$('mathRegressionCanvas');
+  if(rgcv){
+    var rgdrag=null;
+    function moveRegPointer(ev){
+      var g=state.regGeom; if(!g||!rgdrag) return;
+      var r=rgcv.getBoundingClientRect(), y=ev.clientY-r.top;
+      var worldDelta=-(y-rgdrag.y)/(g.h-2*g.pad)*(g.yr[1]-g.yr[0]);
+      setParams('regression',{pull:rgdrag.pull+worldDelta}); setMsg('');
+    }
+    rgcv.addEventListener('pointerdown',function(ev){
+      var r=rgcv.getBoundingClientRect(), y=ev.clientY-r.top;
+      rgdrag={y:y,pull:P.regression.pull}; try{rgcv.setPointerCapture(ev.pointerId);}catch(e){}
+      moveRegPointer(ev);
+    });
+    rgcv.addEventListener('pointermove',function(ev){ if(rgdrag) moveRegPointer(ev); });
+    rgcv.addEventListener('pointerup',function(){ rgdrag=null; });
+    rgcv.addEventListener('pointercancel',function(){ rgdrag=null; });
+  }
+  var igcv=$('mathIndepCanvas');
+  if(igcv){
+    var igdrag=null;
+    function cellHit(ev){
+      var g=state.indepGeom; if(!g) return '';
+      var r=igcv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+      for(var i=0;i<g.cells.length;i++){
+        var c=g.cells[i];
+        if(x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h) return c.k;
+      }
+      return '';
+    }
+    igcv.addEventListener('pointerdown',function(ev){
+      var k=cellHit(ev); if(!k) return;
+      igdrag={k:k,x:ev.clientX,val:P.indep[k]}; try{igcv.setPointerCapture(ev.pointerId);}catch(e){}
+    });
+    igcv.addEventListener('pointermove',function(ev){
+      if(!igdrag) return;
+      var delta=Math.round((ev.clientX-igdrag.x)/5), patch={};
+      patch[igdrag.k]=igdrag.val+delta; setParams('indep',patch); setMsg('');
+    });
+    igcv.addEventListener('pointerup',function(){ igdrag=null; });
+    igcv.addEventListener('pointercancel',function(){ igdrag=null; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -1819,7 +2119,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.4.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.5.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();

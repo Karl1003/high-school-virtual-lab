@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 12 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 14 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -51,6 +51,8 @@
       <button class="subtab" data-math="hyper" role="tab" aria-selected="false">双曲线与渐近线</button>
       <button class="subtab" data-math="parabola" role="tab" aria-selected="false">抛物线与焦点准线</button>
       <button class="subtab" data-math="normal" role="tab" aria-selected="false">正态分布与 3σ 原则</button>
+      <button class="subtab" data-math="regression" role="tab" aria-selected="false">线性回归与最小二乘</button>
+      <button class="subtab" data-math="indep" role="tab" aria-selected="false">独立性检验与列联表</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -634,6 +636,108 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">σ 是标准差，方差是 σ²，写 N(μ, σ²) 时不要把 σ² 写成 σ；3σ 原则给出的是区间概率而不是某一点的概率，连续型随机变量 P(X = a) = 0；μ 改变只使曲线左右平移，不改变形状，σ 改变才会改变曲线的胖瘦与峰值；对称轴是 x = μ，不一定与 y 轴重合；曲线与 x 轴无限接近但永不相交，总面积恒为 1；求某区间概率时先利用对称性把区间化到关于 μ 对称或已知的 3σ 区间。</p></div>
     </div>
     <div class="math-terms" aria-label="正态分布术语"><span><b>正态分布</b> normal distribution</span><span><b>正态曲线</b> normal curve</span><span><b>均值</b> mean</span><span><b>标准差</b> standard deviation</span><span><b>3σ 原则</b> three-sigma rule</span><span><b>标准正态分布</b> standard normal distribution</span></div>
+  </div>
+
+  <div id="math-regression" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathRegressionCanvas" aria-label="线性回归散点图、最小二乘回归直线与残差"></canvas></div>
+        <p class="sci-figcaption"><b>图 13 · 线性回归与最小二乘（x–y 平面）</b>蓝色散点为 10 组样本数据 (xᵢ, yᵢ)，橙红色实线为最小二乘回归直线 ŷ = bx + a，橙色竖直线段为各观测点到回归直线的竖直残差 eᵢ = yᵢ − ŷᵢ，紫色圆点与十字为样本中心 (x̄, ȳ)，回归直线必过样本中心；红色大点为第 10 个观测点 P₁₀。可在画布任意处按住上下拖动改变 P₁₀ 的纵坐标，观察离群点对回归直线、相关系数 r 与决定系数 R² 的影响。</p>
+        <div class="math-legend" aria-label="线性回归图例"><span><i class="math-dot c-fn"></i>观测点 (xᵢ, yᵢ)</span><span><i class="math-dot c-fe"></i>回归直线 ŷ = bx + a</span><span><i class="math-dot c-fe2"></i>残差 eᵢ</span><span><i class="math-dot c-vt"></i>样本中心 (x̄, ȳ)</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>回归方程 ŷ</span><b id="regEqMetric">1.173x + 0.513</b></div>
+          <div class="metric"><span>相关系数 r</span><b id="regRMetric">0.9833</b></div>
+          <div class="metric"><span>决定系数 R²</span><b id="regR2Metric">0.9668</b></div>
+          <div class="metric"><span>残差平方和 Q</span><b id="regQMetric">3.901</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathRegressionDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathRegressionReset">重置</button>
+          <button class="btn small" id="mathRegressionCsv">导出 CSV</button>
+          <button class="btn small" id="mathRegressionSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>回归参数</h2><span class="pill" id="regPill">最小二乘回归 ŷ = bx + a</span></div>
+        <div class="control"><label><span>原始数据趋势斜率</span><b id="regSlopeLbl">原始斜率 1.2</b></label><input type="range" id="regSlope" min="-2" max="2" step="0.1" value="1.2" aria-label="原始数据趋势斜率"></div>
+        <div class="control"><label><span>原始数据截距</span><b id="regInterceptLbl">截距 0.5</b></label><input type="range" id="regIntercept" min="-3" max="3" step="0.5" value="0.5" aria-label="原始数据截距"></div>
+        <div class="control"><label><span>随机波动幅度</span><b id="regNoiseLbl">波动 1.0</b></label><input type="range" id="regNoise" min="0" max="2" step="0.1" value="1" aria-label="随机波动幅度"></div>
+        <div class="control"><label><span>第 10 个观测点偏移（可拖动画布）</span><b id="regPullLbl">P₁₀ 偏移 0.0</b></label><input type="range" id="regPull" min="-6" max="6" step="0.1" value="0" aria-label="第 10 个观测点偏移"></div>
+        <p class="note math-line">图中 10 个观测点由线性趋势叠加固定波动图样生成；最小二乘回归直线是使残差平方和 Q 最小的直线。上下拖动画面或用滑块改变 P₁₀，可观察单个离群点对回归直线、r 与 R² 的影响。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-regression" data-preset='{"slope":1.2,"intercept":0.5,"noise":0.4,"pull":0}'>强正相关</button>
+          <button class="btn small math-preset-regression" data-preset='{"slope":1,"intercept":0,"noise":1.2,"pull":0}'>中等正相关</button>
+          <button class="btn small math-preset-regression" data-preset='{"slope":-1.2,"intercept":1,"noise":0.5,"pull":0}'>负相关</button>
+          <button class="btn small math-preset-regression" data-preset='{"slope":1.2,"intercept":0.5,"noise":0.4,"pull":5}'>离群点影响</button>
+          <button class="btn small math-preset-regression" data-preset='{"slope":0,"intercept":0,"noise":1.6,"pull":0}'>几乎无关</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>最小二乘公式、相关系数与决定系数</h3>
+          <p class="formula" id="regEq">ŷ = 1.173x + 0.513</p>
+          <p class="formula" id="regSlopeFormula">b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)² = 96.800 / 82.500 = 1.1733</p>
+          <p class="formula" id="regInterceptFormula">a = ȳ − b x̄ = 1.100 − 1.1733 × 0.50 = 0.5133</p>
+          <p class="formula" id="regCorrFormula">r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²] = 0.9833</p>
+          <p class="formula" id="regFitFormula">R² = r² = 0.9668；残差平方和 Q = Σ(yᵢ − ŷᵢ)² = 3.9013</p>
+          <p class="note math-line" id="regCenterNote">样本中心 (x̄, ȳ) = (0.50, 1.10)；回归直线必过样本中心。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">线性回归用最小二乘法估计回归直线 ŷ = bx + a，使残差平方和 Q = Σ(yᵢ − ŷᵢ)² 最小。对 n 组样本 (xᵢ, yᵢ)，记样本中心为 (x̄, ȳ)，则斜率 b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²，截距 a = ȳ − b x̄，回归直线必过样本中心 (x̄, ȳ)。相关系数 r = Σ(xᵢ − x̄)(yᵢ − ȳ) / √[Σ(xᵢ − x̄)² · Σ(yᵢ − ȳ)²]，满足 |r| ≤ 1；r &gt; 0 为正相关，r &lt; 0 为负相关，|r| 越接近 1 线性相关程度越强。决定系数 R² = r²，表示回归直线能解释的 y 的变异比例，R² 越接近 1 拟合效果越好；残差 eᵢ = yᵢ − ŷᵢ 是观测值与回归直线预测值之差。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">由样本数据求 x̄、ȳ 与回归方程；利用回归直线过样本中心求参数或预测值；给定 x 求 ŷ 并解释实际意义；相关系数 r 的符号、绝对值大小与相关强弱判断；残差与残差平方和的计算及残差图分析；决定系数 R² 的含义与不同模型拟合效果比较；将非线性关系通过换元转化为线性回归；根据散点图选择合适模型；结合独立性检验辨析“相关关系”与“因果关系”。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">回归方程表示的是预测值，应写作 ŷ = bx + a 而不是 y = bx + a；斜率 b 与相关系数 r 的公式不同，b 带单位、r 无量纲；r 的符号与 b 的符号一致，且 −1 ≤ r ≤ 1；回归直线必过样本中心 (x̄, ȳ)，但不一定经过每一个样本点；最小二乘是使残差平方和最小，不是使残差绝对值之和最小；R² = r² 只适用于一元线性回归；回归预测应在样本范围内合理使用，相关关系不能直接推出因果关系。</p></div>
+    </div>
+    <div class="math-terms" aria-label="线性回归术语"><span><b>线性回归</b> linear regression</span><span><b>最小二乘法</b> least squares method</span><span><b>样本中心</b> sample centroid</span><span><b>残差</b> residual</span><span><b>相关系数</b> correlation coefficient</span><span><b>决定系数</b> coefficient of determination</span></div>
+  </div>
+
+  <div id="math-indep" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathIndepCanvas" aria-label="2×2 列联表、构成比例条形图与卡方检验统计量"></canvas></div>
+        <p class="sci-figcaption"><b>图 14 · 2×2 列联表、构成比例与 χ² 独立性检验（统计图版）</b>左侧为 2×2 列联表的观测频数 a、b、c、d 与对应期望频数 E（组 A / 组 B × 类别 1 / 类别 2），右侧为两组中类别 1 与类别 2 的构成比例条形图；下方横轴为 χ² 检验统计量刻度，三条竖线分别标出自由度 df = 1 时的临界值 3.841（α = 0.05）、6.635（α = 0.01）与 10.828（α = 0.001），朱红三角标出当前 χ² 值。可在左侧表格的任意单元格上按住左右拖动调整该格频数。</p>
+        <div class="math-legend" aria-label="独立性检验图例"><span><i class="math-dot c-fn"></i>类别 1 频数与构成</span><span><i class="math-dot c-fe2"></i>类别 2 频数与构成</span><span><i class="math-dot c-fe"></i>χ² 观测值与临界区域</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>χ² 统计量</span><b id="indepChiMetric">5.844</b></div>
+          <div class="metric"><span>自由度 df</span><b id="indepDfMetric">1</b></div>
+          <div class="metric"><span>临界值 0.05 / 0.01</span><b id="indepCritMetric">3.841 / 6.635</b></div>
+          <div class="metric"><span>检验结论</span><b id="indepConclusionMetric" class="math-metric-s">α = 0.05 有关联</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathIndepDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathIndepReset">重置</button>
+          <button class="btn small" id="mathIndepCsv">导出 CSV</button>
+          <button class="btn small" id="mathIndepSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>列联表频数</h2><span class="pill" id="indepPill">2×2 列联表 χ² 检验</span></div>
+        <div class="control"><label><span>a：组 A · 类别 1（可拖表格）</span><b id="indepALbl">a = 28</b></label><input type="range" id="indepA" min="1" max="60" step="1" value="28" aria-label="组 A 类别 1 频数 a"></div>
+        <div class="control"><label><span>b：组 A · 类别 2</span><b id="indepBLbl">b = 22</b></label><input type="range" id="indepB" min="1" max="60" step="1" value="22" aria-label="组 A 类别 2 频数 b"></div>
+        <div class="control"><label><span>c：组 B · 类别 1</span><b id="indepCLbl">c = 16</b></label><input type="range" id="indepC" min="1" max="60" step="1" value="16" aria-label="组 B 类别 1 频数 c"></div>
+        <div class="control"><label><span>d：组 B · 类别 2</span><b id="indepDLbl">d = 34</b></label><input type="range" id="indepD" min="1" max="60" step="1" value="34" aria-label="组 B 类别 2 频数 d"></div>
+        <p class="note math-line">以 2×2 列联表检验两个分类变量是否有关联：a、b、c、d 为观测频数，n = a + b + c + d；表格每格下方显示该格期望频数 E。可在画布表格单元格上按住左右拖动快速调整频数。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-indep" data-preset='{"a":28,"b":22,"c":16,"d":34}'>默认边界案例 χ² ≈ 5.84</button>
+          <button class="btn small math-preset-indep" data-preset='{"a":40,"b":10,"c":12,"d":38}'>强关联 χ² ≈ 31.41</button>
+          <button class="btn small math-preset-indep" data-preset='{"a":32,"b":18,"c":20,"d":30}'>中等关联 χ² ≈ 5.77</button>
+          <button class="btn small math-preset-indep" data-preset='{"a":25,"b":25,"c":24,"d":26}'>接近独立 χ² ≈ 0.04</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>χ² 统计量、期望频数与临界值</h3>
+          <p class="formula" id="indepFormula">χ² = n(ad − bc)² / [(a+b)(c+d)(a+c)(b+d)]</p>
+          <p class="formula" id="indepFormulaNum">χ² = 100 × (28×34 − 22×16)² / [(28+22)(16+34)(28+16)(22+34)] = 5.844</p>
+          <p class="formula" id="indepExpectFormula">期望频数 E₁₁ = (a+b)(a+c)/n = 50×44/100 = 22.0；E₁₂ = 28.0；E₂₁ = 22.0；E₂₂ = 28.0</p>
+          <p class="note math-line" id="indepChiRule">自由度 df = (2−1)(2−1) = 1；临界值：χ²₀.₀₅ = 3.841，χ²₀.₀₁ = 6.635，χ²₀.₀₀₁ = 10.828；P ≈ 0.0156</p>
+          <p class="note math-line" id="indepConclusion">χ² = 5.844，在 α = 0.05 水平认为有关联（α = 0.01 水平证据不足）。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">2×2 列联表把两个分类变量的频数按行、列交叉列出：a、b 为组 A 中类别 1、类别 2 的频数，c、d 为组 B 中类别 1、类别 2 的频数，n = a + b + c + d。独立性检验的原假设 H₀ 为两个分类变量相互独立，检验统计量 χ² = n(ad − bc)² / [(a+b)(c+d)(a+c)(b+d)]，自由度 df = (2−1)(2−1) = 1。某格的期望频数 E = （该行合计 × 该列合计）/ n；χ² 刻画观测频数与期望频数的偏离程度，χ² 越大，拒绝 H₀ 的证据越强。常用临界值：χ²₀.₀₅ = 3.841，χ²₀.₀₁ = 6.635，χ²₀.₀₀₁ = 10.828；当 χ² &gt; 临界值时，在相应显著性水平 α 下认为两个分类变量有关联。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">补全 2×2 列联表并求合计；用公式计算 χ² 统计量并与 3.841、6.635、10.828 比较；根据 χ² 值作出“在 α = 0.05 / 0.01 水平认为有关联”的规范表述；由 χ² 临界值反推频数或参数范围；由样本频率估计总体概率；等高堆积条形图判断关联性；独立性检验与反证法的区别；区分“有关联”与“因果关系”；结合线性回归判断两个变量间是函数关系、相关关系还是独立性检验问题。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">χ² 公式分子是 n(ad − bc)²，分母是四个边际和 (a+b)(c+d)(a+c)(b+d)，不要漏乘 n 或写错分母；注意 a、b、c、d 的位置与行、列对应关系不要串格；自由基为 (2−1)(2−1) = 1，对应临界值 3.841 / 6.635 / 10.828；比较方向是 χ² 大于临界值时拒绝 H₀；χ² ≤ 3.841 只能说没有充分证据认为有关联，不能说两个变量相互独立，更不能说证明二者毫无关系；认为有关联也不等于存在因果关系；频数必须是实际计数，不能把百分比或频率代入公式。</p></div>
+    </div>
+    <div class="math-terms" aria-label="独立性检验术语"><span><b>列联表</b> contingency table</span><span><b>独立性检验</b> independence test</span><span><b>卡方统计量</b> chi-square statistic</span><span><b>期望频数</b> expected frequency</span><span><b>临界值</b> critical value</span><span><b>显著性水平</b> significance level</span></div>
   </div>
 </section>
 </main>

@@ -438,7 +438,7 @@
 - **正态分布与 3σ 原则** `#normal`：`X ~ N(μ, σ²)`，μ（−3–3）/ σ（0.5–2）/ 区间倍数 k（0.5–3）；蓝色密度曲线、浅蓝对称区间阴影（面积 = 概率）、橙红边界 `μ ± kσ`、金色均值虚线；默认 N(0, 1) 的 1σ 区间 `[−1.00, 1.00]` 概率 68.27%，k = 2 / 3 得 95.45% / 99.73%，峰值 `1/(σ√(2π)) = 0.399`；画布点击或拖动按 x 位置换算 k，自动演示在 k = 1 ↔ 3 连续变化并可暂停回 0.25 步长；CSV 与记录本。
 - **LabSci 2.5.0**：`math` 色板新增 `parabola / directrix / normalCurve / normalFill / normalBound / normalMean`；`LabMath` 2.4.0 支持 12 模块；抛物线在 390px 窄屏把准线标注移到准线左侧、H / PH / PF 标注分区排布，避免与点 P 和对称轴重叠；正态分布横轴以 σ 为单位标注 `μ、μ ± σ、μ ± 2σ、μ ± 3σ`。
 - **全站与元数据**：数学页 12 标签 / 12 模块，总台 KPI 与命令面板同步，实验目录新增 `#parabola` / `#normal` 直达；`plugin.json` 2.13.0 / capabilities 202 / `hashRoutes` 12 条 / `labMath` 2.4.0 / `contentLayer.version` 2.5.0；`mathModules = 12`。
-- **验证**：`test-v2130.mjs` 源码与 dist 各 18/18 PASS、`errors = 0`；dist 55 文件（大小见发布记录）、`missing refs: none`。
+- **验证**：`test-v2130.mjs` 源码与 dist 各 18/18 PASS、`errors = 0`；dist 55 文件 1,835,656 B、`missing refs: none`。
 - 详细说明见 [`docs/数学抛物线与正态分布层-v2.13.0.md`](docs/数学抛物线与正态分布层-v2.13.0.md)。
 
 ![数学演示 · 抛物线与焦点准线（冷光核外壳 + 固定纸版）](docs/screenshots/v2130-parabola-coldlight.png)
