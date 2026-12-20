@@ -185,17 +185,41 @@ function drawLens(){
   var sy=Math.max(0,Math.min(ch-srcW,cy-srcW/2));
   lensCtx.clearRect(0,0,LENS,LENS);
   lensCtx.drawImage(el.canvas,sx,sy,srcW,srcW,0,0,LENS,LENS);
-  var pal=state.pal||{};
+  var pal=state.pal||{},cxL=LENS/2,cyL=LENS/2,soviet=document.documentElement.getAttribute('data-base')==='soviet';
   lensCtx.save();
-  lensCtx.strokeStyle=pal.acc||'';
-  lensCtx.lineWidth=1.5;
-  lensCtx.beginPath();
-  lensCtx.moveTo(LENS/2-12,LENS/2);lensCtx.lineTo(LENS/2-4,LENS/2);
-  lensCtx.moveTo(LENS/2+4,LENS/2);lensCtx.lineTo(LENS/2+12,LENS/2);
-  lensCtx.moveTo(LENS/2,LENS/2-12);lensCtx.lineTo(LENS/2,LENS/2-4);
-  lensCtx.moveTo(LENS/2,LENS/2+4);lensCtx.lineTo(LENS/2,LENS/2+12);
-  lensCtx.stroke();
-  lensCtx.beginPath();lensCtx.arc(LENS/2,LENS/2,6,0,Math.PI*2);lensCtx.stroke();
+  if(soviet){
+    lensCtx.strokeStyle=pal.acc||'';
+    lensCtx.lineWidth=2.4;
+    lensCtx.beginPath();
+    lensCtx.moveTo(cxL-44,cyL);lensCtx.lineTo(cxL-12,cyL);
+    lensCtx.moveTo(cxL+12,cyL);lensCtx.lineTo(cxL+44,cyL);
+    lensCtx.moveTo(cxL,cyL-44);lensCtx.lineTo(cxL,cyL-12);
+    lensCtx.moveTo(cxL,cyL+12);lensCtx.lineTo(cxL,cyL+44);
+    lensCtx.stroke();
+    lensCtx.strokeStyle=pal.text||'';
+    lensCtx.lineWidth=2;
+    lensCtx.strokeRect(cxL-7,cyL-7,14,14);
+    lensCtx.beginPath();
+    for(var si=0;si<4;si++){var sa=Math.PI/4+si*Math.PI/2;lensCtx.moveTo(cxL+Math.cos(sa)*46,cyL+Math.sin(sa)*46);lensCtx.lineTo(cxL+Math.cos(sa)*58,cyL+Math.sin(sa)*58)}
+    lensCtx.stroke();
+    lensCtx.fillStyle=pal.acc||'';
+    lensCtx.fillRect(cxL-2.5,cyL-2.5,5,5);
+  }else{
+    lensCtx.strokeStyle=pal.acc||'';
+    lensCtx.lineWidth=1.4;
+    lensCtx.beginPath();
+    lensCtx.moveTo(cxL-20,cyL);lensCtx.lineTo(cxL-7,cyL);
+    lensCtx.moveTo(cxL+7,cyL);lensCtx.lineTo(cxL+20,cyL);
+    lensCtx.moveTo(cxL,cyL-20);lensCtx.lineTo(cxL,cyL-7);
+    lensCtx.moveTo(cxL,cyL+7);lensCtx.lineTo(cxL,cyL+20);
+    lensCtx.stroke();
+    lensCtx.beginPath();lensCtx.arc(cxL,cyL,6,0,Math.PI*2);lensCtx.stroke();
+    lensCtx.strokeStyle=pal.acc2||'';
+    lensCtx.lineWidth=1.8;
+    for(var ci=0;ci<4;ci++){var ca=Math.PI/4+ci*Math.PI/2;lensCtx.beginPath();lensCtx.arc(cxL,cyL,52,ca-0.2,ca+0.2);lensCtx.stroke()}
+    lensCtx.fillStyle=pal.acc||'';
+    lensCtx.fillRect(cxL-1,cyL-1,2,2);
+  }
   lensCtx.restore();
   if(el.lensTag)el.lensTag.textContent=state.lensZoom.toFixed(1)+'×';
   el.lens.title=d.label+'：'+d.read;
