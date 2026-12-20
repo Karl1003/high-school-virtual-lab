@@ -124,7 +124,11 @@ var math={
   ellipse:okabeIto.blue,
   foci:okabeIto.vermilion,
   locus:okabeIto.green,
-  fill:okabeIto.sky
+  fill:okabeIto.sky,
+  sequence:okabeIto.blue,
+  derivative:okabeIto.vermilion,
+  tangent:okabeIto.green,
+  critical:okabeIto.orange
 };
 var units={
   concentration:'mol·L⁻¹',
@@ -207,5 +211,5 @@ function scaleBar(ctx,o){
   ctx.fillText(o.label,cx,by+14);
   ctx.restore();
 }
-window.LabSci={version:'2.1.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,math:math,units:units,notation:notation,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
+window.LabSci={version:'2.2.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,math:math,units:units,notation:notation,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
 })();

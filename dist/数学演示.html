@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,15 +34,17 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 4 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 6 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
       <button class="subtab" data-math="trig" role="tab" aria-selected="false">单位圆与三角函数</button>
       <button class="subtab" data-math="vector" role="tab" aria-selected="false">平面向量与数量积</button>
       <button class="subtab" data-math="ellipse" role="tab" aria-selected="false">椭圆定义与离心率</button>
+      <button class="subtab" data-math="seq" role="tab" aria-selected="false">数列与求和</button>
+      <button class="subtab" data-math="deriv" role="tab" aria-selected="false">导数与单调性</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -235,6 +237,105 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">椭圆定义中要求 2a &gt; 2c；焦点在哪个轴上决定分母大小（a² 在对应变量下）；e = c/a 不是 c/b；c = 0 时椭圆退化为圆，e = 0；不要与双曲线 ||PF₁| − |PF₂|| = 2a 混淆。</p></div>
     </div>
     <div class="math-terms" aria-label="椭圆术语"><span><b>椭圆</b> ellipse</span><span><b>焦点</b> focus</span><span><b>焦距</b> focal distance</span><span><b>离心率</b> eccentricity</span><span><b>长轴</b> major axis</span><span><b>短轴</b> minor axis</span></div>
+  </div>
+
+  <div id="math-seq" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathSeqCanvas" aria-label="数列的离散点列图像"></canvas></div>
+        <p class="sci-figcaption"><b>图 5 · 数列的离散图像（n–aₙ 平面）</b>横轴为项数 n、纵轴为项 aₙ；蓝色带茎点为各项 aₖ，金色虚线为趋势连线，橙红点为第 n 项；点击画布上任意项数位置可切换 n。数列是定义在正整数集上的离散函数，图像由孤立点组成而不是连续曲线。</p>
+        <div class="math-legend" aria-label="数列图例"><span><i class="math-dot c-fn"></i>各项 aₖ</span><span><i class="math-dot c-fe"></i>第 n 项 aₙ</span><span><i class="math-dot c-fe2"></i>趋势连线</span><span><i class="math-dot c-grid"></i>横轴刻度 1 项</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>第 n 项 aₙ</span><b id="seqNth">11.00</b></div>
+          <div class="metric"><span>前 n 项和 Sₙ</span><b id="seqSum">65.00</b></div>
+          <div class="metric"><span>公差 d / 公比 q</span><b id="seqParam">d = 1.0</b></div>
+          <div class="metric"><span>变化趋势</span><b id="seqTrend" class="math-metric-s">单调递增</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathSeqDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathSeqReset">重置</button>
+          <button class="btn small" id="mathSeqCsv">导出 CSV</button>
+          <button class="btn small" id="mathSeqSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>数列参数</h2><span class="pill" id="seqModePill">aₙ = a₁ + (n − 1)d</span></div>
+        <div class="row math-presets">
+          <button class="btn small math-seq-mode on" data-mode="arith" aria-pressed="true">等差数列</button>
+          <button class="btn small math-seq-mode" data-mode="geom" aria-pressed="false">等比数列</button>
+        </div>
+        <div class="control"><label><span>首项 a₁</span><b id="seqA1Lbl">2.0</b></label><input type="range" id="seqA1" min="-10" max="10" step="0.5" value="2" aria-label="首项 a₁"></div>
+        <div class="control" id="seqDRow"><label><span>公差 d</span><b id="seqDLbl">1.0</b></label><input type="range" id="seqD" min="-5" max="5" step="0.5" value="1" aria-label="公差 d"></div>
+        <div class="control math-ctrl-hidden" id="seqQRow"><label><span>公比 q</span><b id="seqQLbl">1.5</b></label><input type="range" id="seqQ" min="0.5" max="2" step="0.1" value="1.5" aria-label="公比 q"></div>
+        <div class="control"><label><span>项数 n</span><b id="seqNLbl">n = 10</b></label><input type="range" id="seqN" min="1" max="12" step="1" value="10" aria-label="项数 n"></div>
+        <div class="row math-presets">
+          <button class="btn small math-preset-seq" data-preset='{"mode":"arith","a1":2,"d":1,"n":10}'>等差递增 d = 1</button>
+          <button class="btn small math-preset-seq" data-preset='{"mode":"arith","a1":10,"d":-1.5,"n":10}'>等差递减 d = −1.5</button>
+          <button class="btn small math-preset-seq" data-preset='{"mode":"geom","a1":1,"q":1.5,"n":8}'>等比增长 q = 1.5</button>
+          <button class="btn small math-preset-seq" data-preset='{"mode":"geom","a1":8,"q":0.5,"n":10}'>等比衰减 q = 0.5</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>通项、求和与递推</h3>
+          <p class="formula" id="seqTermFormula">aₙ = a₁ + (n − 1)d = 2.0 + 9 × 1.0 = 11.00</p>
+          <p class="formula" id="seqSumFormula">Sₙ = n(a₁ + aₙ) / 2 = 10 × (2.0 + 11.00) / 2 = 65.00</p>
+          <p class="note math-line" id="seqRecur">递推关系：aₙ₊₁ − aₙ = d = 1.0（常数）</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">数列是定义域为正整数集（或其有限子集）的函数 aₙ = f(n)，图像是一列孤立的点。等差数列：aₙ = a₁ + (n − 1)d，Sₙ = n(a₁ + aₙ)/2 = na₁ + n(n − 1)d/2；等比数列：aₙ = a₁qⁿ⁻¹，q ≠ 1 时 Sₙ = a₁(1 − qⁿ)/(1 − q)，q = 1 时 Sₙ = na₁。等差中项 2A = a + b，等比中项 G² = ab（ab &gt; 0）。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">通项公式与前 n 项和公式、基本量 a₁、d（或 q）、n 的“知三求二”、等差 / 等比数列的判定与证明、累加法与累乘法、错位相减 / 裂项相消 / 分组求和、Sₙ 的最值与单调性、等比求和必须讨论 q = 1。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">等比数列中 q ≠ 0，求和公式使用前必须先讨论 q = 1；通项 aₙ 是关于 n 的指数型表达式，不要与幂函数混淆；等比中项要求 ab &gt; 0 且同号，有两个值；n 只能取正整数，数列图像不是连续曲线；d = 0 或 q = 1 时为常数列，单调性判断要单独说明。</p></div>
+    </div>
+    <div class="math-terms" aria-label="数列术语"><span><b>等差数列</b> arithmetic sequence</span><span><b>等比数列</b> geometric sequence</span><span><b>通项公式</b> general term</span><span><b>前 n 项和</b> sum of first n terms</span><span><b>公差</b> common difference</span><span><b>公比</b> common ratio</span></div>
+  </div>
+
+  <div id="math-deriv" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathDerivCanvas" aria-label="三次函数、导函数与切线图像"></canvas></div>
+        <p class="sci-figcaption"><b>图 6 · 三次函数 f(x)、导函数 f′(x) 与切线（x–y 平面）</b>横轴 x、纵轴 y；蓝色实线为 f(x) = ax³ + bx² + cx，橙红虚线为导函数 f′(x) = 3ax² + 2bx + c，绿色实线为曲线在点 P(x₀, f(x₀)) 处的切线，金色点与竖虚线为 f′(x) = 0 的极值可疑点；可在画布上拖动切点，横纵轴比例不同，读数以标注与公式卡为准。</p>
+        <div class="math-legend" aria-label="导数图例"><span><i class="math-dot c-fn"></i>f(x)</span><span><i class="math-dot c-fe"></i>f′(x)</span><span><i class="math-dot c-sum"></i>切线</span><span><i class="math-dot c-fe2"></i>极值可疑点</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>函数值 f(x₀)</span><b id="derivFX">−2.00</b></div>
+          <div class="metric"><span>切线斜率 f′(x₀)</span><b id="derivSlope">0.00</b></div>
+          <div class="metric"><span>极值可疑点 f′ = 0</span><b id="derivCrit" class="math-metric-s">x₁ = −1.00，x₂ = 1.00</b></div>
+          <div class="metric"><span>单调形态</span><b id="derivTrend" class="math-metric-s">先增后减再增</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathDerivDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathDerivReset">重置</button>
+          <button class="btn small" id="mathDerivCsv">导出 CSV</button>
+          <button class="btn small" id="mathDerivSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>函数与切点参数</h2><span class="pill">a ≠ 0 · 三次函数</span></div>
+        <div class="control"><label><span>三次项系数 a</span><b id="derivALbl">1.0</b></label><input type="range" id="derivA" min="-2" max="2" step="0.1" value="1" aria-label="三次项系数 a"></div>
+        <div class="control"><label><span>二次项系数 b</span><b id="derivBLbl">0.0</b></label><input type="range" id="derivB" min="-3" max="3" step="0.1" value="0" aria-label="二次项系数 b"></div>
+        <div class="control"><label><span>一次项系数 c</span><b id="derivCLbl">−3.0</b></label><input type="range" id="derivC" min="-4" max="4" step="0.1" value="-3" aria-label="一次项系数 c"></div>
+        <div class="control"><label><span>切点横坐标 x₀（可拖动画布切点）</span><b id="derivXLbl">1.0</b></label><input type="range" id="derivX" min="-3" max="3" step="0.1" value="1" aria-label="切点横坐标 x₀"></div>
+        <div class="row math-presets">
+          <button class="btn small math-preset-deriv" data-preset='{"a":1,"b":0,"c":-3,"x0":1}'>x³ − 3x，x₀ = 1</button>
+          <button class="btn small math-preset-deriv" data-preset='{"a":-1,"b":1.5,"c":2,"x0":-1}'>−x³ + 1.5x² + 2x</button>
+          <button class="btn small math-preset-deriv" data-preset='{"a":0.5,"b":-1.5,"c":0,"x0":1.5}'>0.5x³ − 1.5x²</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>解析式、切线与单调性</h3>
+          <p class="formula" id="derivF">f(x) = 1.0x³ − 3.0x</p>
+          <p class="formula" id="derivDF">f′(x) = 3.00x² − 3.00</p>
+          <p class="note math-line" id="derivTan">在 x₀ = 1.00 处：y = −2.00</p>
+          <p class="note math-line"><b>极值：</b><span id="derivExtText">极大值 f(−1.00) = 2.00；极小值 f(1.00) = −2.00</span></p>
+          <p class="note math-line"><b>单调性：</b><span id="derivMonoText">单调递增区间：(−∞, −1.00] 和 [1.00, +∞)；单调递减区间：[−1.00, 1.00]</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">导数 f′(x₀) = lim(Δx→0) [f(x₀ + Δx) − f(x₀)] / Δx，几何意义是曲线 y = f(x) 在点 (x₀, f(x₀)) 处切线的斜率；切线方程为 y − f(x₀) = f′(x₀)(x − x₀)。多项式求导用 (xⁿ)′ = nxⁿ⁻¹：f(x) = ax³ + bx² + cx 时 f′(x) = 3ax² + 2bx + c。在区间内 f′(x) &gt; 0 则单调递增，f′(x) &lt; 0 则单调递减。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">导数的几何意义与切线方程（含“过某点”与“在某点处”的区别）、利用导数求单调区间、极大值 / 极小值与闭区间最值、含参分类讨论、三次函数图像与导函数图像的对应关系、f′(x) = 0 的根与极值可疑点的检验。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">f′(x₀) = 0 只是极值可疑点，必须检验 f′ 在 x₀ 两侧是否变号（如 f(x) = x³ 在 x = 0 处无极值）；单调区间之间用“和”或逗号分隔，不要写成并集 ∪；切线方程不要漏掉 y − f(x₀) 而直接把 x₀ 代入；导函数图像看正负与零点，原函数图像看升降与极值，两者不要混读。</p></div>
+    </div>
+    <div class="math-terms" aria-label="导数术语"><span><b>导数</b> derivative</span><span><b>导函数</b> derivative function</span><span><b>切线</b> tangent line</span><span><b>单调区间</b> monotonic interval</span><span><b>极大值</b> local maximum</span><span><b>极小值</b> local minimum</span></div>
   </div>
 </section>
 </main>

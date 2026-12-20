@@ -141,11 +141,14 @@
   font-weight:600;
 }
 .math-special.on,
+.math-seq-mode.on,
 .math-demo-btn.on{
   border-color:var(--acc);
   background:color-mix(in srgb,var(--acc) 14%,transparent);
   color:var(--text);
 }
+.math-ctrl-hidden{display:none!important}
+.math-metric-s{font-size:13px!important;line-height:1.4;white-space:normal!important;overflow-wrap:anywhere}
 html[data-base] .math-viewport{
   background:var(--sci-paper);
   border-color:var(--sci-line);

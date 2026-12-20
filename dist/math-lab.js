@@ -4,21 +4,25 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
   vector:{title:'平面向量与数量积',en:'Plane vectors and dot product',route:'#vector'},
-  ellipse:{title:'椭圆定义与离心率',en:'Ellipse definition and eccentricity',route:'#ellipse'}
+  ellipse:{title:'椭圆定义与离心率',en:'Ellipse definition and eccentricity',route:'#ellipse'},
+  seq:{title:'数列与求和',en:'Arithmetic and geometric sequences',route:'#seq'},
+  deriv:{title:'导数与单调性',en:'Derivative, tangent and monotonicity',route:'#deriv'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
   trig:{theta:30},
   vector:{ax:3,ay:1,bx:1,by:3},
-  ellipse:{a:5,c:3,phi:60}
+  ellipse:{a:5,c:3,phi:60},
+  seq:{mode:'arith',a1:2,d:1,q:1.5,n:10},
+  deriv:{a:1,b:0,c:-3,x0:1}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null};
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -42,22 +46,22 @@ function mapRect(w,h,xmin,xmax,ymin,ymax,pad){
   return {x:function(x){return w/2+(x-cx)*sx;},y:function(y){return h/2-(y-cy)*sy;},sx:sx,sy:sy,xr:xr,yr:yr,pad:pad};
 }
 function tickText(v,step){
-  if(step<1) return N.fmt(v,step<0.25?2:1);
-  return N.trim(v,0);
+  if(Math.abs(step-Math.round(step))<1e-9) return N.trim(v,0);
+  return N.fmt(v,step<0.25?2:1);
 }
 function drawAxes(ctx,w,h,map,opt){
   opt=opt||{};
-  var step=opt.step||1, pad=map.pad, xr=map.xr, yr=map.yr;
+  var step=opt.step||1, ystep=opt.yStep||step, pad=map.pad, xr=map.xr, yr=map.yr;
   clearPaper(ctx,w,h);
   ctx.save();
   ctx.lineWidth=1;
   ctx.strokeStyle=C.grid;
-  var x0=Math.ceil(xr[0]/step)*step, y0=Math.ceil(yr[0]/step)*step;
+  var x0=Math.ceil(xr[0]/step)*step, y0=Math.ceil(yr[0]/ystep)*ystep;
   for(var x=x0;x<=xr[1]+1e-6;x+=step){
     var px=Math.round(map.x(x))+0.5;
     ctx.beginPath(); ctx.moveTo(px,pad); ctx.lineTo(px,h-pad); ctx.stroke();
   }
-  for(var y=y0;y<=yr[1]+1e-6;y+=step){
+  for(var y=y0;y<=yr[1]+1e-6;y+=ystep){
     var py=Math.round(map.y(y))+0.5;
     ctx.beginPath(); ctx.moveTo(pad,py); ctx.lineTo(w-pad,py); ctx.stroke();
   }
@@ -80,13 +84,13 @@ function drawAxes(ctx,w,h,map,opt){
     if(opt.xTicks!==false) ctx.fillText(tickText(tx,step),tpx,axisY+7);
   }
   ctx.textAlign='right'; ctx.textBaseline='middle';
-  for(var ty=y0;ty<=yr[1]+1e-6;ty+=step){
-    if(Math.abs(ty)<step*0.01) continue;
+  for(var ty=y0;ty<=yr[1]+1e-6;ty+=ystep){
+    if(Math.abs(ty)<ystep*0.01) continue;
     var tpy=map.y(ty);
     if(tpy<pad+2||tpy>h-pad-2) continue;
     ctx.strokeStyle=C.axis; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(axisX-3,tpy); ctx.lineTo(axisX+3,tpy); ctx.stroke();
-    if(opt.yTicks!==false) ctx.fillText(tickText(ty,step),axisX-7,tpy);
+    if(opt.yTicks!==false) ctx.fillText(tickText(ty,ystep),axisX-7,tpy);
   }
   if(hasX&&hasY){
     ctx.font='600 11px Consolas,"Microsoft YaHei",monospace';
@@ -429,18 +433,248 @@ function syncEllipseUI(){
   if($('ellPFs')) $('ellPFs').textContent='|PF₁| = '+N.fmt(info.r1,2)+'，|PF₂| = '+N.fmt(info.r2,2)+'，和 = '+N.fmt(info.sum,2)+' = 2a';
   if($('ellSummary')) $('ellSummary').textContent='x²/'+N.fmt(info.a*info.a,2)+' + y²/'+N.fmt(info.b*info.b,2)+' = 1；a = '+N.fmt(info.a,2)+'，b = '+N.fmt(info.b,2)+'，c = '+N.fmt(info.c,2)+'，e = '+N.fmt(info.e,3)+'；|PF₁| + |PF₂| = '+N.fmt(info.sum,2)+' = 2a';
 }
+function niceStep(span){
+  if(span<=4) return 0.5;
+  var raw=span/6, mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), norm=raw/mag;
+  var cands=[1,2,2.5,5,10], best=cands[0], bd=Infinity;
+  for(var i=0;i<cands.length;i++){ var d=Math.abs(cands[i]-norm); if(d<bd){ bd=d; best=cands[i]; } }
+  return best*mag;
+}
+function sequenceInfo(p){
+  var isA=p.mode!=='geom';
+  var n=clamp(Math.round(p.n),1,12), a1=p.a1, term, sum, trend;
+  if(isA){
+    term=a1+(n-1)*p.d;
+    sum=n*(2*a1+(n-1)*p.d)/2;
+    trend=Math.abs(p.d)<1e-9?'常数列':p.d>0?'单调递增':'单调递减';
+  }else{
+    var q=p.q;
+    term=a1*Math.pow(q,n-1);
+    sum=Math.abs(q-1)<1e-9?n*a1:a1*(1-Math.pow(q,n))/(1-q);
+    trend=Math.abs(a1)<1e-9?'常数列 0':Math.abs(q-1)<1e-9?'常数列':q>1?(a1>0?'单调递增':'单调递减'):(a1>0?'单调递减（趋于 0）':'单调递增（趋于 0）');
+  }
+  var terms=[];
+  for(var k=1;k<=n;k++) terms.push(isA?a1+(k-1)*p.d:a1*Math.pow(p.q,k-1));
+  return {isA:isA,n:n,a1:a1,d:p.d,q:p.q,term:term,sum:sum,trend:trend,terms:terms};
+}
+function drawSeq(){
+  var cv=$('mathSeqCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=sequenceInfo(P.seq), vals=info.terms;
+  var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), span=mx-mn;
+  if(span<1e-9){ mn-=2; mx+=2; } else { var padY=Math.max(1,span*0.22); mn-=padY; mx+=padY; }
+  var yStep=niceStep(mx-mn), map=mapRect(w,h,-0.9,12.9,mn,mx,32);
+  state.seqGeom={map:map,pad:32};
+  drawAxes(ctx,w,h,map,{step:1,yStep:yStep,xLabel:'n',yLabel:'aₙ'});
+  clipPlot(ctx,w,h,32,function(){
+    ctx.save();
+    var i, px, py, x0, y0, last;
+    ctx.setLineDash([4,4]); ctx.strokeStyle=C.feature2; ctx.lineWidth=1.5; ctx.beginPath();
+    for(i=0;i<vals.length;i++){ px=map.x(i+1); py=map.y(vals[i]); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.stroke(); ctx.setLineDash([]);
+    var zeroY=map.yr[0]<=0&&map.yr[1]>=0?map.y(0):(map.yr[0]>0?h-32:32);
+    for(i=0;i<vals.length;i++){
+      x0=map.x(i+1); y0=map.y(vals[i]); last=i===vals.length-1;
+      ctx.strokeStyle=last?C.feature:C.sequence; ctx.lineWidth=last?2.4:1.6; ctx.globalAlpha=last?0.95:0.55;
+      ctx.beginPath(); ctx.moveTo(x0,zeroY); ctx.lineTo(x0,y0); ctx.stroke(); ctx.globalAlpha=1;
+      ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(x0,y0,last?6.2:4.6,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=last?C.feature:C.sequence; ctx.beginPath(); ctx.arc(x0,y0,last?4.4:3.2,0,Math.PI*2); ctx.fill();
+    }
+    var nx=map.x(info.n), ny=clamp(map.y(info.term)-12,22,h-22);
+    var txt='aₙ = '+N.fmt(info.term,2);
+    if(nx>w-150) softLabel(ctx,txt,nx-10,ny,C.feature,'right');
+    else softLabel(ctx,txt,nx+10,ny,C.feature,'left');
+    ctx.restore();
+  });
+  syncSeqUI();
+}
+function syncSeqUI(){
+  var p=P.seq, info=sequenceInfo(p);
+  $$('.math-seq-mode').forEach(function(btn){
+    var on=btn.dataset.mode===p.mode;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+  });
+  if($('seqDRow')) $('seqDRow').classList.toggle('math-ctrl-hidden',p.mode==='geom');
+  if($('seqQRow')) $('seqQRow').classList.toggle('math-ctrl-hidden',p.mode!=='geom');
+  if($('seqA1')) $('seqA1').value=p.a1;
+  if($('seqD')) $('seqD').value=p.d;
+  if($('seqQ')) $('seqQ').value=p.q;
+  if($('seqN')) $('seqN').value=info.n;
+  if($('seqA1Lbl')) $('seqA1Lbl').textContent=N.fmt(p.a1,1);
+  if($('seqDLbl')) $('seqDLbl').textContent=N.fmt(p.d,1);
+  if($('seqQLbl')) $('seqQLbl').textContent=N.fmt(p.q,1);
+  if($('seqNLbl')) $('seqNLbl').textContent='n = '+info.n;
+  if($('seqModePill')) $('seqModePill').textContent=info.isA?'aₙ = a₁ + (n − 1)d':'aₙ = a₁ · q^(n − 1)';
+  if($('seqNth')) $('seqNth').textContent=N.fmt(info.term,2);
+  if($('seqSum')) $('seqSum').textContent=N.fmt(info.sum,2);
+  if($('seqParam')) $('seqParam').textContent=info.isA?'d = '+N.fmt(p.d,1):'q = '+N.fmt(p.q,1);
+  if($('seqTrend')) $('seqTrend').textContent=info.trend;
+  var termTxt, sumTxt, recurTxt;
+  if(info.isA){
+    termTxt='aₙ = a₁ + (n − 1)d = '+N.fmt(p.a1,1)+' + '+N.fmt(info.n-1,0)+' × '+N.fmt(p.d,1)+' = '+N.fmt(info.term,2);
+    sumTxt='Sₙ = n(a₁ + aₙ) / 2 = '+N.fmt(info.n,0)+' × ('+N.fmt(p.a1,1)+' + '+N.fmt(info.term,2)+') / 2 = '+N.fmt(info.sum,2);
+    recurTxt='递推关系：aₙ₊₁ − aₙ = d = '+N.fmt(p.d,1)+'（常数）';
+  }else{
+    var q=p.q;
+    termTxt='aₙ = a₁ · q^(n − 1) = '+N.fmt(p.a1,1)+' × '+N.fmt(Math.pow(q,info.n-1),3)+' = '+N.fmt(info.term,2);
+    sumTxt=Math.abs(q-1)<1e-9?'Sₙ = n · a₁ = '+N.fmt(info.n,0)+' × '+N.fmt(p.a1,1)+' = '+N.fmt(info.sum,2):'Sₙ = a₁(1 − qⁿ) / (1 − q) = '+N.fmt(p.a1,1)+' × (1 − '+N.fmt(Math.pow(q,info.n),3)+') / ('+N.fmt(1-q,2)+') = '+N.fmt(info.sum,2);
+    recurTxt='递推关系：aₙ₊₁ / aₙ = q = '+N.fmt(q,1)+'（常数）';
+  }
+  if($('seqTermFormula')) $('seqTermFormula').textContent=termTxt;
+  if($('seqSumFormula')) $('seqSumFormula').textContent=sumTxt;
+  if($('seqRecur')) $('seqRecur').textContent=recurTxt;
+}
+function cubicText(p){
+  var s=(p.a<0?'−':'')+N.fmt(Math.abs(p.a),1)+'x³';
+  if(Math.abs(p.b)>1e-9) s+=(p.b>0?' + ':' − ')+N.fmt(Math.abs(p.b),1)+'x²';
+  if(Math.abs(p.c)>1e-9) s+=(p.c>0?' + ':' − ')+N.fmt(Math.abs(p.c),1)+'x';
+  return 'f(x) = '+s;
+}
+function derivPolyText(p){
+  var a=3*p.a, b=2*p.b, c=p.c;
+  var s=(a<0?'−':'')+N.fmt(Math.abs(a),2)+'x²';
+  if(Math.abs(b)>1e-9) s+=(b>0?' + ':' − ')+N.fmt(Math.abs(b),2)+'x';
+  if(Math.abs(c)>1e-9) s+=(c>0?' + ':' − ')+N.fmt(Math.abs(c),2);
+  return 'f′(x) = '+s;
+}
+function derivInfo(p){
+  var f=function(x){ return p.a*x*x*x+p.b*x*x+p.c*x; };
+  var df=function(x){ return 3*p.a*x*x+2*p.b*x+p.c; };
+  var disc=4*p.b*p.b-12*p.a*p.c, roots=[];
+  if(disc>1e-9){
+    var s=Math.sqrt(disc), den=6*p.a;
+    roots=[(-2*p.b-s)/den,(-2*p.b+s)/den].sort(function(u,v){ return u-v; });
+  }else if(Math.abs(disc)<=1e-9){
+    roots=[-p.b/(3*p.a)];
+  }
+  var inc=[], dec=[], ext=[];
+  if(roots.length===2){
+    if(p.a>0){
+      inc=[[-Infinity,roots[0]],[roots[1],Infinity]];
+      dec=[[roots[0],roots[1]]];
+      ext=[{x:roots[0],y:f(roots[0]),kind:'极大值'},{x:roots[1],y:f(roots[1]),kind:'极小值'}];
+    }else{
+      inc=[[roots[0],roots[1]]];
+      dec=[[-Infinity,roots[0]],[roots[1],Infinity]];
+      ext=[{x:roots[0],y:f(roots[0]),kind:'极小值'},{x:roots[1],y:f(roots[1]),kind:'极大值'}];
+    }
+  }else if(p.a>0){
+    inc=[[-Infinity,Infinity]];
+  }else{
+    dec=[[-Infinity,Infinity]];
+  }
+  var x0=p.x0, fx=f(x0), k=df(x0);
+  return {a:p.a,b:p.b,c:p.c,x0:x0,f:f,df:df,disc:disc,roots:roots,inc:inc,dec:dec,ext:ext,fx:fx,k:k,intercept:fx-k*x0};
+}
+function intervalText(iv){
+  if(iv[0]===-Infinity&&iv[1]===Infinity) return 'R';
+  if(iv[0]===-Infinity) return '(−∞, '+N.fmt(iv[1],2)+']';
+  if(iv[1]===Infinity) return '['+N.fmt(iv[0],2)+', +∞)';
+  return '['+N.fmt(iv[0],2)+', '+N.fmt(iv[1],2)+']';
+}
+function intervalsText(list){ return list.map(intervalText).join(' 和 '); }
+function monoText(d){
+  if(d.inc.length&&d.dec.length) return '单调递增区间：'+intervalsText(d.inc)+'；单调递减区间：'+intervalsText(d.dec);
+  if(d.inc.length) return '在 R 上单调递增（f′(x) ≥ 0）';
+  return '在 R 上单调递减（f′(x) ≤ 0）';
+}
+function extremaText(d){
+  if(!d.ext.length) return '无极值点（f′ 不变号）';
+  return d.ext.map(function(e){ return e.kind+' f('+N.fmt(e.x,2)+') = '+N.fmt(e.y,2); }).join('；');
+}
+function tangentText(d){
+  var s='在 x₀ = '+N.fmt(d.x0,2)+' 处：y = ', k=d.k, b=d.intercept;
+  if(Math.abs(k)<1e-9){ s+=N.fmt(b,2); }
+  else{
+    s+=(k<0?'−':'')+N.fmt(Math.abs(k),2)+'x';
+    if(Math.abs(b)>1e-9) s+=(b>0?' + ':' − ')+N.fmt(Math.abs(b),2);
+  }
+  return s;
+}
+function drawDeriv(){
+  var cv=$('mathDerivCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var p=P.deriv, d=derivInfo(p), map=mapRect(w,h,-4.5,4.5,-8,8,30);
+  state.derivGeom={map:map,pad:30};
+  drawAxes(ctx,w,h,map,{step:1,xLabel:'x',yLabel:'y'});
+  clipPlot(ctx,w,h,30,function(){
+    ctx.save();
+    var px, xw, py, started;
+    ctx.setLineDash([5,4]); ctx.strokeStyle=C.derivative; ctx.lineWidth=1.8; ctx.beginPath(); started=false;
+    for(px=30;px<=w-30;px+=2){
+      xw=map.xr[0]+(px-30)/(w-60)*(map.xr[1]-map.xr[0]); py=map.y(d.df(xw));
+      if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle=C.fn; ctx.lineWidth=2.7; ctx.beginPath(); started=false;
+    for(px=30;px<=w-30;px+=2){
+      xw=map.xr[0]+(px-30)/(w-60)*(map.xr[1]-map.xr[0]); py=map.y(d.f(xw));
+      if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    d.roots.forEach(function(rx){
+      if(rx<map.xr[0]||rx>map.xr[1]) return;
+      var rxp=map.x(rx), ryp=map.y(d.f(rx));
+      ctx.setLineDash([4,4]); ctx.strokeStyle=C.critical; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(rxp,30); ctx.lineTo(rxp,h-30); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(rxp,ryp,6.2,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=C.critical; ctx.beginPath(); ctx.arc(rxp,ryp,4.2,0,Math.PI*2); ctx.fill();
+    });
+    var xa=map.xr[0], xb=map.xr[1];
+    ctx.strokeStyle=C.tangent; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(map.x(xa),map.y(d.k*xa+d.intercept)); ctx.lineTo(map.x(xb),map.y(d.k*xb+d.intercept)); ctx.stroke();
+    var x0p=map.x(d.x0), y0p=map.y(d.fx);
+    ctx.setLineDash([4,4]); ctx.strokeStyle=C.muted; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(x0p,y0p); ctx.lineTo(x0p,map.y(0)); ctx.stroke(); ctx.setLineDash([]);
+    var nearRoot=d.roots.some(function(rx){ return Math.abs(rx-d.x0)<1e-6; });
+    ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(x0p,y0p,7,0,Math.PI*2); ctx.fill();
+    if(nearRoot){ ctx.strokeStyle=C.critical; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(x0p,y0p,8.6,0,Math.PI*2); ctx.stroke(); }
+    ctx.fillStyle=C.tangent; ctx.beginPath(); ctx.arc(x0p,y0p,4.8,0,Math.PI*2); ctx.fill();
+    var ly=clamp(y0p-12,22,h-22), label='P '+N.coord(d.x0,d.fx,2);
+    if(x0p>w-160) softLabel(ctx,label,x0p-10,ly,C.tangent,'right');
+    else softLabel(ctx,label,x0p+10,ly,C.tangent,'left');
+    softLabel(ctx,'k = f′(x₀) = '+N.fmt(d.k,2),38,44,C.tangent,'left');
+    ctx.restore();
+  });
+  syncDerivUI();
+}
+function syncDerivUI(){
+  var p=P.deriv, d=derivInfo(p);
+  if($('derivA')) $('derivA').value=p.a;
+  if($('derivB')) $('derivB').value=p.b;
+  if($('derivC')) $('derivC').value=p.c;
+  if($('derivX')) $('derivX').value=p.x0;
+  if($('derivALbl')) $('derivALbl').textContent=N.fmt(p.a,1);
+  if($('derivBLbl')) $('derivBLbl').textContent=N.fmt(p.b,1);
+  if($('derivCLbl')) $('derivCLbl').textContent=N.fmt(p.c,1);
+  if($('derivXLbl')) $('derivXLbl').textContent=N.fmt(p.x0,1);
+  if($('derivFX')) $('derivFX').textContent=N.fmt(d.fx,2);
+  if($('derivSlope')) $('derivSlope').textContent=N.fmt(d.k,2);
+  if($('derivCrit')) $('derivCrit').textContent=d.roots.length===0?'无':d.roots.length===1?'x = '+N.fmt(d.roots[0],2):'x₁ = '+N.fmt(d.roots[0],2)+'，x₂ = '+N.fmt(d.roots[1],2);
+  if($('derivTrend')) $('derivTrend').textContent=d.inc.length&&d.dec.length?(p.a>0?'先增后减再增':'先减后增再减'):d.inc.length?'R 上单调递增':'R 上单调递减';
+  if($('derivF')) $('derivF').textContent=cubicText(p);
+  if($('derivDF')) $('derivDF').textContent=derivPolyText(p);
+  if($('derivTan')) $('derivTan').textContent=tangentText(d);
+  if($('derivExtText')) $('derivExtText').textContent=extremaText(d);
+  if($('derivMonoText')) $('derivMonoText').textContent=monoText(d);
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
   else if(key==='trig') drawTrig();
   else if(key==='vector') drawVector();
   else if(key==='ellipse') drawEllipse();
+  else if(key==='seq') drawSeq();
+  else if(key==='deriv') drawDeriv();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
   if(key==='trig'||!key) syncTrigUI();
   if(key==='vector'||!key) syncVectorUI();
   if(key==='ellipse'||!key) syncEllipseUI();
+  if(key==='seq'||!key) syncSeqUI();
+  if(key==='deriv'||!key) syncDerivUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -459,10 +693,11 @@ function setModule(key,opts){
 function round2(v){ return Math.round(v*100)/100; }
 function setParams(key,patch){
   if(KEYS.indexOf(key)<0) return null;
-  var p=P[key];
-  Object.keys(patch||{}).forEach(function(k){
-    if(!(k in p)) return;
-    var v=Number(patch[k]); if(!isFinite(v)) return;
+  var p=P[key], src=patch||{};
+  if(key==='seq'&&(src.mode==='arith'||src.mode==='geom')) p.mode=src.mode;
+  Object.keys(src).forEach(function(k){
+    if(k==='mode'||!(k in p)) return;
+    var v=Number(src[k]); if(!isFinite(v)) return;
     if(key==='func'){
       if(k==='a'){ if(Math.abs(v)<0.2) v=v<0?-0.2:0.2; p.a=clamp(Math.round(v*10)/10,-2,2); }
       if(k==='h') p.h=clamp(Math.round(v*10)/10,-3,3);
@@ -475,9 +710,20 @@ function setParams(key,patch){
       if(k==='a') p.a=clamp(Math.round(v*2)/2,3,6);
       if(k==='phi') p.phi=((Math.round(v)%360)+360)%360;
       if(k==='c'){ p.c=clamp(Math.round(v*10)/10,0,5.5); if(p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10; }
+    }else if(key==='seq'){
+      if(k==='a1') p.a1=clamp(Math.round(v*2)/2,-10,10);
+      if(k==='d') p.d=clamp(Math.round(v*2)/2,-5,5);
+      if(k==='q') p.q=clamp(Math.round(v*10)/10,0.5,2);
+      if(k==='n') p.n=clamp(Math.round(v),1,12);
+    }else if(key==='deriv'){
+      if(k==='a'){ if(Math.abs(v)<0.2) v=v<0?-0.2:0.2; p.a=clamp(Math.round(v*10)/10,-2,2); }
+      if(k==='b') p.b=clamp(Math.round(v*10)/10,-3,3);
+      if(k==='c') p.c=clamp(Math.round(v*10)/10,-4,4);
+      if(k==='x0') p.x0=clamp(Math.round(v*10)/10,-3,3);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
+  if(key==='deriv'&&Math.abs(p.a)<0.2) p.a=p.a<0?-0.2:0.2;
   syncUI(key);
   drawModule(key);
   return JSON.parse(JSON.stringify(p));
@@ -508,6 +754,8 @@ function startAnim(key,target,dur){
       if(key==='ellipse') P.ellipse.phi=((Math.round(P.ellipse.phi)%360)+360)%360;
       if(key==='func'){ ['a','h','k'].forEach(function(k){ P.func[k]=Math.round(P.func[k]*10)/10; }); if(Math.abs(P.func.a)<0.2) P.func.a=P.func.a<0?-0.2:0.2; }
       if(key==='vector'){ ['ax','ay','bx','by'].forEach(function(k){ P.vector[k]=Math.round(P.vector[k]*2)/2; }); }
+      if(key==='seq'){ P.seq.n=clamp(Math.round(P.seq.n),1,12); P.seq.a1=Math.round(P.seq.a1*2)/2; P.seq.d=Math.round(P.seq.d*2)/2; P.seq.q=clamp(Math.round(P.seq.q*10)/10,0.5,2); }
+      if(key==='deriv'){ ['a','b','c','x0'].forEach(function(k){ P.deriv[k]=Math.round(P.deriv[k]*10)/10; }); if(Math.abs(P.deriv.a)<0.2) P.deriv.a=P.deriv.a<0?-0.2:0.2; P.deriv.x0=clamp(P.deriv.x0,-3,3); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -530,6 +778,11 @@ function demo(key){
     startAnimVector(b,a0);
   }else if(key==='ellipse'){
     startAnim('ellipse',{phi:P.ellipse.phi+360},4200);
+  }else if(key==='seq'){
+    if(P.seq.mode==='geom') startAnim('seq',{q:P.seq.q<=1.2?0.6:1.5},3200);
+    else startAnim('seq',{d:P.seq.d>=0?-1:1},2800);
+  }else if(key==='deriv'){
+    startAnim('deriv',{x0:P.deriv.x0<1.5?3:-3},3600);
   }
   return true;
 }
@@ -577,10 +830,18 @@ function csvCurrent(){
     var v=vectorInfo(P.vector);
     name='数学演示-平面向量与数量积.csv';
     lines=['项目,数值']; lines.push('a,('+N.fmt(P.vector.ax,1)+'，'+N.fmt(P.vector.ay,1)+')'); lines.push('b,('+N.fmt(P.vector.bx,1)+'，'+N.fmt(P.vector.by,1)+')'); lines.push('a·b,'+N.fmt(v.dot,2)); lines.push('|a|,'+N.fmt(v.ma,2)); lines.push('|b|,'+N.fmt(v.mb,2)); lines.push('cos θ,'+(v.cos===null?'—':N.fmt(v.cos,3))); lines.push('θ,'+(v.angle===null?'—':N.deg(v.angle,1))); lines.push('投影,'+(v.proj===null?'—':N.fmt(v.proj,2))); lines.push('关系,'+v.rel);
-  }else{
+  }else if(k==='ellipse'){
     var el=ellipseInfo(P.ellipse);
     name='数学演示-椭圆定义与离心率.csv';
     lines=['项目,数值']; lines.push('a,'+N.fmt(el.a,2)); lines.push('b,'+N.fmt(el.b,2)); lines.push('c,'+N.fmt(el.c,2)); lines.push('离心率 e,'+N.fmt(el.e,3)); lines.push('参数角 φ,'+N.fmt(el.phi,0)+'°'); lines.push('P,'+N.coord(el.px,el.py,2)); lines.push('|PF₁|,'+N.fmt(el.r1,2)); lines.push('|PF₂|,'+N.fmt(el.r2,2)); lines.push('和,'+N.fmt(el.sum,2));
+  }else if(k==='seq'){
+    var sq=sequenceInfo(P.seq);
+    name='数学演示-数列与求和.csv';
+    lines=['项目,数值']; lines.push('类型,'+(sq.isA?'等差数列':'等比数列')); lines.push('首项 a₁,'+N.fmt(sq.a1,1)); lines.push(sq.isA?'公差 d,'+N.fmt(sq.d,1):'公比 q,'+N.fmt(sq.q,1)); lines.push('项数 n,'+sq.n); lines.push('第 n 项 aₙ,'+N.fmt(sq.term,2)); lines.push('前 n 项和 Sₙ,'+N.fmt(sq.sum,2)); lines.push('趋势,'+sq.trend); lines.push('各项,'+sq.terms.map(function(v){ return N.fmt(v,2); }).join('，'));
+  }else{
+    var dv=derivInfo(P.deriv);
+    name='数学演示-导数与单调性.csv';
+    lines=['项目,数值']; lines.push('函数,'+cubicText(P.deriv)); lines.push('导函数,'+derivPolyText(P.deriv)); lines.push('切点 x₀,'+N.fmt(dv.x0,2)); lines.push('f(x₀),'+N.fmt(dv.fx,2)); lines.push('f′(x₀) 切线斜率,'+N.fmt(dv.k,2)); lines.push('切线方程,'+tangentText(dv).split('：')[1]); lines.push('极值点,'+extremaText(dv)); lines.push('单调性,'+monoText(dv));
   }
   if(T.downloadCsv) T.downloadCsv(name,lines);
   setMsg('已导出 CSV：'+name);
@@ -588,10 +849,28 @@ function csvCurrent(){
 }
 function summaryCurrent(){
   var k=state.key;
-  if(k==='func') return $('funcSummary')?$('funcSummary').textContent:'';
-  if(k==='trig') return $('trigSummary')?$('trigSummary').textContent:'';
-  if(k==='vector') return $('vecSummary')?$('vecSummary').textContent:'';
-  return $('ellSummary')?$('ellSummary').textContent:'';
+  if(k==='func'){
+    var p=P.func, q=quadRoots(p.a,p.h,p.k);
+    return '顶点 V'+N.coord(p.h,p.k,2)+'；对称轴 x = '+N.fmt(p.h,2)+'；Δ = '+N.fmt(q.disc,2)+'；'+q.text+'；值域 '+$('funcRangeMetric').textContent;
+  }
+  if(k==='trig'){
+    var i=trigInfo(P.trig.theta);
+    return 'θ = '+N.fmt(P.trig.theta,0)+'° = '+N.fmt(i.rad,3)+' rad；sin θ = '+N.fmt(i.sin,3)+'，cos θ = '+N.fmt(i.cos,3)+'，tan θ = '+(i.tan===null?'不存在':N.fmt(i.tan,3))+'；'+i.quad;
+  }
+  if(k==='vector'){
+    var v=vectorInfo(P.vector);
+    return 'a = ('+N.fmt(P.vector.ax,1)+', '+N.fmt(P.vector.ay,1)+')，b = ('+N.fmt(P.vector.bx,1)+', '+N.fmt(P.vector.by,1)+')；a·b = '+N.fmt(v.dot,2)+'，|a| = '+N.fmt(v.ma,2)+'，|b| = '+N.fmt(v.mb,2)+'，θ = '+(v.angle===null?'—':N.deg(v.angle,1))+'；'+v.rel;
+  }
+  if(k==='ellipse'){
+    var el=ellipseInfo(P.ellipse);
+    return 'x²/'+N.fmt(el.a*el.a,2)+' + y²/'+N.fmt(el.b*el.b,2)+' = 1；a = '+N.fmt(el.a,2)+'，b = '+N.fmt(el.b,2)+'，c = '+N.fmt(el.c,2)+'，e = '+N.fmt(el.e,3)+'；|PF₁| + |PF₂| = '+N.fmt(el.sum,2)+' = 2a';
+  }
+  if(k==='seq'){
+    var s=sequenceInfo(P.seq);
+    return (s.isA?'等差数列':'等比数列')+'：a₁ = '+N.fmt(s.a1,1)+'，'+(s.isA?'d = '+N.fmt(s.d,1):'q = '+N.fmt(s.q,1))+'，n = '+s.n+'；aₙ = '+N.fmt(s.term,2)+'，Sₙ = '+N.fmt(s.sum,2)+'；'+s.trend;
+  }
+  var d=derivInfo(P.deriv);
+  return cubicText(P.deriv)+'；'+derivPolyText(P.deriv)+'；f(x₀) = '+N.fmt(d.fx,2)+'，f′(x₀) = '+N.fmt(d.k,2)+'；'+tangentText(d)+'；'+extremaText(d)+'；'+monoText(d);
 }
 function saveCurrent(){
   var k=state.key;
@@ -608,7 +887,7 @@ function bindRange(id,handler){
 }
 function bindModuleEvents(){
   $$('.subtab[data-math]').forEach(function(btn){ btn.addEventListener('click',function(){ setModule(btn.dataset.math); setMsg(''); }); });
-  ['func','trig','vector','ellipse'].forEach(function(k){
+  KEYS.forEach(function(k){
     var cap=k.charAt(0).toUpperCase()+k.slice(1);
     var demoBtn=$('math'+cap+'Demo'); if(demoBtn) demoBtn.addEventListener('click',function(){ demo(k); setMsg(state.anim?'自动演示中…':'已暂停自动演示'); });
     var resetBtn=$('math'+cap+'Reset'); if(resetBtn) resetBtn.addEventListener('click',function(){ if(state.key!==k) setModule(k,{silentHash:true}); resetCurrent(); });
@@ -626,10 +905,21 @@ function bindModuleEvents(){
   bindRange('ellA',function(v){ setParams('ellipse',{a:v}); setMsg(''); });
   bindRange('ellC',function(v){ setParams('ellipse',{c:v}); setMsg(''); });
   bindRange('ellPhi',function(v){ setParams('ellipse',{phi:v}); setMsg(''); });
+  bindRange('seqA1',function(v){ setParams('seq',{a1:v}); setMsg(''); });
+  bindRange('seqD',function(v){ setParams('seq',{d:v}); setMsg(''); });
+  bindRange('seqQ',function(v){ setParams('seq',{q:v}); setMsg(''); });
+  bindRange('seqN',function(v){ setParams('seq',{n:v}); setMsg(''); });
+  bindRange('derivA',function(v){ setParams('deriv',{a:v}); setMsg(''); });
+  bindRange('derivB',function(v){ setParams('deriv',{b:v}); setMsg(''); });
+  bindRange('derivC',function(v){ setParams('deriv',{c:v}); setMsg(''); });
+  bindRange('derivX',function(v){ setParams('deriv',{x0:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
+  $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-vec').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('vector',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-ellipse').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('ellipse',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-seq').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-deriv').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('deriv',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   var tcv=$('mathTrigCanvas');
   if(tcv){
     var dragging=false;
@@ -683,6 +973,30 @@ function bindModuleEvents(){
     ecv.addEventListener('pointerup',function(){ edrag=false; });
     ecv.addEventListener('pointercancel',function(){ edrag=false; });
   }
+  var scv=$('mathSeqCanvas');
+  if(scv){
+    scv.addEventListener('pointerdown',function(ev){
+      var g=state.seqGeom; if(!g) return;
+      var r=scv.getBoundingClientRect(), x=ev.clientX-r.left;
+      var wx=g.map.xr[0]+(x-g.pad)/(r.width-2*g.pad)*(g.map.xr[1]-g.map.xr[0]);
+      setParams('seq',{n:clamp(Math.round(wx),1,12)});
+      setMsg('');
+    });
+  }
+  var dcv=$('mathDerivCanvas');
+  if(dcv){
+    var ddrag=false;
+    function setDerivPointer(ev){
+      var g=state.derivGeom; if(!g) return;
+      var r=dcv.getBoundingClientRect(), x=ev.clientX-r.left;
+      var wx=g.map.xr[0]+(x-g.pad)/(r.width-2*g.pad)*(g.map.xr[1]-g.map.xr[0]);
+      setParams('deriv',{x0:clamp(wx,-3,3)});
+    }
+    dcv.addEventListener('pointerdown',function(ev){ ddrag=true; try{dcv.setPointerCapture(ev.pointerId);}catch(e){} setDerivPointer(ev); });
+    dcv.addEventListener('pointermove',function(ev){ if(ddrag) setDerivPointer(ev); });
+    dcv.addEventListener('pointerup',function(){ ddrag=false; });
+    dcv.addEventListener('pointercancel',function(){ ddrag=false; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -696,7 +1010,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'1.0.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.0.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();
