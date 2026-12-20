@@ -43,6 +43,7 @@
 .c-sum{background:var(--sci-green)}
 .c-fe{background:var(--sci-vermilion)}
 .c-fe2{background:var(--sci-amber)}
+.c-sky{background:var(--sci-accent-2)}
 .c-grid{background:var(--sci-grid);box-shadow:inset 0 0 0 1px var(--sci-axis)}
 .math-actions{
   margin-top:12px;

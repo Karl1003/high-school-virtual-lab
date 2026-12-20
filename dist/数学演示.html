@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率 / 立体几何</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率 / 立体几何</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 6 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 8 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -45,6 +45,8 @@
       <button class="subtab" data-math="ellipse" role="tab" aria-selected="false">椭圆定义与离心率</button>
       <button class="subtab" data-math="seq" role="tab" aria-selected="false">数列与求和</button>
       <button class="subtab" data-math="deriv" role="tab" aria-selected="false">导数与单调性</button>
+      <button class="subtab" data-math="prob" role="tab" aria-selected="false">二项分布与概率</button>
+      <button class="subtab" data-math="solid" role="tab" aria-selected="false">立体几何与 2.5D 投影</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -336,6 +338,101 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">f′(x₀) = 0 只是极值可疑点，必须检验 f′ 在 x₀ 两侧是否变号（如 f(x) = x³ 在 x = 0 处无极值）；单调区间之间用“和”或逗号分隔，不要写成并集 ∪；切线方程不要漏掉 y − f(x₀) 而直接把 x₀ 代入；导函数图像看正负与零点，原函数图像看升降与极值，两者不要混读。</p></div>
     </div>
     <div class="math-terms" aria-label="导数术语"><span><b>导数</b> derivative</span><span><b>导函数</b> derivative function</span><span><b>切线</b> tangent line</span><span><b>单调区间</b> monotonic interval</span><span><b>极大值</b> local maximum</span><span><b>极小值</b> local minimum</span></div>
+  </div>
+
+  <div id="math-prob" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathProbCanvas" aria-label="二项分布概率分布列柱状图"></canvas></div>
+        <p class="sci-figcaption"><b>图 7 · 二项分布的概率分布列（k–P(X = k) 平面）</b>横轴为成功次数 k（0 ≤ k ≤ n），纵轴为 P(X = k)；蓝色柱为各取值概率，橙红柱为当前选中 k，金色竖虚线为数学期望 E(X) = np；点击画布上任意柱可切换 k。</p>
+        <div class="math-legend" aria-label="二项分布图例"><span><i class="math-dot c-fn"></i>P(X = k)</span><span><i class="math-dot c-fe"></i>当前选中 k</span><span><i class="math-dot c-fe2"></i>数学期望 E(X)</span><span><i class="math-dot c-grid"></i>横轴刻度 k</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>P(X = k)</span><b id="probPkMetric">0.2461</b></div>
+          <div class="metric"><span>数学期望 E(X)</span><b id="probEMetric">5.00</b></div>
+          <div class="metric"><span>方差 D(X)</span><b id="probDMetric">2.50</b></div>
+          <div class="metric"><span>标准差 σ</span><b id="probSigmaMetric">1.581</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathProbDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathProbReset">重置</button>
+          <button class="btn small" id="mathProbCsv">导出 CSV</button>
+          <button class="btn small" id="mathProbSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>二项分布参数</h2><span class="pill" id="probPill">X ~ B(10, 0.50)</span></div>
+        <div class="control"><label><span>试验次数 n</span><b id="probNLbl">n = 10</b></label><input type="range" id="probN" min="1" max="20" step="1" value="10" aria-label="独立重复试验次数 n"></div>
+        <div class="control"><label><span>单次成功概率 p</span><b id="probPLbl">p = 0.50</b></label><input type="range" id="probP" min="0.05" max="0.95" step="0.05" value="0.5" aria-label="单次成功概率 p"></div>
+        <div class="control"><label><span>选中成功次数 k（可点击画布柱）</span><b id="probKLbl">k = 5</b></label><input type="range" id="probK" min="0" max="20" step="1" value="5" aria-label="选中成功次数 k"></div>
+        <div class="row math-presets">
+          <button class="btn small math-preset-prob" data-preset='{"n":10,"p":0.5,"k":5}'>抛硬币 n = 10，p = 0.5</button>
+          <button class="btn small math-preset-prob" data-preset='{"n":8,"p":0.8,"k":6}'>投篮命中率 0.8，n = 8</button>
+          <button class="btn small math-preset-prob" data-preset='{"n":20,"p":0.1,"k":2}'>抽检次品率 0.1，n = 20</button>
+          <button class="btn small math-preset-prob" data-preset='{"n":9,"p":0.5,"k":4}'>双峰值 n = 9，p = 0.5</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>分布列、期望与方差</h3>
+          <p class="formula" id="probFormula">P(X = 5) = C(10, 5) × 0.50^5 × 0.50^5 = 252 × 0.000977 = 0.2461</p>
+          <p class="note math-line" id="probModeLine">最可能取值：k = 5（使 P(X = k) 最大的 k）</p>
+          <p class="note math-line" id="probMeanLine">E(X) = np = 5.00；D(X) = np(1 − p) = 2.50；σ = √D(X) = 1.581</p>
+          <p class="note math-line" id="probNoteLine">判定：n 次独立重复试验中，每次成功概率均为 p，X 为成功次数，则 X ~ B(n, p)。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">n 次独立重复试验（伯努利试验）中，每次成功的概率均为 p，成功次数 X 服从二项分布 X ~ B(n, p)。分布列 P(X = k) = C(n, k) p^k (1 − p)^(n − k)，k = 0, 1, …, n，且所有概率之和为 1；数学期望 E(X) = np，方差 D(X) = np(1 − p)，标准差 σ = √(np(1 − p))。最可能取值由 (n + 1)p 的整数位置判定：若 (n + 1)p 不是整数，取它的整数部分；若 (n + 1)p 是整数，则有两个相邻峰值。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">二项分布的判定（独立、重复、每次概率不变）、求指定概率与完整分布列、数学期望与方差、最可能取值、“至少 / 至多”概率求和、二项分布与超几何分布的辨析（有放回与不放回）、与频率分布直方图、正态分布及统计案例的综合应用。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">独立重复试验（有放回）才是二项分布，不放回抽取对应超几何分布；p 是单次试验的成功概率，不是总体中目标元素的比例；C(n, k) 与 C(n, n − k) 相等，计算时取较小的一侧；k 的取值只能是 0 到 n 的整数；E(X) = np，D(X) = np(1 − p)，不要把期望与方差公式混用；求“至少”“至多”时用分布列求和或对立事件，不要漏项。</p></div>
+    </div>
+    <div class="math-terms" aria-label="概率术语"><span><b>伯努利试验</b> Bernoulli trial</span><span><b>二项分布</b> binomial distribution</span><span><b>分布列</b> probability distribution</span><span><b>数学期望</b> expectation</span><span><b>方差</b> variance</span><span><b>组合数</b> binomial coefficient</span></div>
+  </div>
+
+  <div id="math-solid" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathSolidCanvas" aria-label="正方体 2.5D 投影与体对角线和底面所成角"></canvas></div>
+        <p class="sci-figcaption"><b>图 8 · 正方体的 2.5D 正交投影与线面角（空间直角坐标系）</b>正方体 ABCD–A₁B₁C₁D₁ 的棱长为 a；蓝色实线为可见棱，浅蓝虚线为被遮挡棱，浅绿半透明面为底面 ABCD，绿色虚线为底面对角线 AC，橙红箭头为体对角线 AC₁，橙色弧为 AC₁ 与底面 ABCD 所成角 θ；橙线 CC₁ ⊥ 底面，AC 是 AC₁ 在底面上的射影。可在画布上拖动或使用滑块连续观察 2.5D 投影变化。</p>
+        <div class="math-legend" aria-label="立体几何图例"><span><i class="math-dot c-fe"></i>体对角线 AC₁</span><span><i class="math-dot c-sum"></i>底面对角线 AC</span><span><i class="math-dot c-fe2"></i>CC₁ 与线面角 θ</span><span><i class="math-dot c-sky"></i>被遮挡棱</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>棱长 a</span><b id="solidEdgeMetric">4.00</b></div>
+          <div class="metric"><span>体对角线 AC₁</span><b id="solidDiagMetric">6.93</b></div>
+          <div class="metric"><span>线面角 θ</span><b id="solidAngleMetric">35.26°</b></div>
+          <div class="metric"><span>体积 V</span><b id="solidVolMetric">64.00</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathSolidDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathSolidReset">重置</button>
+          <button class="btn small" id="mathSolidCsv">导出 CSV</button>
+          <button class="btn small" id="mathSolidSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>投影与棱长参数</h2><span class="pill" id="solidPill">AC₁ 与底面 ABCD 所成角</span></div>
+        <div class="control"><label><span>棱长 a</span><b id="solidALbl">4.0</b></label><input type="range" id="solidA" min="1" max="6" step="0.5" value="4" aria-label="正方体棱长 a"></div>
+        <div class="control"><label><span>绕竖直轴旋转角 θ</span><b id="solidThetaLbl">35°</b></label><input type="range" id="solidTheta" min="0" max="360" step="1" value="35" aria-label="绕竖直轴旋转角 θ"></div>
+        <div class="control"><label><span>俯仰角 φ</span><b id="solidPhiLbl">20°</b></label><input type="range" id="solidPhi" min="5" max="70" step="1" value="20" aria-label="俯仰角 φ"></div>
+        <p class="note math-line">在画布上左右拖动旋转 θ，上下拖动调整俯仰角 φ；2.5D 正交投影只保留空间关系与比例，不替代真实角度计算。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-solid" data-preset='{"a":4,"theta":35,"phi":20}'>标准斜二测</button>
+          <button class="btn small math-preset-solid" data-preset='{"a":4,"theta":0,"phi":5}'>正视图</button>
+          <button class="btn small math-preset-solid" data-preset='{"a":4,"theta":45,"phi":55}'>俯视 45°</button>
+          <button class="btn small math-preset-solid" data-preset='{"a":6,"theta":30,"phi":25}'>大棱长 a = 6</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>体对角线、线面角与体积</h3>
+          <p class="formula" id="solidDiagFormula">AC₁ = √(a² + a² + a²) = √3 a = 6.93</p>
+          <p class="formula" id="solidAngleFormula">sin θ = CC₁ / AC₁ = a / (√3 a) = 1/√3 ⇒ θ ≈ 35.26°</p>
+          <p class="note math-line" id="solidBodyFormula">AC = √2 a = 5.66；V = a³ = 64.00；S = 6a² = 96.00</p>
+          <p class="note math-line">∵ CC₁ ⊥ 平面 ABCD，∴ C 是 C₁ 在底面上的射影，∠C₁AC 即 AC₁ 与底面所成角；tan θ = CC₁ / AC = 1/√2，sin θ = 1/√3。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">空间几何体的直观图常用斜二测画法或正交投影。2.5D 投影把空间点 (x, y, z) 先绕竖直轴旋转 θ，再按俯仰角 φ 投影到屏幕平面：平行线仍平行、平行线段长度比不变，因此能在平面画布上低成本呈现立体关系。正方体 ABCD–A₁B₁C₁D₁ 中，AC₁ 为体对角线，AC 为 AC₁ 在底面 ABCD 上的射影，CC₁ ⊥ 底面，所以 ∠C₁AC 是 AC₁ 与底面所成的线面角：sin θ = CC₁ / AC₁ = a / (√3 a) = 1/√3，tan θ = CC₁ / AC = 1/√2，θ ≈ 35.26°；V = a³，S = 6a²，体对角线长为 √3 a，面对角线长为 √2 a。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">直观图与斜二测画法、空间中线面平行与垂直的判定、线面角与二面角的几何找法、正方体 / 长方体的面对角线与体对角线、体积与表面积、外接球与内切球（体对角线等于外接球直径 2R）、空间向量坐标法求空间角与距离。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">线面角是斜线与它在平面内射影的夹角，不是斜线与平面内任意直线的夹角；AC₁ 在底面的射影是 AC 而不是 AB；斜二测画法中平行于 y 轴的线段长度折半，且直观图与原图的面积比不是 1:1；2.5D 投影用于观察空间关系，真实角度与长度以公式和坐标计算为准；体积是 a³，不要与表面积 6a² 或 3a² 混淆。</p></div>
+    </div>
+    <div class="math-terms" aria-label="立体几何术语"><span><b>空间直角坐标系</b> rectangular coordinate system in space</span><span><b>斜二测画法</b> oblique axonometric drawing</span><span><b>体对角线</b> space diagonal</span><span><b>线面角</b> angle between line and plane</span><span><b>射影</b> projection</span><span><b>体积</b> volume</span></div>
   </div>
 </section>
 </main>
