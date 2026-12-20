@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -19,7 +19,9 @@ var META={
   parabola:{title:'抛物线与焦点准线',en:'Parabola, focus and directrix',route:'#parabola'},
   normal:{title:'正态分布与 3σ 原则',en:'Normal distribution and three-sigma rule',route:'#normal'},
   regression:{title:'线性回归与最小二乘',en:'Linear regression and least squares',route:'#regression'},
-  indep:{title:'独立性检验与 2×2 列联表',en:'Independence test and chi-square contingency table',route:'#indep'}
+  indep:{title:'独立性检验与 2×2 列联表',en:'Independence test and chi-square contingency table',route:'#indep'},
+  triangle:{title:'解三角形与正余弦定理',en:'Solving triangles with sine and cosine laws',route:'#triangle'},
+  binomial:{title:'计数原理与二项式定理',en:'Counting principles and binomial theorem',route:'#binomial'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -35,13 +37,15 @@ var DEFAULTS={
   parabola:{p:2,t:1.2},
   normal:{mu:0,sigma:1,k:1},
   regression:{slope:1.2,intercept:0.5,noise:1,pull:0},
-  indep:{a:28,b:22,c:16,d:34}
+  indep:{a:28,b:22,c:16,d:34},
+  triangle:{a:6,b:5,C:60},
+  binomial:{n:6,k:2}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
 var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
 var REG_X=[-4,-3,-2,-1,0,1,2,3,4,5];
 var REG_PATTERN=[0.8,-0.6,0.4,-0.9,0.5,-0.3,0.7,-0.8,0.6,-0.4];
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null};
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -1440,6 +1444,302 @@ function indepCsvLines(){
   lines.push('合计 n,'+info.n); lines.push('χ² 统计量,'+N.fmt(info.chi,3)); lines.push('自由度 df,1'); lines.push('P 值,'+N.fmt(info.pv,4)); lines.push('结论,'+info.text);
   return lines;
 }
+function triangleInfo(p){
+  var a=clamp(Math.round(p.a*2)/2,2,10), b=clamp(Math.round(p.b*2)/2,2,10), C=clamp(Math.round(p.C),20,160);
+  var rad=C*Math.PI/180;
+  var cSq=a*a+b*b-2*a*b*Math.cos(rad);
+  var c=Math.sqrt(Math.max(1e-6,cSq));
+  var A=Math.atan2(a*Math.sin(rad),b-a*Math.cos(rad))*180/Math.PI;
+  A=clamp(A,0.01,179.99);
+  var B=clamp(180-A-C,0.01,179.99);
+  var area=0.5*a*b*Math.sin(rad);
+  var R=c/(2*Math.sin(rad));
+  var maxAng=Math.max(A,B,C);
+  var kind=maxAng>90.6?'钝角三角形':maxAng>=89.4?'直角三角形':'锐角三角形';
+  var iso=Math.abs(a-b)<0.26||Math.abs(a-c)<0.26||Math.abs(b-c)<0.26;
+  return {a:a,b:b,c:c,C:C,A:A,B:B,area:area,R:R,kind:kind,iso:iso,rad:rad,cSq:cSq};
+}
+function drawVertexAngle(ctx,vx,vy,p1x,p1y,p2x,p2y,r,color,fill){
+  var a1=Math.atan2(p1y-vy,p1x-vx), a2=Math.atan2(p2y-vy,p2x-vx);
+  var d=a2-a1;
+  while(d>Math.PI) d-=2*Math.PI;
+  while(d<-Math.PI) d+=2*Math.PI;
+  if(fill){ ctx.save(); ctx.globalAlpha=0.18; ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(vx,vy); ctx.arc(vx,vy,r,a1,a1+d,d<0); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(vx,vy,r,a1,a1+d,d<0); ctx.stroke();
+}
+function drawTag(ctx,text,x,y,color,font,align,weight){
+  ctx.save();
+  ctx.font=(weight||'600')+' '+font+' "Microsoft YaHei",sans-serif';
+  ctx.textAlign=align||'center'; ctx.textBaseline='middle';
+  var tw=ctx.measureText(text).width, bx=align==='left'?x:(align==='right'?x-tw:x-tw/2), by=y-8;
+  ctx.globalAlpha=0.84; ctx.fillStyle=C.paper; ctx.fillRect(bx-3,by,tw+6,16); ctx.globalAlpha=1;
+  ctx.fillStyle=color; ctx.fillText(text,x,y+0.5);
+  ctx.restore();
+}
+function drawTriangle(){
+  var cv=$('mathTriangleCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=triangleInfo(P.triangle), narrow=w<520, padL=narrow?24:40, padR=narrow?24:40;
+  clearPaper(ctx,w,h);
+  var ax=info.b*Math.cos(info.rad), ay=info.b*Math.sin(info.rad);
+  var minX=Math.min(0,ax), maxX=Math.max(info.a,ax), spanX=Math.max(0.1,maxX-minX), spanY=Math.max(0.1,ay);
+  var areaL=padL, areaR=w-padR, areaT=narrow?34:38, areaB=h-(narrow?30:32);
+  var s=Math.min((areaR-areaL)/(spanX+1.7),(areaB-areaT)/(spanY+1.5));
+  var usedW=spanX*s, usedH=spanY*s, flat=usedH<70;
+  var ox=areaL+((areaR-areaL)-usedW)/2-minX*s;
+  var oy=areaT+((areaB-areaT)+usedH)/2;
+  var cx=ox, cy=oy, bx=ox+info.a*s, by=oy, Axx=ox+ax*s, Ayy=oy-ay*s;
+  state.triangleGeom={w:w,h:h,ox:ox,oy:oy,s:s,ax:Axx,ay:Ayy,bx:bx,by:by,cx:cx,cy:cy};
+  var gx=(cx+bx+Axx)/3, gy=(cy+by+Ayy)/3;
+  ctx.save();
+  ctx.fillStyle=C.triangleArea; ctx.globalAlpha=0.13;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(bx,by); ctx.lineTo(Axx,Ayy); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  var fsHead=narrow?11:13, fsBody=narrow?9.5:10.5;
+  ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillStyle=C.ink;
+  ctx.font='700 '+fsHead+'px "Microsoft YaHei",sans-serif';
+  ctx.fillText('解三角形 · 正弦定理与余弦定理',narrow?12:20,16);
+  ctx.textAlign='right'; ctx.fillStyle=C.muted; ctx.font=fsBody+'px Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText('c ≈ '+N.fmt(info.c,3)+(narrow?'':'，S ≈ '+N.fmt(info.area,2)),w-(narrow?12:20),16);
+  ctx.lineWidth=narrow?2.2:2.7; ctx.lineCap='round';
+  ctx.strokeStyle=C.triangleSide; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(bx,by); ctx.stroke();
+  ctx.strokeStyle=C.triangleSideAlt; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(Axx,Ayy); ctx.stroke();
+  ctx.strokeStyle=C.feature; ctx.beginPath(); ctx.moveTo(Axx,Ayy); ctx.lineTo(bx,by); ctx.stroke();
+  var aR=narrow?19:24, bR=narrow?18:23;
+  drawVertexAngle(ctx,cx,cy,bx,by,Axx,Ayy,aR,C.triangleAngle,true);
+  [ [Axx,Ayy,bx,by,cx,cy,bR,C.pascalDim,false], [bx,by,cx,cy,Axx,Ayy,bR,C.triangleSide,false] ].forEach(function(arg){
+    drawVertexAngle(ctx,arg[0],arg[1],arg[2],arg[3],arg[4],arg[5],arg[6],arg[7],arg[8]);
+  });
+  function flatSideLabel(p1x,p1y,p2x,p2y,qx,qy,text,color,font){
+    var mx=(p1x+p2x)/2, my=(p1y+p2y)/2, dx=p2x-p1x, dy=p2y-p1y, len=Math.sqrt(dx*dx+dy*dy)||1;
+    var nx=-dy/len, ny=dx/len;
+    if(nx*(mx-qx)+ny*(my-qy)<0){ nx=-nx; ny=-ny; }
+    var lx=clamp(mx+nx*15,24,w-24), ly=clamp(my+ny*15,28,h-34);
+    drawTag(ctx,text,lx,ly,color,font,'center','700');
+  }
+  var sideFont=narrow?'10.5px':'12px';
+  if(flat){
+    flatSideLabel(cx,cy,bx,by,Axx,Ayy,'a = '+N.fmt(info.a,1),C.triangleSide,sideFont);
+    flatSideLabel(cx,cy,Axx,Ayy,bx,by,'b = '+N.fmt(info.b,1),C.triangleSideAlt,sideFont);
+    flatSideLabel(Axx,Ayy,bx,by,cx,cy,'c = '+N.fmt(info.c,2),C.feature,sideFont);
+  }else{
+    function outwardLabel(mx,my,text,color,font){
+      var dx=mx-gx, dy=my-gy, len=Math.sqrt(dx*dx+dy*dy)||1, off=narrow?13:18;
+      var lx=clamp(mx+dx/len*off,26,w-26), ly=clamp(my+dy/len*off,28,h-34);
+      drawTag(ctx,text,lx,ly,color,font,'center','700');
+    }
+    outwardLabel((cx+bx)/2,(cy+by)/2,'a = '+N.fmt(info.a,1),C.triangleSide,sideFont);
+    outwardLabel((cx+Axx)/2,(cy+Ayy)/2,'b = '+N.fmt(info.b,1),C.triangleSideAlt,sideFont);
+    outwardLabel((Axx+bx)/2,(Ayy+by)/2,'c = '+N.fmt(info.c,2),C.feature,sideFont);
+  }
+  function vertexTag(vx,vy,text,color){
+    var dx=vx-gx, dy=vy-gy, len=Math.sqrt(dx*dx+dy*dy)||1, off=narrow?13:16;
+    drawTag(ctx,text,clamp(vx+dx/len*off,18,w-18),clamp(vy+dy/len*off,30,h-34),color,narrow?'11px':'13px','center','700');
+  }
+  if(flat){
+    var vFont=narrow?'11px':'13px';
+    drawTag(ctx,'A',clamp(Axx+2,18,w-18),clamp(Ayy-14,30,h-34),C.ink,vFont,'center','700');
+    drawTag(ctx,'B',clamp(bx+10,18,w-18),clamp(by+13,30,h-34),C.ink,vFont,'center','700');
+    drawTag(ctx,'C',clamp(cx+8,18,w-18),clamp(cy+13,30,h-34),C.ink,vFont,'center','700');
+  }else{
+    vertexTag(Axx,Ayy,'A',C.ink); vertexTag(bx,by,'B',C.ink); vertexTag(cx,cy,'C',C.ink);
+  }
+  function angleTag(vx,vy,text,color,r){
+    var dx=gx-vx, dy=gy-vy, len=Math.sqrt(dx*dx+dy*dy)||1;
+    drawTag(ctx,text,clamp(vx+dx/len*(r+(narrow?11:15)),26,w-26),clamp(vy+dy/len*(r+(narrow?11:15)),30,h-34),color,narrow?'9.5px':'11px','center','600');
+  }
+  if(!flat){
+    angleTag(cx,cy,'C = '+N.fmt(info.C,0)+'°',C.triangleAngle,aR);
+    angleTag(Axx,Ayy,'A ≈ '+N.fmt(info.A,1)+'°',C.ink,bR);
+    angleTag(bx,by,'B ≈ '+N.fmt(info.B,1)+'°',C.ink,bR);
+  }
+  [ [cx,cy,C.triangleSide], [bx,by,C.triangleSide], [Axx,Ayy,C.feature] ].forEach(function(pt){
+    ctx.fillStyle=C.paper; ctx.strokeStyle=pt[2]; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(pt[0],pt[1],narrow?3.2:4.2,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+  ctx.font=fsBody+'px Consolas,"Microsoft YaHei",monospace'; ctx.fillStyle=C.muted; ctx.textAlign='left';
+  if(narrow){
+    ctx.fillText('余弦定理 c² = a² + b² − 2ab cos C',12,h-19);
+    ctx.fillText('正弦定理 a/sin A = b/sin B = c/sin C = 2R',12,h-6);
+  }else{
+    ctx.fillText('余弦定理 c² = a² + b² − 2ab cos C',20,h-12);
+    ctx.textAlign='right'; ctx.fillText('a/sin A = b/sin B = c/sin C = 2R ≈ '+N.fmt(2*info.R,3),w-20,h-12);
+  }
+  ctx.restore();
+  syncTriangleUI();
+}
+function syncTriangleUI(){
+  var info=triangleInfo(P.triangle);
+  if($('triangleA')) $('triangleA').value=info.a;
+  if($('triangleB')) $('triangleB').value=info.b;
+  if($('triangleC')) $('triangleC').value=info.C;
+  if($('triangleALbl')) $('triangleALbl').textContent='a = '+N.fmt(info.a,1);
+  if($('triangleBLbl')) $('triangleBLbl').textContent='b = '+N.fmt(info.b,1);
+  if($('triangleCLbl')) $('triangleCLbl').textContent='C = '+N.fmt(info.C,0)+'°';
+  if($('trianglePill')) $('trianglePill').textContent=(info.iso?'等腰 · ':'')+info.kind;
+  if($('triCMetric')) $('triCMetric').textContent='c = '+N.fmt(info.c,3);
+  if($('triAMetric')) $('triAMetric').textContent=N.deg(info.A,2);
+  if($('triBMetric')) $('triBMetric').textContent=N.deg(info.B,2);
+  if($('triAreaMetric')) $('triAreaMetric').textContent='S = '+N.fmt(info.area,2);
+  if($('triLawCos')) $('triLawCos').textContent='c² = a² + b² − 2ab cos C = '+N.fmt(info.a*info.a,2)+' + '+N.fmt(info.b*info.b,2)+' − 2×'+N.fmt(info.a,1)+'×'+N.fmt(info.b,1)+'×cos '+N.fmt(info.C,0)+'° = '+N.fmt(info.cSq,2)+' → c = '+N.fmt(info.c,4);
+  if($('triLawSin')) $('triLawSin').textContent='a / sin A = b / sin B = c / sin C = 2R = '+N.fmt(2*info.R,4)+'；sin A = '+N.fmt(Math.sin(info.A*Math.PI/180),4)+'，sin B = '+N.fmt(Math.sin(info.B*Math.PI/180),4);
+  if($('triAngleFormula')) $('triAngleFormula').textContent='A = '+N.deg(info.A,2)+'，B = '+N.deg(info.B,2)+'，C = '+N.deg(info.C,0)+'（A + B + C = 180°）';
+  if($('triAreaFormula')) $('triAreaFormula').textContent='S = ½ab sin C = ½ × '+N.fmt(info.a,1)+' × '+N.fmt(info.b,1)+' × sin '+N.fmt(info.C,0)+'° = '+N.fmt(info.area,4)+'；R = c / (2 sin C) = '+N.fmt(info.R,4);
+  if($('triKindNote')) $('triKindNote').textContent='三角形类型：'+info.kind+'（最大角 '+N.fmt(Math.max(info.A,info.B,info.C),1)+'°）；'+(info.cSq<info.a*info.a+info.b*info.b?'c² < a² + b²，角 C 为锐角':'c² ≥ a² + b²，角 C 为直角或钝角')+(info.iso?'；存在两条边相等，为等腰三角形。':'。');
+}
+function triangleCsvLines(){
+  var info=triangleInfo(P.triangle), lines=['项目,数值'];
+  lines.push('边 a（BC）,'+N.fmt(info.a,2)); lines.push('边 b（CA）,'+N.fmt(info.b,2)); lines.push('夹角 C,'+N.fmt(info.C,0)+'°'); lines.push('边 c（AB，余弦定理）,'+N.fmt(info.c,4));
+  lines.push('角 A（正弦定理）,'+N.fmt(info.A,3)+'°'); lines.push('角 B,'+N.fmt(info.B,3)+'°'); lines.push('面积 S,'+N.fmt(info.area,4)); lines.push('外接圆半径 R,'+N.fmt(info.R,4)); lines.push('三角形类型,'+(info.iso?'等腰':'' )+info.kind);
+  return lines;
+}
+function comb(n,r){
+  if(r<0||r>n) return 0;
+  r=Math.min(r,n-r);
+  var v=1;
+  for(var i=1;i<=r;i++) v=v*(n-r+i)/i;
+  return Math.round(v);
+}
+function fact(n){ var v=1; for(var i=2;i<=n;i++) v*=i; return v; }
+function supText(v){
+  var map='⁰¹²³⁴⁵⁶⁷⁸⁹', s='', n=Math.abs(Math.round(v));
+  if(n===0) return '⁰';
+  while(n>0){ s=map.charAt(n%10)+s; n=Math.floor(n/10); }
+  return s;
+}
+function subText(v){
+  var map='₀₁₂₃₄₅₆₇₈₉', s='', n=Math.abs(Math.round(v));
+  if(n===0) return '₀';
+  while(n>0){ s=map.charAt(n%10)+s; n=Math.floor(n/10); }
+  return s;
+}
+function binomialPower(base,exp){
+  if(exp<=0) return '';
+  return exp===1?base:base+supText(exp);
+}
+function binomialTermText(n,k,row){
+  var coef=row[k], parts=[], sa=binomialPower('a',n-k), sb=binomialPower('b',k);
+  if(coef!==1||(n-k===0&&k===0)) parts.push(String(coef));
+  if(sa) parts.push(sa);
+  if(sb) parts.push(sb);
+  return parts.join(' ')||'1';
+}
+function binomialExpansionText(n){
+  var row=[];
+  for(var j=0;j<=n;j++) row.push(comb(n,j));
+  var parts=[];
+  for(var j=0;j<=n;j++) parts.push(binomialTermText(n,j,row));
+  return parts.join(' + ');
+}
+function binomialInfo(p){
+  var n=clamp(Math.round(p.n),1,10), k=clamp(Math.round(p.k),0,n);
+  var row=[];
+  for(var j=0;j<=n;j++) row.push(comb(n,j));
+  var maxV=Math.max.apply(null,row), maxKs=[];
+  row.forEach(function(v,j){ if(v===maxV) maxKs.push(j); });
+  var maxLabel=maxKs.length===2?'C('+n+', '+maxKs[0]+') = C('+n+', '+maxKs[1]+') = '+maxV:'C('+n+', '+maxKs[0]+') = '+maxV;
+  var term=binomialTermText(n,k,row), symTerm=binomialTermText(n,n-k,row);
+  var maxIndexText=maxKs.length===2?'k = '+maxKs[0]+' 与 k = '+maxKs[1]+' 同时取得':'k = '+maxKs[0];
+  return {n:n,k:k,row:row,coef:row[k],sym:row[n-k],sum:Math.pow(2,n),maxV:maxV,maxKs:maxKs,maxLabel:maxLabel,maxIndexText:maxIndexText,term:term,symTerm:symTerm,expansion:binomialExpansionText(n),ratio:row[k]/Math.pow(2,n)};
+}
+function drawBinomial(){
+  var cv=$('mathBinomialCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=binomialInfo(P.binomial), narrow=w<560, pad=narrow?12:20;
+  clearPaper(ctx,w,h);
+  ctx.save();
+  ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillStyle=C.ink;
+  ctx.font='700 '+(narrow?'11.5px':'13.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('二项式定理 · 杨辉三角（n = '+info.n+'）',pad,16);
+  ctx.textAlign='right'; ctx.fillStyle=C.chooseHi;
+  ctx.font='700 '+(narrow?'10.5px':'12.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText('T'+subText(info.k+1)+' = '+info.term,w-pad,16);
+  var leftX=pad, leftW=narrow?w-2*pad:Math.round((w-2*pad)*0.52), leftY=32;
+  var pascalBottom, barsX, barsRight, barsTop, barsBottom;
+  if(narrow){
+    pascalBottom=Math.round(h*0.60);
+    barsX=pad; barsRight=w-pad; barsTop=pascalBottom+10; barsBottom=h-12;
+  }else{
+    pascalBottom=h-16;
+    barsX=pad+leftW+18; barsRight=w-pad; barsTop=36; barsBottom=h-16;
+  }
+  var rows=info.n+1, availW=leftW, availH=pascalBottom-leftY;
+  var rowH=Math.min(availH/rows,narrow?20:27);
+  var cellGap=Math.min(availW/(rows+0.4),narrow?31:42);
+  var triCenter=leftX+leftW/2, triTop=leftY+(availH-rowH*rows)/2;
+  var cells=[];
+  for(var r=0;r<=info.n;r++){
+    var cy=triTop+rowH*(r+0.5);
+    if(r===info.n){
+      ctx.fillStyle=C.pascalHi; ctx.globalAlpha=0.15;
+      ctx.fillRect(triCenter-((r+1)*cellGap)/2,cy-rowH/2+1,(r+1)*cellGap,rowH-2); ctx.globalAlpha=1;
+    }
+    var fs=clamp(rowH*0.54,6.8,12.5);
+    for(var c=0;c<=r;c++){
+      var px=triCenter+(c-r/2)*cellGap;
+      var active=r===info.n&&c===info.k;
+      var cellFont=(r===info.n||active?'700 ':'500 ')+fs+'px Consolas,"Microsoft YaHei",monospace';
+      ctx.font=cellFont;
+      if(active){
+        var selW=Math.max(cellGap*0.66,ctx.measureText(String(comb(r,c))).width+6), selH=Math.max(8,rowH-2);
+        ctx.fillStyle=C.chooseHi; ctx.fillRect(px-selW/2,cy-selH/2,selW,selH);
+      }
+      ctx.fillStyle=active?C.paper:(r===info.n?C.ink:(r%2===0?C.muted:C.pascalDim));
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(comb(r,c)),px,cy+0.5);
+      cells.push({r:r,c:c,x:px,y:cy,hw:cellGap*0.5,hh:rowH*0.5});
+    }
+  }
+  var plotTop=barsTop+14, baseY=barsBottom-18, plotH=Math.max(24,baseY-plotTop);
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=C.muted;
+  ctx.font=(narrow?'9.5px':'10.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('第 '+info.n+' 行二项式系数 C('+info.n+', k)',barsX,barsTop+3);
+  ctx.textAlign='right';
+  ctx.fillText('k = '+info.k+' 选中 C('+info.n+', '+info.k+') = '+info.coef,barsRight,barsTop+3);
+  var barsW=barsRight-barsX, slotW=barsW/(info.n+1);
+  var bars=[], fsBar=clamp(slotW*0.34,7.4,10.5);
+  for(var j=0;j<=info.n;j++){
+    var v=info.row[j], bh=Math.max(1,v/info.maxV*plotH);
+    var bw=Math.max(3,slotW*0.56), bx=barsX+slotW*j+(slotW-bw)/2, by=baseY-bh;
+    ctx.fillStyle=j===info.k?C.chooseHi:C.chooseCoef;
+    ctx.globalAlpha=j===info.k?1:0.82; ctx.fillRect(bx,by,bw,bh); ctx.globalAlpha=1;
+    ctx.fillStyle=j===info.k?C.chooseHi:C.ink;
+    ctx.font=(j===info.k?'700 ':'500 ')+fsBar+'px Consolas,"Microsoft YaHei",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    if(slotW>=16) ctx.fillText(String(v),bx+bw/2,by-2);
+    ctx.fillStyle=j===info.k?C.chooseHi:C.muted; ctx.textBaseline='top';
+    ctx.fillText(String(j),bx+bw/2,baseY+4);
+    bars.push({k:j,x:bx,y:by,w:bw,h:bh});
+  }
+  ctx.strokeStyle=C.axis; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(barsX,baseY+0.5); ctx.lineTo(barsRight,baseY+0.5); ctx.stroke();
+  state.binomialGeom={w:w,h:h,cells:cells,bars:bars,barsRegion:{x0:barsX,x1:barsRight,y0:plotTop-8,y1:barsBottom,slotW:slotW,baseY:baseY}};
+  ctx.restore();
+  syncBinomialUI();
+}
+function syncBinomialUI(){
+  var info=binomialInfo(P.binomial);
+  if($('binN')) $('binN').value=info.n;
+  if($('binK')) $('binK').value=info.k;
+  if($('binNLbl')) $('binNLbl').textContent='n = '+info.n;
+  if($('binKLbl')) $('binKLbl').textContent='k = '+info.k;
+  if($('binPill')) $('binPill').textContent='(a + b)'+supText(info.n)+' 二项展开';
+  if($('binCoefMetric')) $('binCoefMetric').textContent='C('+info.n+', '+info.k+') = '+info.coef;
+  if($('binTermMetric')) $('binTermMetric').textContent='T'+subText(info.k+1)+' = '+info.term;
+  if($('binSumMetric')) $('binSumMetric').textContent='2'+supText(info.n)+' = '+info.sum;
+  if($('binSymMetric')) $('binSymMetric').textContent='C('+info.n+', '+(info.n-info.k)+') = '+info.sym;
+  var termPrefix='C('+info.n+', '+info.k+')'+(info.n-info.k>0?' · a'+binomialPower('',info.n-info.k):'')+(info.k>0?' · b'+binomialPower('',info.k):'');
+  if($('binTermFormula')) $('binTermFormula').textContent='T'+subText(info.k+1)+' = '+termPrefix+' = '+info.term;
+  if($('binCoefFormula')) $('binCoefFormula').textContent='C('+info.n+', '+info.k+') = '+info.n+'! / ('+info.k+'! · '+(info.n-info.k)+'!) = '+fact(info.n)+' / ('+fact(info.k)+' × '+fact(info.n-info.k)+') = '+info.coef;
+  if($('binSymFormula')) $('binSymFormula').textContent='C(n, k) = C(n, n − k)：C('+info.n+', '+info.k+') = C('+info.n+', '+(info.n-info.k)+') = '+info.coef+'；对称项 T'+subText(info.n-info.k+1)+' = '+info.symTerm;
+  if($('binSumFormula')) $('binSumFormula').textContent='Σ C('+info.n+', k) = 2'+supText(info.n)+' = '+info.sum+'；最大二项式系数 '+info.maxLabel+'（'+info.maxIndexText+'）';
+  if($('binRowNote')) $('binRowNote').textContent='选中项系数占系数和的 '+N.fmt(info.ratio*100,2)+'%；第 '+info.n+' 行展开式：('+info.expansion+')';
+  if($('binExpandNote')) $('binExpandNote').textContent='展开式通项 T'+subText(info.k+1)+' = '+termPrefix+' = '+info.term+'；'+info.maxLabel+'。';
+}
+function binomialCsvLines(){
+  var info=binomialInfo(P.binomial), lines=['项目,数值'];
+  lines.push('幂次 n,'+info.n); lines.push('项指标 k,'+info.k); lines.push('二项式系数 C(n, k),'+info.coef); lines.push('展开项 T(k+1),'+info.term);
+  lines.push('对称系数 C(n, n-k),'+info.sym); lines.push('系数和 ΣC(n, k),'+info.sum); lines.push('最大二项式系数,'+info.maxV); lines.push('系数占比,'+N.fmt(info.ratio*100,2)+'%');
+  lines.push('展开式,'+info.expansion);
+  return lines;
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -1456,6 +1756,8 @@ function drawModule(key){
   else if(key==='normal') drawNormal();
   else if(key==='regression') drawRegression();
   else if(key==='indep') drawIndep();
+  else if(key==='triangle') drawTriangle();
+  else if(key==='binomial') drawBinomial();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -1472,6 +1774,8 @@ function syncUI(key){
   if(key==='normal'||!key) syncNormalUI();
   if(key==='regression'||!key) syncRegressionUI();
   if(key==='indep'||!key) syncIndepUI();
+  if(key==='triangle'||!key) syncTriangleUI();
+  if(key==='binomial'||!key) syncBinomialUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -1547,6 +1851,12 @@ function setParams(key,patch){
       if(k==='pull') p.pull=clamp(Math.round(v*10)/10,-6,6);
     }else if(key==='indep'){
       if(k==='a'||k==='b'||k==='c'||k==='d') p[k]=clamp(Math.round(v),1,60);
+    }else if(key==='triangle'){
+      if(k==='a'||k==='b') p[k]=clamp(Math.round(v*2)/2,2,10);
+      if(k==='C') p.C=clamp(Math.round(v),20,160);
+    }else if(key==='binomial'){
+      if(k==='n') p.n=clamp(Math.round(v),1,10);
+      if(k==='k') p.k=clamp(Math.round(v),0,10);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
@@ -1563,6 +1873,8 @@ function setParams(key,patch){
   if(key==='normal'){ p.mu=clamp(Math.round(p.mu*2)/2,-3,3); p.sigma=clamp(Math.round(p.sigma*10)/10,0.5,2); p.k=clamp(Math.round(p.k*4)/4,0.5,3); }
   if(key==='regression'){ p.slope=clamp(Math.round(p.slope*10)/10,-2,2); p.intercept=clamp(Math.round(p.intercept*10)/10,-3,3); p.noise=clamp(Math.round(p.noise*10)/10,0,2); p.pull=clamp(Math.round(p.pull*10)/10,-6,6); }
   if(key==='indep'){ ['a','b','c','d'].forEach(function(k){ p[k]=clamp(Math.round(p[k]),1,60); }); }
+  if(key==='triangle'){ p.a=clamp(Math.round(p.a*2)/2,2,10); p.b=clamp(Math.round(p.b*2)/2,2,10); p.C=clamp(Math.round(p.C),20,160); }
+  if(key==='binomial'){ p.n=clamp(Math.round(p.n),1,10); p.k=clamp(Math.round(p.k),0,p.n); }
   syncUI(key);
   drawModule(key);
   return JSON.parse(JSON.stringify(p));
@@ -1599,6 +1911,17 @@ function stopAnim(){
     ['a','b','c','d'].forEach(function(k){ P.indep[k]=clamp(Math.round(P.indep[k]),1,60); });
     syncIndepUI(); drawIndep();
   }
+  if(prev&&prev.key==='triangle'){
+    P.triangle.a=clamp(Math.round(P.triangle.a*2)/2,2,10);
+    P.triangle.b=clamp(Math.round(P.triangle.b*2)/2,2,10);
+    P.triangle.C=clamp(Math.round(P.triangle.C),20,160);
+    syncTriangleUI(); drawTriangle();
+  }
+  if(prev&&prev.key==='binomial'){
+    P.binomial.n=clamp(Math.round(P.binomial.n),1,10);
+    P.binomial.k=clamp(Math.round(P.binomial.k),0,P.binomial.n);
+    syncBinomialUI(); drawBinomial();
+  }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
 function startAnim(key,target,dur){
@@ -1631,6 +1954,8 @@ function startAnim(key,target,dur){
       if(key==='normal'){ P.normal.mu=clamp(Math.round(P.normal.mu*2)/2,-3,3); P.normal.sigma=clamp(Math.round(P.normal.sigma*10)/10,0.5,2); P.normal.k=clamp(Math.round(P.normal.k*4)/4,0.5,3); }
       if(key==='regression'){ P.regression.slope=clamp(Math.round(P.regression.slope*10)/10,-2,2); P.regression.intercept=clamp(Math.round(P.regression.intercept*10)/10,-3,3); P.regression.noise=clamp(Math.round(P.regression.noise*10)/10,0,2); P.regression.pull=clamp(Math.round(P.regression.pull*10)/10,-6,6); }
       if(key==='indep'){ ['a','b','c','d'].forEach(function(k){ P.indep[k]=clamp(Math.round(P.indep[k]),1,60); }); }
+      if(key==='triangle'){ P.triangle.a=clamp(Math.round(P.triangle.a*2)/2,2,10); P.triangle.b=clamp(Math.round(P.triangle.b*2)/2,2,10); P.triangle.C=clamp(Math.round(P.triangle.C),20,160); }
+      if(key==='binomial'){ P.binomial.n=clamp(Math.round(P.binomial.n),1,10); P.binomial.k=clamp(Math.round(P.binomial.k),0,P.binomial.n); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -1674,6 +1999,10 @@ function demo(key){
     startAnim('regression',{pull:Math.abs(P.regression.pull)<0.5?5:0},3600);
   }else if(key==='indep'){
     startAnim('indep',{a:P.indep.a>=35?28:40},3200);
+  }else if(key==='triangle'){
+    startAnim('triangle',{C:P.triangle.C<90?120:45},3200);
+  }else if(key==='binomial'){
+    startAnim('binomial',{k:P.binomial.k<P.binomial.n?P.binomial.n:0},3600);
   }
   return true;
 }
@@ -1754,9 +2083,15 @@ function csvCurrent(){
   }else if(k==='regression'){
     name='数学演示-线性回归与最小二乘.csv';
     lines=regressionCsvLines();
-  }else{
+  }else if(k==='indep'){
     name='数学演示-独立性检验与列联表.csv';
     lines=indepCsvLines();
+  }else if(k==='triangle'){
+    name='数学演示-解三角形与正余弦定理.csv';
+    lines=triangleCsvLines();
+  }else{
+    name='数学演示-计数原理与二项式定理.csv';
+    lines=binomialCsvLines();
   }
   if(T.downloadCsv) T.downloadCsv(name,lines);
   setMsg('已导出 CSV：'+name);
@@ -1815,6 +2150,14 @@ function summaryCurrent(){
   if(k==='indep'){
     var ig=indepInfo(P.indep);
     return 'a = '+ig.a+'，b = '+ig.b+'，c = '+ig.c+'，d = '+ig.d+'，n = '+ig.n+'；χ² = '+N.fmt(ig.chi,3)+'，df = 1，P ≈ '+N.fmt(ig.pv,4)+'；'+ig.text;
+  }
+  if(k==='triangle'){
+    var ti=triangleInfo(P.triangle);
+    return 'a = '+N.fmt(ti.a,1)+'，b = '+N.fmt(ti.b,1)+'，C = '+N.fmt(ti.C,0)+'°；c = '+N.fmt(ti.c,4)+'；A ≈ '+N.fmt(ti.A,2)+'°，B ≈ '+N.fmt(ti.B,2)+'°；S = '+N.fmt(ti.area,4)+'；R = '+N.fmt(ti.R,4)+'；'+((ti.iso?'等腰':'')+ti.kind);
+  }
+  if(k==='binomial'){
+    var bi=binomialInfo(P.binomial);
+    return '(a + b)'+supText(bi.n)+' 展开式中 k = '+bi.k+'；C('+bi.n+', '+bi.k+') = '+bi.coef+'，T'+subText(bi.k+1)+' = '+bi.term+'；对称系数 C('+bi.n+', '+(bi.n-bi.k)+') = '+bi.sym+'；系数和 ΣC('+bi.n+', k) = 2'+supText(bi.n)+' = '+bi.sum+'；最大系数 '+bi.maxLabel;
   }
   var hp=hyperInfo(P.hyper);
   return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
@@ -1883,6 +2226,11 @@ function bindModuleEvents(){
   bindRange('indepB',function(v){ setParams('indep',{b:v}); setMsg(''); });
   bindRange('indepC',function(v){ setParams('indep',{c:v}); setMsg(''); });
   bindRange('indepD',function(v){ setParams('indep',{d:v}); setMsg(''); });
+  bindRange('triangleA',function(v){ setParams('triangle',{a:v}); setMsg(''); });
+  bindRange('triangleB',function(v){ setParams('triangle',{b:v}); setMsg(''); });
+  bindRange('triangleC',function(v){ setParams('triangle',{C:v}); setMsg(''); });
+  bindRange('binN',function(v){ setParams('binomial',{n:v}); setMsg(''); });
+  bindRange('binK',function(v){ setParams('binomial',{k:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -1898,6 +2246,8 @@ function bindModuleEvents(){
   $$('.math-preset-normal').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('normal',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-regression').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('regression',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-indep').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('indep',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-triangle').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('triangle',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-binomial').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('binomial',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-stats-bin').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',{binWidth:Number(btn.dataset.width)}); setMsg(''); }); });
   var tcv=$('mathTrigCanvas');
   if(tcv){
@@ -2106,6 +2456,68 @@ function bindModuleEvents(){
     igcv.addEventListener('pointerup',function(){ igdrag=null; });
     igcv.addEventListener('pointercancel',function(){ igdrag=null; });
   }
+  var trcv=$('mathTriangleCanvas');
+  if(trcv){
+    var trdrag='', trbase=null;
+    function triPoint(ev){
+      var g=trbase||state.triangleGeom; if(!g) return null;
+      var r=trcv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+      return {g:g,x:x,y:y,wx:(x-g.ox)/g.s,wy:(g.oy-y)/g.s};
+    }
+    function triMove(ev){
+      var p=triPoint(ev); if(!p||!trdrag) return;
+      var wx=p.wx, wy=p.wy;
+      if(trdrag==='B'){ setParams('triangle',{a:clamp(wx,2,10)}); return; }
+      var bNew=Math.sqrt(wx*wx+wy*wy), ang=Math.atan2(wy,wx)*180/Math.PI;
+      if(trdrag==='A'){ setParams('triangle',{b:clamp(bNew,2,10),C:clamp(ang,20,160)}); return; }
+      setParams('triangle',{C:clamp(ang,20,160)});
+    }
+    trcv.addEventListener('pointerdown',function(ev){
+      var p=triPoint(ev); if(!p) return;
+      var g=p.g, dA=Math.sqrt((p.x-g.ax)*(p.x-g.ax)+(p.y-g.ay)*(p.y-g.ay)), dB=Math.sqrt((p.x-g.bx)*(p.x-g.bx)+(p.y-g.by)*(p.y-g.by));
+      trdrag=(dA<26&&dA<=dB)?'A':(dB<26?'B':'C'); trbase=g;
+      try{trcv.setPointerCapture(ev.pointerId);}catch(e){}
+      triMove(ev);
+    });
+    trcv.addEventListener('pointermove',function(ev){ if(trdrag) triMove(ev); });
+    trcv.addEventListener('pointerup',function(){ trdrag=''; trbase=null; });
+    trcv.addEventListener('pointercancel',function(){ trdrag=''; trbase=null; });
+  }
+  var bncv=$('mathBinomialCanvas');
+  if(bncv){
+    var bindrag=null;
+    function binPointer(ev){
+      var g=state.binomialGeom; if(!g) return null;
+      var r=bncv.getBoundingClientRect();
+      return {g:g,x:ev.clientX-r.left,y:ev.clientY-r.top};
+    }
+    function binFromBars(p){
+      var g=p.g, reg=g.barsRegion, idx=clamp(Math.floor((p.x-reg.x0)/reg.slotW),0,P.binomial.n);
+      setParams('binomial',{k:idx}); setMsg('');
+    }
+    bncv.addEventListener('pointerdown',function(ev){
+      var p=binPointer(ev); if(!p) return;
+      var g=p.g;
+      for(var i=0;i<g.cells.length;i++){
+        var c=g.cells[i];
+        if(Math.abs(p.x-c.x)<=c.hw&&Math.abs(p.y-c.y)<=c.hh){
+          if(c.r>=1) setParams('binomial',{n:c.r,k:c.c}); setMsg('');
+          return;
+        }
+      }
+      var reg=g.barsRegion;
+      if(p.x>=reg.x0&&p.x<=reg.x1&&p.y>=reg.y0&&p.y<=reg.y1){
+        bindrag=true; try{bncv.setPointerCapture(ev.pointerId);}catch(e){}
+        binFromBars(p);
+      }
+    });
+    bncv.addEventListener('pointermove',function(ev){
+      if(!bindrag) return;
+      var p=binPointer(ev); if(p) binFromBars(p);
+    });
+    bncv.addEventListener('pointerup',function(){ bindrag=null; });
+    bncv.addEventListener('pointercancel',function(){ bindrag=null; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -2119,7 +2531,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.5.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.6.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();

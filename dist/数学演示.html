@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 14 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 16 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -53,6 +53,8 @@
       <button class="subtab" data-math="normal" role="tab" aria-selected="false">正态分布与 3σ 原则</button>
       <button class="subtab" data-math="regression" role="tab" aria-selected="false">线性回归与最小二乘</button>
       <button class="subtab" data-math="indep" role="tab" aria-selected="false">独立性检验与列联表</button>
+      <button class="subtab" data-math="triangle" role="tab" aria-selected="false">解三角形与正余弦定理</button>
+      <button class="subtab" data-math="binomial" role="tab" aria-selected="false">计数原理与二项式定理</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -738,6 +740,105 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">χ² 公式分子是 n(ad − bc)²，分母是四个边际和 (a+b)(c+d)(a+c)(b+d)，不要漏乘 n 或写错分母；注意 a、b、c、d 的位置与行、列对应关系不要串格；自由基为 (2−1)(2−1) = 1，对应临界值 3.841 / 6.635 / 10.828；比较方向是 χ² 大于临界值时拒绝 H₀；χ² ≤ 3.841 只能说没有充分证据认为有关联，不能说两个变量相互独立，更不能说证明二者毫无关系；认为有关联也不等于存在因果关系；频数必须是实际计数，不能把百分比或频率代入公式。</p></div>
     </div>
     <div class="math-terms" aria-label="独立性检验术语"><span><b>列联表</b> contingency table</span><span><b>独立性检验</b> independence test</span><span><b>卡方统计量</b> chi-square statistic</span><span><b>期望频数</b> expected frequency</span><span><b>临界值</b> critical value</span><span><b>显著性水平</b> significance level</span></div>
+  </div>
+
+  <div id="math-triangle" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathTriangleCanvas" aria-label="三角形边角关系、余弦定理与正弦定理示意图"></canvas></div>
+        <p class="sci-figcaption"><b>图 15 · 解三角形与正余弦定理（△ABC 边角关系图）</b>△ABC 中角 A、B、C 的对边分别为 a = BC（蓝）、b = CA（天蓝）、c = AB（橙红），橙色扇形标出夹角 C；a、b、c 以及角 A、B、C 的数值由余弦定理与正弦定理实时解出。可在画布上直接拖动顶点 A 同时改变 b 与 C、拖动顶点 B 改变 a，或拖动其他位置改变夹角 C。</p>
+        <div class="math-legend" aria-label="解三角形图例"><span><i class="math-dot c-fn"></i>边 a = BC</span><span><i class="math-dot c-sky"></i>边 b = CA</span><span><i class="math-dot c-vb"></i>边 c = AB（余弦定理求得）</span><span><i class="math-dot c-fe2"></i>夹角 C</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>边 c（余弦定理）</span><b id="triCMetric">c = 5.568</b></div>
+          <div class="metric"><span>角 A</span><b id="triAMetric">68.95°</b></div>
+          <div class="metric"><span>角 B</span><b id="triBMetric">51.05°</b></div>
+          <div class="metric"><span>面积 S</span><b id="triAreaMetric">S = 12.99</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathTriangleDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathTriangleReset">重置</button>
+          <button class="btn small" id="mathTriangleCsv">导出 CSV</button>
+          <button class="btn small" id="mathTriangleSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>三角形边角参数</h2><span class="pill" id="trianglePill">锐角三角形</span></div>
+        <div class="control"><label><span>边 a = BC（可拖顶点 B）</span><b id="triangleALbl">a = 6.0</b></label><input type="range" id="triangleA" min="2" max="10" step="0.5" value="6" aria-label="边 a"></div>
+        <div class="control"><label><span>边 b = CA（可拖顶点 A）</span><b id="triangleBLbl">b = 5.0</b></label><input type="range" id="triangleB" min="2" max="10" step="0.5" value="5" aria-label="边 b"></div>
+        <div class="control"><label><span>夹角 C（两边夹角，可拖动）</span><b id="triangleCLbl">C = 60°</b></label><input type="range" id="triangleC" min="20" max="160" step="1" value="60" aria-label="夹角 C"></div>
+        <p class="note math-line">a、b 为夹 C 角的两边，已知两边及其夹角（SAS）：先用余弦定理 c² = a² + b² − 2ab cos C 求第三边 c，再由正弦定理 a / sin A = b / sin B = c / sin C = 2R 求角 A、B（大边对大角），最后由内角和得第三个角。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-triangle" data-preset='{"a":6,"b":6,"C":60}'>等边三角形</button>
+          <button class="btn small math-preset-triangle" data-preset='{"a":3,"b":4,"C":90}'>直角三角形 3–4–5</button>
+          <button class="btn small math-preset-triangle" data-preset='{"a":5,"b":5,"C":40}'>等腰三角形</button>
+          <button class="btn small math-preset-triangle" data-preset='{"a":5,"b":4,"C":120}'>钝角三角形</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>余弦定理、正弦定理与面积公式</h3>
+          <p class="formula" id="triLawCos">c² = a² + b² − 2ab cos C = 36.00 + 25.00 − 2×6.0×5.0×cos 60° = 31.00 → c = 5.5678</p>
+          <p class="formula" id="triLawSin">a / sin A = b / sin B = c / sin C = 2R = 6.4279；sin A = 0.9330，sin B = 0.7775</p>
+          <p class="formula" id="triAngleFormula">A = 68.95°，B = 51.05°，C = 60°（A + B + C = 180°）</p>
+          <p class="formula" id="triAreaFormula">S = ½ab sin C = ½ × 6.0 × 5.0 × sin 60° = 12.9904；R = c / (2 sin C) = 3.2140</p>
+          <p class="note math-line" id="triKindNote">三角形类型：锐角三角形（最大角 68.9°）；c² &lt; a² + b²，角 C 为锐角。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">在 △ABC 中，角 A、B、C 的对边分别为 a、b、c，外接圆半径为 R，内角和 A + B + C = π。余弦定理：a² = b² + c² − 2bc cos A，b² = c² + a² − 2ca cos B，c² = a² + b² − 2ab cos C；变形得 cos C = (a² + b² − c²)/(2ab)。正弦定理：a / sin A = b / sin B = c / sin C = 2R。三角形面积 S = ½ab sin C = ½bc sin A = ½ac sin B；结合余弦定理可得推论 cos C = (a² + b² − c²)/(2ab)，进而判断角 C 为锐角、直角或钝角。已知两边及其夹角（SAS）时，先用余弦定理求第三边，再用正弦定理求较小边所对的锐角，最后由内角和求第三个角。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">已知两边及其夹角解三角形（余弦定理求第三边）；已知三边解三角形并判断三角形类型；已知两角及一边解三角形（正弦定理）；已知两边及其中一边的对角（SSA）讨论解的个数；边角互化（正弦定理化边为角或化角为边、余弦定理与余弦变形）；判断三角形形状（等腰、直角、钝角、锐角）；求三角形面积、外接圆半径 R 与内切圆半径 r；实际测量中距离、高度、角度问题的建模；解三角形与平面向量数量积、三角恒等变换综合。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">已知两边及其中一边的对角（SSA）时，三角形可能有一解、两解或无解，不能想当然只取一个；用正弦定理求角时，正弦值相等对应锐角或钝角两个可能，必须结合“大边对大角”与内角和判断；余弦定理中夹角是两边所夹的角，不要漏掉系数 2 或写错边；判断三角形类型要看最大角；外接圆半径 R = c / (2 sin C) 而不是 c / sin C；面积公式中的角必须是两边的夹角；角度制与弧度制要统一；三边必须满足两边之和大于第三边。</p></div>
+    </div>
+    <div class="math-terms" aria-label="解三角形术语"><span><b>解三角形</b> solving triangles</span><span><b>余弦定理</b> law of cosines</span><span><b>正弦定理</b> law of sines</span><span><b>外接圆半径</b> circumradius</span><span><b>夹角</b> included angle</span><span><b>三角形面积</b> triangle area</span></div>
+  </div>
+
+  <div id="math-binomial" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathBinomialCanvas" aria-label="杨辉三角与二项式系数柱状图"></canvas></div>
+        <p class="sci-figcaption"><b>图 16 · 计数原理与二项式定理（杨辉三角与二项式系数分布）</b>左侧为第 0 行到第 n 行的杨辉三角（帕斯卡三角），每个数等于上方两数之和，第 r 行第 c 个数为组合数 C(r, c)；橙色行带标出第 n 行，朱红底块标出选中项 C(n, k)。右侧柱状图为 (a + b)ⁿ 展开式第 n 行的二项式系数 C(n, k) 分布，朱红柱为选中项对应的系数。可点击杨辉三角中的任意数字切换 n 与 k，或点击、拖动右侧柱形切换 k。</p>
+        <div class="math-legend" aria-label="二项式定理图例"><span><i class="math-dot c-fn"></i>二项式系数柱 C(n, k)</span><span><i class="math-dot c-vb"></i>选中项系数 C(n, k)</span><span><i class="math-dot c-fe2"></i>杨辉三角第 n 行</span><span><i class="math-dot c-sky"></i>杨辉三角其余行</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>二项式系数</span><b id="binCoefMetric">C(6, 2) = 15</b></div>
+          <div class="metric"><span>展开项 Tₖ₊₁</span><b id="binTermMetric">T₃ = 15 a⁴ b²</b></div>
+          <div class="metric"><span>系数和 Σ C(n, k)</span><b id="binSumMetric">2⁶ = 64</b></div>
+          <div class="metric"><span>对称系数 C(n, n−k)</span><b id="binSymMetric">C(6, 4) = 15</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathBinomialDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathBinomialReset">重置</button>
+          <button class="btn small" id="mathBinomialCsv">导出 CSV</button>
+          <button class="btn small" id="mathBinomialSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>二项式参数</h2><span class="pill" id="binPill">(a + b)⁶ 二项展开</span></div>
+        <div class="control"><label><span>幂次 n（可点击杨辉三角行切换）</span><b id="binNLbl">n = 6</b></label><input type="range" id="binN" min="1" max="10" step="1" value="6" aria-label="幂次 n"></div>
+        <div class="control"><label><span>项指标 k（可点击或拖动柱形）</span><b id="binKLbl">k = 2</b></label><input type="range" id="binK" min="0" max="10" step="1" value="2" aria-label="项指标 k"></div>
+        <p class="note math-line">(a + b)ⁿ 的展开式共有 n + 1 项，第 k + 1 项的通项为 Tₖ₊₁ = C(n, k) aⁿ⁻ᵏ bᵏ（k = 0, 1, …, n）；二项式系数 C(n, k) = n! / (k! (n − k)!) 关于 k 与 n − k 对称，整行系数之和为 2ⁿ。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-binomial" data-preset='{"n":6,"k":2}'>默认展开 (a + b)⁶</button>
+          <button class="btn small math-preset-binomial" data-preset='{"n":8,"k":4}'>偶数幂中间项 n = 8</button>
+          <button class="btn small math-preset-binomial" data-preset='{"n":7,"k":1}'>奇数幂对称项 n = 7</button>
+          <button class="btn small math-preset-binomial" data-preset='{"n":10,"k":5}'>系数和 2¹⁰ = 1024</button>
+          <button class="btn small math-preset-binomial" data-preset='{"n":5,"k":0}'>首项系数 C(5, 0) = 1</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>二项式定理、通项与杨辉三角性质</h3>
+          <p class="formula" id="binTermFormula">T₃ = C(6, 2) · a⁴ · b² = 15 a⁴ b²</p>
+          <p class="formula" id="binCoefFormula">C(6, 2) = 6! / (2! · 4!) = 720 / (2 × 24) = 15</p>
+          <p class="formula" id="binSymFormula">C(n, k) = C(n, n − k)：C(6, 2) = C(6, 4) = 15；对称项 T₅ = 15 a² b⁴</p>
+          <p class="formula" id="binSumFormula">Σ C(6, k) = 2⁶ = 64；最大二项式系数 C(6, 3) = 20（k = 3 取得）</p>
+          <p class="note math-line" id="binExpandNote">展开式通项 T₃ = C(6, 2) · a⁴ · b² = 15 a⁴ b²；C(6, 3) = 20。</p>
+          <p class="note math-line" id="binRowNote">选中项系数占系数和的 23.44%；第 6 行展开式：(a⁶ + 6 a⁵ b + 15 a⁴ b² + 20 a³ b³ + 15 a² b⁴ + 6 a b⁵ + b⁶)</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">二项式定理：(a + b)ⁿ = C(n, 0) aⁿ + C(n, 1) aⁿ⁻¹b + … + C(n, k) aⁿ⁻ᵏ bᵏ + … + C(n, n) bⁿ，其中组合数 C(n, k) = n! / (k! (n − k)!)（k = 0, 1, …, n）。展开式共有 n + 1 项，第 k + 1 项的通项公式为 Tₖ₊₁ = C(n, k) aⁿ⁻ᵏ bᵏ，这里的 C(n, k) 称为二项式系数。二项式系数具有对称性 C(n, k) = C(n, n − k)，整行系数和 C(n, 0) + C(n, 1) + … + C(n, n) = 2ⁿ；杨辉三角（帕斯卡三角）第 n 行依次为 C(n, 0), C(n, 1), …, C(n, n)，每个数等于其上方两数之和。n 为偶数时中间一项 C(n, n/2) 最大，n 为奇数时中间两项 C(n, (n−1)/2) = C(n, (n+1)/2) 最大。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">求展开式中指定项（常数项、含某字母指定次数的项、有理项）；用通项公式求参数或指数；求展开式各项系数和（赋值法：令 a = b = 1 得 2ⁿ；令 a = 1、b = −1 得奇偶项系数差）；区分二项式系数与项的系数；求二项式系数最大项与系数最大项；利用对称性 C(n, k) = C(n, n − k) 简化计算；杨辉三角的递推规律与组合数恒等式；二项式定理证明整除、求余数与近似计算；二项式定理与计数原理、概率综合。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">通项 Tₖ₊₁ = C(n, k) aⁿ⁻ᵏ bᵏ 中下标是 k + 1 而不是 k，不要写成第 k 项；第 n 行共 n + 1 项而不是 n 项；二项式系数是组合数 C(n, k)，恒为正，而“项的系数”还包含字母前面的数字符号或参数；求各项系数和用赋值法令 a = b = 1，不是直接相加二项式系数；展开式中 a 的指数为 n − k、b 的指数为 k，两者之和恒为 n；n 为奇数时最大二项式系数有两项，不要漏掉对称项；注意组合数 C(n, k) 与排列数 A(n, k) 的区别；通项公式用于 (a + b)ⁿ，带负号或系数时要先化成标准形式再定符号。</p></div>
+    </div>
+    <div class="math-terms" aria-label="二项式定理术语"><span><b>二项式定理</b> binomial theorem</span><span><b>二项展开式</b> binomial expansion</span><span><b>二项式系数</b> binomial coefficient</span><span><b>通项</b> general term</span><span><b>组合数</b> combination</span><span><b>杨辉三角</b> Pascal's triangle</span></div>
   </div>
 </section>
 </main>
