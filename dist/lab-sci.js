@@ -104,6 +104,28 @@ var viewport={
   water:'#7fb8d9',
   metal:'#aab6c2'
 };
+var math={
+  paper:paper.bg,
+  surface:paper.surface,
+  grid:paper.grid,
+  axis:paper.axis,
+  ink:paper.text,
+  muted:paper.muted,
+  fn:okabeIto.blue,
+  fnRef:okabeIto.sky,
+  feature:okabeIto.vermilion,
+  feature2:okabeIto.orange,
+  vectorA:okabeIto.blue,
+  vectorB:okabeIto.vermilion,
+  sum:okabeIto.green,
+  diff:okabeIto.orange,
+  projection:okabeIto.purple,
+  angle:okabeIto.sky,
+  ellipse:okabeIto.blue,
+  foci:okabeIto.vermilion,
+  locus:okabeIto.green,
+  fill:okabeIto.sky
+};
 var units={
   concentration:'mol·L⁻¹',
   molarMass:'g·mol⁻¹',
@@ -132,9 +154,30 @@ var units={
   frequency:'Hz',
   temperature:'℃',
   angle:'°',
+  radian:'rad',
+  dimensionless:'—',
   percent:'%',
   ph:'pH'
 };
+function finite(v){ return typeof v==='number'&&isFinite(v); }
+function fmt(v,d){
+  d=d==null?2:d;
+  if(!finite(v)) return '—';
+  var p=Math.pow(10,d);
+  var n=Math.abs(v)<0.5/p?0:v;
+  var s=n.toFixed(d).replace(/^-/,'−');
+  return /^−0(\.0+)?$/.test(s)?s.slice(1):s;
+}
+function trim(v,d){
+  d=d==null?2:d;
+  var s=fmt(v,d);
+  if(s==='—'||s.indexOf('.')<0) return s;
+  return s.replace(/\.?0+$/,'');
+}
+function notationDeg(v,d){ return finite(v)?fmt(v,d==null?1:d)+'°':'—'; }
+function notationRad(v,d){ return finite(v)?fmt(v,d==null?3:d)+' rad':'—'; }
+function notationCoord(x,y,d){ return finite(x)&&finite(y)?'('+fmt(x,d)+', '+fmt(y,d)+')':'—'; }
+var notation={minus:'−',times:'×',dot:'·',degree:'°',radian:'rad',pi:'π',sqrt:'√',fmt:fmt,trim:trim,deg:notationDeg,rad:notationRad,coord:notationCoord};
 function palette(){ return {
   bg:paper.bg, panel:paper.surface, panel2:paper.panel, line:paper.line, soft:paper.soft,
   text:paper.text, muted:paper.muted, acc:paper.acc, acc2:paper.acc2, amber:paper.amber,
@@ -164,5 +207,5 @@ function scaleBar(ctx,o){
   ctx.fillText(o.label,cx,by+14);
   ctx.restore();
 }
-window.LabSci={version:'2.0.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,units:units,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
+window.LabSci={version:'2.1.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,math:math,units:units,notation:notation,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
 })();

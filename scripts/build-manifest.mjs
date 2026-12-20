@@ -9,7 +9,7 @@ const src = path.resolve(bundle, '..', '实验室原型');
 const plugin = JSON.parse(fs.readFileSync(path.join(bundle, 'plugin.json'), 'utf8'));
 
 function runWindowScript(file) {
-  const ctx = { window: {}, document: { addEventListener() {} } };
+  const ctx = { window: {}, document: { addEventListener() {} }, setTimeout() {} };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(src, file), 'utf8'), ctx);
   return ctx.window;
@@ -47,6 +47,7 @@ const rx = runWindowScript('reaction-data.js');
 const pt = runWindowScript('periodic-data.js');
 const info = runWindowScript('lab-info.js').LabInfo;
 const stage = runWindowScript('demo-stage.js').DemoStage;
+const math = runWindowScript('math-lab.js').MathLab;
 const models = extractModels();
 
 const labs = exp.LAB_CATALOG.labs;
@@ -73,6 +74,7 @@ const manifest = {
     infoModules: info.blocks.length,
     models: Object.keys(models).length,
     modelGroups: groups,
+    mathModules: math.keys.length,
     reactions: rx.REACTION_DATA.length,
     elements: pt.PERIODIC_TABLE.elements.length,
     demo: {

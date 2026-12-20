@@ -152,6 +152,7 @@
       ['bio-plasmolysis','质壁分离与复原','BioPlasmolysis'],
       ['bio-respiration','酵母菌细胞呼吸','BioRespiration'],
       ['bio-pigments','色素提取与分离','BioPigments'],
+      ['math-lab','数学演示','MathLab'],
       ['demo-player','全量分步演示','DemoPlayer']
     ];
   function discoverModules(){
@@ -183,6 +184,7 @@
       interactiveLabs:c.interactiveLabs||0,
       infoModules:c.infoModules||0,
       models:c.models||0,
+      mathModules:c.mathModules||0,
       reactions:c.reactions||0,
       elements:c.elements||0,
       bySubject:c.bySubject||{},
@@ -335,6 +337,9 @@
       var dc=c.demo||{};
       html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>全量分步演示播放器</b><span>实验卡 '+c.experiments+' · 分步演示 '+(dc.labs||c.experiments)+' · 场景 '+(dc.scenes||0)+' · 细节放大 '+(dc.details||0)+' 处 · 专属交互 '+c.interactiveLabs+'</span></div>'+
         '<div class="v2-page-strip-chips"><span>物理 '+(c.bySubject.WL||0)+'</span><span>化学 '+(c.bySubject.HX||0)+'</span><span>生物 '+(c.bySubject.SW||0)+'</span></div>';
+    }else if(kind==='math'){
+      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>高中数学 4 个交互模块</b><span>函数图像与变换 · 单位圆与三角函数 · 平面向量与数量积 · 椭圆定义与离心率 · 固定科学图版与标准记数</span></div>'+
+        '<div class="v2-page-strip-chips"><span>数学 '+(c.mathModules||0)+'</span><span>LabSci 2.1</span><span>双基底外壳</span></div>';
     }
     if(!html) return;
     var strip=document.createElement('div');
@@ -381,6 +386,7 @@
       var items=[
         ['实验卡',c.experiments,'物理 '+(c.bySubject.WL||0)+' · 化学 '+(c.bySubject.HX||0)+' · 生物 '+(c.bySubject.SW||0)],
         ['交互演示',c.interactiveLabs,'专属交互 '+(c.interactiveLabs)+' · 全量分步 '+((c.demo&&c.demo.labs)||c.experiments)],
+        ['数学模块',c.mathModules||0,'函数 · 三角 · 向量 · 椭圆'],
         ['结构模型',c.models,'化学 '+(c.modelGroups.chem||0)+' · 生物 '+(c.modelGroups.bio||0)+' · 物理 '+(c.modelGroups.phys||0)],
         ['反应组合',c.reactions,'断键成键 · 电子转移 · 电荷偏移'],
         ['元素周期表',c.elements,'Bohr 结构 · 常见化合物与反应'],
@@ -440,6 +446,7 @@
     enhancePageStrip('catalog');
     enhancePageStrip('model');
     enhancePageStrip('demo');
+    enhancePageStrip('math');
     enhancePortal();
     registerV2Commands();
     bindRefresh();
