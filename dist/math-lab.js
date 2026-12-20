@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -15,7 +15,9 @@ var META={
   prob:{title:'二项分布与概率',en:'Binomial distribution and probability',route:'#prob'},
   solid:{title:'立体几何与 2.5D 投影',en:'Solid geometry and 2.5D projection',route:'#solid'},
   stats:{title:'频率分布直方图与数字特征',en:'Frequency histogram and summary statistics',route:'#stats'},
-  hyper:{title:'双曲线与渐近线',en:'Hyperbola, foci and asymptotes',route:'#hyper'}
+  hyper:{title:'双曲线与渐近线',en:'Hyperbola, foci and asymptotes',route:'#hyper'},
+  parabola:{title:'抛物线与焦点准线',en:'Parabola, focus and directrix',route:'#parabola'},
+  normal:{title:'正态分布与 3σ 原则',en:'Normal distribution and three-sigma rule',route:'#normal'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -27,11 +29,13 @@ var DEFAULTS={
   prob:{n:10,p:0.5,k:5},
   solid:{a:4,theta:35,phi:20},
   stats:{binWidth:10,q:75,sel:2},
-  hyper:{a:4,b:3,t:0.9}
+  hyper:{a:4,b:3,t:0.9},
+  parabola:{p:2,t:1.2},
+  normal:{mu:0,sigma:1,k:1}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
 var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null};
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -1055,6 +1059,183 @@ function hyperCsvLines(){
   lines.push('点 P 参数 t,'+N.fmt(info.t,2)); lines.push('点 P,('+N.fmt(info.px,2)+'，'+N.fmt(info.py,2)+')'); lines.push('|PF₁|,'+N.fmt(info.r1,2)); lines.push('|PF₂|,'+N.fmt(info.r2,2)); lines.push('|PF₁| − |PF₂|,'+N.fmt(info.diff,2)); lines.push('2a,'+N.fmt(2*info.a,2));
   return lines;
 }
+function parabolaInfo(p){
+  var pp=clamp(p.p,1,6), t=clamp(p.t,-1.8,1.8);
+  var px=pp*t*t/2, py=pp*t, fx=pp/2, hx=-pp/2;
+  var R=Math.max(4.4,pp/2+3.2,Math.abs(py)*1.25+0.6,px*1.3+0.8,pp*1.5);
+  var r=pp*(t*t+1)/2;
+  return {p:pp,t:t,px:px,py:py,fx:fx,hx:hx,r:r,lr:2*pp,R:R};
+}
+function drawParabola(){
+  var cv=$('mathParabolaCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=parabolaInfo(P.parabola), pad=36, R=info.R, narrow=w<520;
+  var map=mapEqual(w,h,-R,R,-R,R,pad);
+  state.parabolaGeom={map:map,w:w,h:h,R:R};
+  var step=niceStep(2*R), tstep=narrow&&step>2?step*2:step;
+  drawAxes(ctx,w,h,map,{step:step,xTickStep:tstep,yTickStep:tstep,xLabel:'x',yLabel:'y',origin:'O'});
+  var hx=info.hx, fx=info.fx, px=info.px, py=info.py;
+  clipPlot(ctx,w,h,pad,function(){
+    var dx=map.x(hx);
+    ctx.setLineDash([7,5]); ctx.strokeStyle=C.directrix; ctx.lineWidth=1.9;
+    ctx.beginPath(); ctx.moveTo(dx,map.y(R)); ctx.lineTo(dx,map.y(-R)); ctx.stroke(); ctx.setLineDash([]);
+    softLabel(ctx,'准线 x = '+N.fmt(hx,2),narrow?dx-8:dx+8,narrow?h-pad-18:pad+18,C.directrix,narrow?'right':'left');
+    var ppx=map.x(px), ppy=map.y(py), fpx=map.x(fx), fpy=map.y(0), hxpx=map.x(hx), hpy=map.y(py);
+    ctx.strokeStyle=C.locus; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(fpx,fpy); ctx.lineTo(ppx,ppy); ctx.stroke();
+    ctx.strokeStyle=C.projection; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(ppx,ppy); ctx.lineTo(hxpx,hpy); ctx.stroke();
+    var tmax=Math.sqrt(2*R/info.p), first=true, i;
+    ctx.strokeStyle=C.parabola; ctx.lineWidth=2.4; ctx.beginPath();
+    for(i=0;i<=220;i++){
+      var tt=-tmax+2*tmax*i/220, qx=info.p*tt*tt/2;
+      if(qx>R+0.04) continue;
+      var qy=info.p*tt, X=map.x(qx), Y=map.y(qy);
+      if(first){ ctx.moveTo(X,Y); first=false; } else ctx.lineTo(X,Y);
+    }
+    ctx.stroke();
+    function dot(x,y,r,color){
+      ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(x,y,r+2.2,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+    }
+    dot(fpx,fpy,4.2,C.foci); dot(hxpx,hpy,3.6,C.projection); dot(ppx,ppy,5.2,C.feature);
+    softLabel(ctx,'F',fpx,fpy+17,C.foci,'center');
+    if(ppx>w-98) softLabel(ctx,'P',ppx-14,ppy-10,C.feature,'right');
+    else softLabel(ctx,'P',ppx+14,ppy-10,C.feature,'left');
+    var pfmx=(fpx+ppx)/2, pfmy=(fpy+ppy)/2+10;
+    if(pfmx+100>w-pad) softLabel(ctx,'|PF| = '+N.fmt(info.r,2),pfmx-10,pfmy,C.locus,'right');
+    else softLabel(ctx,'|PF| = '+N.fmt(info.r,2),pfmx+10,pfmy,C.locus,'left');
+    if(narrow){
+      softLabel(ctx,'H',hxpx-10,Math.max(hpy-13,pad+14),C.projection,'right');
+      softLabel(ctx,'|PH| = '+N.fmt(info.r,2),(hxpx+ppx)/2,Math.min(hpy+15,h-pad-14),C.projection,'center');
+    }else{
+      softLabel(ctx,'H',hxpx-10,hpy+14,C.projection,'right');
+      var phmy=hpy-14<pad+12?hpy+15:hpy-14;
+      softLabel(ctx,'|PH| = '+N.fmt(info.r,2),(hxpx+ppx)/2,phmy,C.projection,'center');
+    }
+  });
+  softLabel(ctx,narrow?'y² = '+N.fmt(2*info.p,2)+'x':'y² = 2px = '+N.fmt(2*info.p,2)+'x',pad+2,18,C.parabola,'left');
+  softLabel(ctx,narrow?'PF = PH = '+N.fmt(info.r,2):'|PF| = |PH| = '+N.fmt(info.r,2),w-pad-2,18,C.feature,'right');
+  syncParabolaUI();
+}
+function syncParabolaUI(){
+  var p=P.parabola, info=parabolaInfo(p);
+  if($('parabolaP')) $('parabolaP').value=info.p;
+  if($('parabolaT')) $('parabolaT').value=info.t;
+  if($('parabolaPLbl')) $('parabolaPLbl').textContent='p = '+N.fmt(info.p,1);
+  if($('parabolaTLbl')) $('parabolaTLbl').textContent='t = '+N.fmt(info.t,2);
+  if($('parabolaPill')) $('parabolaPill').textContent='标准方程 y² = 2px（p > 0）';
+  if($('parabolaParamMetric')) $('parabolaParamMetric').textContent=N.fmt(info.p,2);
+  if($('parabolaFocusMetric')) $('parabolaFocusMetric').textContent=N.coord(info.fx,0,2);
+  if($('parabolaPointMetric')) $('parabolaPointMetric').textContent=N.coord(info.px,info.py,2);
+  if($('parabolaDistMetric')) $('parabolaDistMetric').textContent=N.fmt(info.r,2);
+  if($('parabolaEq')) $('parabolaEq').textContent='y² = 2px = '+N.fmt(2*info.p,2)+'x';
+  if($('parabolaFocusEq')) $('parabolaFocusEq').textContent='F('+N.fmt(info.fx,2)+', 0)，准线 x = '+N.fmt(info.hx,2);
+  if($('parabolaDefEq')) $('parabolaDefEq').textContent='|PF| = x₀ + p/2 = '+N.fmt(info.px,2)+' + '+N.fmt(info.fx,2)+' = '+N.fmt(info.r,2)+' = |PH|';
+  if($('parabolaLatusEq')) $('parabolaLatusEq').textContent='通径长 2p = '+N.fmt(info.lr,2)+'（过焦点且垂直于对称轴的弦，焦点弦最短）';
+}
+function parabolaCsvLines(){
+  var info=parabolaInfo(P.parabola), lines=['项目,数值'];
+  lines.push('方程,y² = '+N.fmt(2*info.p,2)+'x'); lines.push('参数 p,'+N.fmt(info.p,2)); lines.push('参数 t,'+N.fmt(info.t,2));
+  lines.push('焦点,'+N.coord(info.fx,0,2)); lines.push('准线,x = '+N.fmt(info.hx,2)); lines.push('点 P,'+N.coord(info.px,info.py,2));
+  lines.push('|PF|,'+N.fmt(info.r,2)); lines.push('|PH|,'+N.fmt(info.r,2)); lines.push('通径 2p,'+N.fmt(info.lr,2));
+  return lines;
+}
+function normalPdf(x,mu,sigma){
+  var z=(x-mu)/sigma;
+  return Math.exp(-z*z/2)/(sigma*Math.sqrt(2*Math.PI));
+}
+function normalCdf(z){
+  var x=Math.abs(z)/Math.SQRT2, t=1/(1+0.3275911*x);
+  var poly=(((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t);
+  var y=1-poly*Math.exp(-x*x);
+  return 0.5*(1+(z<0?-y:y));
+}
+function normalInfo(p){
+  var mu=clamp(p.mu,-3,3), sigma=clamp(p.sigma,0.5,2), k=clamp(p.k,0.5,3);
+  var peak=1/(sigma*Math.sqrt(2*Math.PI)), lo=mu-k*sigma, hi=mu+k*sigma;
+  var prob=normalCdf(k)-normalCdf(-k);
+  return {mu:mu,sigma:sigma,k:k,peak:peak,lo:lo,hi:hi,prob:prob,p1:2*normalCdf(1)-1,p2:2*normalCdf(2)-1,p3:2*normalCdf(3)-1};
+}
+function drawNormal(){
+  var cv=$('mathNormalCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=normalInfo(P.normal), padL=40, padR=22, padT=28, padB=44;
+  var xmin=info.mu-4*info.sigma, xmax=info.mu+4*info.sigma, yMax=info.peak*1.24, base=h-padB;
+  clearPaper(ctx,w,h);
+  function X(x){ return padL+(x-xmin)/(xmax-xmin)*(w-padL-padR); }
+  function Y(y){ return base-(y/yMax)*(base-padT); }
+  state.normalGeom={xmin:xmin,xmax:xmax,padL:padL,padR:padR,w:w,h:h};
+  var n;
+  ctx.save();
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  for(n=-4;n<=4;n++){ var gx=Math.round(X(info.mu+n*info.sigma))+0.5; ctx.beginPath(); ctx.moveTo(gx,padT); ctx.lineTo(gx,base); ctx.stroke(); }
+  for(n=1;n<=3;n++){ var gy=Math.round(Y(yMax*n/4))+0.5; ctx.beginPath(); ctx.moveTo(padL,gy); ctx.lineTo(w-padR,gy); ctx.stroke(); }
+  ctx.restore();
+  arrow(ctx,padL,base,w-padR,base,C.axis,1.4);
+  arrow(ctx,padL,base,padL,padT-4,C.axis,1.4);
+  ctx.save();
+  ctx.font='10.5px Consolas,"Microsoft YaHei",monospace';
+  for(n=-3;n<=3;n++){
+    var tx=X(info.mu+n*info.sigma);
+    ctx.strokeStyle=C.axis; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(tx,base-3); ctx.lineTo(tx,base+3); ctx.stroke();
+    var tag=n===0?'μ':(w<520?(n>0?'':'−')+Math.abs(n)+'σ':'μ'+(n>0?'+':'−')+Math.abs(n)+'σ');
+    ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillStyle=n===0?C.ink:C.muted;
+    ctx.fillText(tag,tx,base+7);
+  }
+  ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle=C.muted;
+  for(n=1;n<=3;n++) ctx.fillText(N.fmt(yMax*n/4,2),padL-6,Y(yMax*n/4));
+  ctx.restore();
+  var lo=info.lo, hi=info.hi, loX=X(lo), hiX=X(hi);
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(loX,base);
+  for(n=0;n<=160;n++){ var fx=lo+(hi-lo)*n/160; ctx.lineTo(X(fx),Y(normalPdf(fx,info.mu,info.sigma))); }
+  ctx.lineTo(hiX,base); ctx.closePath();
+  ctx.fillStyle=C.normalFill; ctx.globalAlpha=0.32; ctx.fill(); ctx.globalAlpha=1;
+  ctx.beginPath();
+  for(n=0;n<=240;n++){ var cx=xmin+(xmax-xmin)*n/240, px=X(cx), py=Y(normalPdf(cx,info.mu,info.sigma)); if(n===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+  ctx.strokeStyle=C.normalCurve; ctx.lineWidth=2.4; ctx.lineJoin='round'; ctx.stroke();
+  ctx.strokeStyle=C.normalBound; ctx.lineWidth=2;
+  [lo,hi].forEach(function(v){ var bx=X(v); ctx.beginPath(); ctx.moveTo(bx,base); ctx.lineTo(bx,Y(normalPdf(v,info.mu,info.sigma))); ctx.stroke(); });
+  var mx=X(info.mu);
+  ctx.setLineDash([6,4]); ctx.strokeStyle=C.normalMean; ctx.lineWidth=1.7;
+  ctx.beginPath(); ctx.moveTo(mx,base); ctx.lineTo(mx,Y(info.peak)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=C.normalMean; ctx.beginPath(); ctx.arc(mx,Y(info.peak),4.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=C.normalBound;
+  [lo,hi].forEach(function(v){ ctx.beginPath(); ctx.arc(X(v),Y(normalPdf(v,info.mu,info.sigma)),3.6,0,Math.PI*2); ctx.fill(); });
+  ctx.restore();
+  var narrow=w<520;
+  softLabel(ctx,narrow?'X ~ N('+N.fmt(info.mu,2)+', '+N.fmt(info.sigma,2)+'²)':'μ = '+N.fmt(info.mu,2)+'，σ = '+N.fmt(info.sigma,2)+'，峰值 = '+N.fmt(info.peak,3),padL+2,16,C.ink,'left');
+  softLabel(ctx,'P = '+N.fmt(info.prob*100,2)+'%',w-padR-2,16,C.normalBound,'right');
+  softLabel(ctx,'f(x)',padL+6,padT+18,C.muted,'left');
+  softLabel(ctx,'阴影面积 = '+N.fmt(info.prob,4),clamp(mx,88,w-88),36,C.normalBound,'center');
+  syncNormalUI();
+}
+function syncNormalUI(){
+  var p=P.normal, info=normalInfo(p);
+  if($('normalMu')) $('normalMu').value=info.mu;
+  if($('normalSigma')) $('normalSigma').value=info.sigma;
+  if($('normalK')) $('normalK').value=info.k;
+  if($('normalMuLbl')) $('normalMuLbl').textContent='μ = '+N.fmt(info.mu,2);
+  if($('normalSigmaLbl')) $('normalSigmaLbl').textContent='σ = '+N.fmt(info.sigma,2);
+  if($('normalKLbl')) $('normalKLbl').textContent='k = '+N.fmt(info.k,2)+'σ';
+  if($('normalPill')) $('normalPill').textContent='X ~ N(μ, σ²)';
+  if($('normalMuMetric')) $('normalMuMetric').textContent=N.fmt(info.mu,2);
+  if($('normalSigmaMetric')) $('normalSigmaMetric').textContent=N.fmt(info.sigma,2);
+  if($('normalIntervalMetric')) $('normalIntervalMetric').textContent='['+N.fmt(info.lo,2)+', '+N.fmt(info.hi,2)+']';
+  if($('normalProbMetric')) $('normalProbMetric').textContent=N.fmt(info.prob*100,2)+'%';
+  if($('normalEq')) $('normalEq').textContent='X ~ N('+N.fmt(info.mu,2)+', '+N.fmt(info.sigma,2)+'²)';
+  if($('normalDensity')) $('normalDensity').textContent='f(x) = 1/(σ√(2π)) · e^{−(x−μ)²/(2σ²)}，峰值 1/(σ√(2π)) = '+N.fmt(info.peak,3);
+  if($('normalProb')) $('normalProb').textContent='P(|X − μ| < '+N.fmt(info.k,2)+'σ) = 2Φ('+N.fmt(info.k,2)+') − 1 = '+N.fmt(info.prob,4)+' = '+N.fmt(info.prob*100,2)+'%';
+  if($('normalRule')) $('normalRule').textContent='3σ 原则：P(μ−σ<X<μ+σ) ≈ '+N.fmt(info.p1,4)+'；P(μ−2σ<X<μ+2σ) ≈ '+N.fmt(info.p2,4)+'；P(μ−3σ<X<μ+3σ) ≈ '+N.fmt(info.p3,4);
+}
+function normalCsvLines(){
+  var info=normalInfo(P.normal), lines=['项目,数值'];
+  lines.push('均值 μ,'+N.fmt(info.mu,2)); lines.push('标准差 σ,'+N.fmt(info.sigma,2)); lines.push('方差 σ²,'+N.fmt(info.sigma*info.sigma,2)); lines.push('倍数 k,'+N.fmt(info.k,2));
+  lines.push('区间,['+N.fmt(info.lo,2)+', '+N.fmt(info.hi,2)+']'); lines.push('区间概率,'+N.fmt(info.prob,4)); lines.push('百分比,'+N.fmt(info.prob*100,2)+'%'); lines.push('峰值 1/(σ√(2π)),'+N.fmt(info.peak,3));
+  lines.push('3σ 原则,'+N.fmt(info.p1*100,2)+'% / '+N.fmt(info.p2*100,2)+'% / '+N.fmt(info.p3*100,2)+'%');
+  return lines;
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -1067,6 +1248,8 @@ function drawModule(key){
   else if(key==='solid') drawSolid();
   else if(key==='stats') drawStats();
   else if(key==='hyper') drawHyper();
+  else if(key==='parabola') drawParabola();
+  else if(key==='normal') drawNormal();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -1079,6 +1262,8 @@ function syncUI(key){
   if(key==='solid'||!key) syncSolidUI();
   if(key==='stats'||!key) syncStatsUI();
   if(key==='hyper'||!key) syncHyperUI();
+  if(key==='parabola'||!key) syncParabolaUI();
+  if(key==='normal'||!key) syncNormalUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -1140,6 +1325,13 @@ function setParams(key,patch){
       if(k==='a') p.a=clamp(Math.round(v*2)/2,2,6);
       if(k==='b') p.b=clamp(Math.round(v*2)/2,1,6);
       if(k==='t') p.t=clamp(Math.round(v*20)/20,-1.2,1.2);
+    }else if(key==='parabola'){
+      if(k==='p') p.p=clamp(Math.round(v*2)/2,1,6);
+      if(k==='t') p.t=clamp(Math.round(v*20)/20,-1.8,1.8);
+    }else if(key==='normal'){
+      if(k==='mu') p.mu=clamp(Math.round(v*2)/2,-3,3);
+      if(k==='sigma') p.sigma=clamp(Math.round(v*10)/10,0.5,2);
+      if(k==='k') p.k=clamp(Math.round(v*4)/4,0.5,3);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
@@ -1152,6 +1344,8 @@ function setParams(key,patch){
     if(('binWidth' in src)&&!('sel' in src)) p.sel=statsInfo(p).modeBin;
   }
   if(key==='hyper'){ p.a=clamp(Math.round(p.a*2)/2,2,6); p.b=clamp(Math.round(p.b*2)/2,1,6); p.t=clamp(Math.round(p.t*20)/20,-1.2,1.2); }
+  if(key==='parabola'){ p.p=clamp(Math.round(p.p*2)/2,1,6); p.t=clamp(Math.round(p.t*20)/20,-1.8,1.8); }
+  if(key==='normal'){ p.mu=clamp(Math.round(p.mu*2)/2,-3,3); p.sigma=clamp(Math.round(p.sigma*10)/10,0.5,2); p.k=clamp(Math.round(p.k*4)/4,0.5,3); }
   syncUI(key);
   drawModule(key);
   return JSON.parse(JSON.stringify(p));
@@ -1168,6 +1362,14 @@ function stopAnim(){
   if(prev&&prev.key==='hyper'){
     P.hyper.t=clamp(Math.round(P.hyper.t*20)/20,-1.2,1.2);
     syncHyperUI(); drawHyper();
+  }
+  if(prev&&prev.key==='parabola'){
+    P.parabola.t=clamp(Math.round(P.parabola.t*20)/20,-1.8,1.8);
+    syncParabolaUI(); drawParabola();
+  }
+  if(prev&&prev.key==='normal'){
+    P.normal.k=clamp(Math.round(P.normal.k*4)/4,0.5,3);
+    syncNormalUI(); drawNormal();
   }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
@@ -1197,6 +1399,8 @@ function startAnim(key,target,dur){
       if(key==='solid'){ P.solid.theta=((Math.round(P.solid.theta)%360)+360)%360; P.solid.phi=clamp(Math.round(P.solid.phi),5,70); }
       if(key==='stats'){ P.stats.q=clamp(Math.round(P.stats.q),25,95); }
       if(key==='hyper'){ P.hyper.a=Math.round(P.hyper.a*2)/2; P.hyper.b=Math.round(P.hyper.b*2)/2; P.hyper.t=clamp(Math.round(P.hyper.t*20)/20,-1.2,1.2); }
+      if(key==='parabola'){ P.parabola.p=clamp(Math.round(P.parabola.p*2)/2,1,6); P.parabola.t=clamp(Math.round(P.parabola.t*20)/20,-1.8,1.8); }
+      if(key==='normal'){ P.normal.mu=clamp(Math.round(P.normal.mu*2)/2,-3,3); P.normal.sigma=clamp(Math.round(P.normal.sigma*10)/10,0.5,2); P.normal.k=clamp(Math.round(P.normal.k*4)/4,0.5,3); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -1232,6 +1436,10 @@ function demo(key){
     startAnim('stats',{q:Math.abs(P.stats.q-62)<1?88:62},3200);
   }else if(key==='hyper'){
     startAnim('hyper',{t:P.hyper.t>=0?-1:1},3600);
+  }else if(key==='parabola'){
+    startAnim('parabola',{t:P.parabola.t>0?-1.6:1.6},3600);
+  }else if(key==='normal'){
+    startAnim('normal',{k:Math.abs(P.normal.k-3)<0.01?1:3},3200);
   }
   return true;
 }
@@ -1300,9 +1508,15 @@ function csvCurrent(){
   }else if(k==='stats'){
     name='数学演示-频率分布直方图与数字特征.csv';
     lines=statsCsvLines();
-  }else{
+  }else if(k==='hyper'){
     name='数学演示-双曲线与渐近线.csv';
     lines=hyperCsvLines();
+  }else if(k==='parabola'){
+    name='数学演示-抛物线与焦点准线.csv';
+    lines=parabolaCsvLines();
+  }else{
+    name='数学演示-正态分布与3σ原则.csv';
+    lines=normalCsvLines();
   }
   if(T.downloadCsv) T.downloadCsv(name,lines);
   setMsg('已导出 CSV：'+name);
@@ -1345,6 +1559,14 @@ function summaryCurrent(){
   if(k==='stats'){
     var st=statsInfo(P.stats);
     return 'n = '+st.n+'，组距 = '+st.binWidth+'；x̄ = '+N.fmt(st.mean,2)+'，中位数 = '+N.fmt(st.median,2)+'，s = '+N.fmt(st.std,3)+'；P'+st.q+' = '+N.fmt(st.pct,2)+'；当前组 ['+st.cur.lo+', '+st.cur.hi+st.cur.suffix+'：频数 '+st.cur.count+'，频率 '+N.fmt(st.cur.freq,3)+'，频率/组距 = '+N.fmt(st.cur.density,4);
+  }
+  if(k==='parabola'){
+    var pa=parabolaInfo(P.parabola);
+    return 'y² = 2px = '+N.fmt(2*pa.p,2)+'x；p = '+N.fmt(pa.p,2)+'，焦点 F'+N.coord(pa.fx,0,2)+'，准线 x = '+N.fmt(pa.hx,2)+'；点 P'+N.coord(pa.px,pa.py,2)+'；|PF| = |PH| = '+N.fmt(pa.r,2)+'；通径 2p = '+N.fmt(pa.lr,2);
+  }
+  if(k==='normal'){
+    var no=normalInfo(P.normal);
+    return 'X ~ N('+N.fmt(no.mu,2)+', '+N.fmt(no.sigma,2)+'²)；μ = '+N.fmt(no.mu,2)+'，σ = '+N.fmt(no.sigma,2)+'；P(|X − μ| < '+N.fmt(no.k,2)+'σ) = '+N.fmt(no.prob,4)+'（'+N.fmt(no.prob*100,2)+'%）；区间 ['+N.fmt(no.lo,2)+', '+N.fmt(no.hi,2)+']；3σ 原则：'+N.fmt(no.p1*100,2)+'% / '+N.fmt(no.p2*100,2)+'% / '+N.fmt(no.p3*100,2)+'%';
   }
   var hp=hyperInfo(P.hyper);
   return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
@@ -1400,6 +1622,11 @@ function bindModuleEvents(){
   bindRange('hyperA',function(v){ setParams('hyper',{a:v}); setMsg(''); });
   bindRange('hyperB',function(v){ setParams('hyper',{b:v}); setMsg(''); });
   bindRange('hyperT',function(v){ setParams('hyper',{t:v}); setMsg(''); });
+  bindRange('parabolaP',function(v){ setParams('parabola',{p:v}); setMsg(''); });
+  bindRange('parabolaT',function(v){ setParams('parabola',{t:v}); setMsg(''); });
+  bindRange('normalMu',function(v){ setParams('normal',{mu:v}); setMsg(''); });
+  bindRange('normalSigma',function(v){ setParams('normal',{sigma:v}); setMsg(''); });
+  bindRange('normalK',function(v){ setParams('normal',{k:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -1411,6 +1638,8 @@ function bindModuleEvents(){
   $$('.math-preset-solid').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('solid',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-stats').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-hyper').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('hyper',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-parabola').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('parabola',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-normal').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('normal',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-stats-bin').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',{binWidth:Number(btn.dataset.width)}); setMsg(''); }); });
   var tcv=$('mathTrigCanvas');
   if(tcv){
@@ -1546,6 +1775,37 @@ function bindModuleEvents(){
     hcv.addEventListener('pointerup',function(){ hdrag=false; });
     hcv.addEventListener('pointercancel',function(){ hdrag=false; });
   }
+  var parcv=$('mathParabolaCanvas');
+  if(parcv){
+    var pardrag=false;
+    function setParabolaPointer(ev){
+      var g=state.parabolaGeom; if(!g) return;
+      var r=parcv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+      var wx=(x-g.w/2)/g.map.s, wy=(g.h/2-y)/g.map.s;
+      if(wx<0) wx=0;
+      var tt=Math.sqrt(2*wx/P.parabola.p)*(wy<0?-1:1);
+      setParams('parabola',{t:tt}); setMsg('');
+    }
+    parcv.addEventListener('pointerdown',function(ev){ pardrag=true; try{parcv.setPointerCapture(ev.pointerId);}catch(e){} setParabolaPointer(ev); });
+    parcv.addEventListener('pointermove',function(ev){ if(pardrag) setParabolaPointer(ev); });
+    parcv.addEventListener('pointerup',function(){ pardrag=false; });
+    parcv.addEventListener('pointercancel',function(){ pardrag=false; });
+  }
+  var ncv=$('mathNormalCanvas');
+  if(ncv){
+    var ndrag=false;
+    function setNormalPointer(ev){
+      var g=state.normalGeom; if(!g) return;
+      var r=ncv.getBoundingClientRect(), x=ev.clientX-r.left;
+      var wx=g.xmin+(x-g.padL)/(g.w-g.padL-g.padR)*(g.xmax-g.xmin);
+      var kk=Math.abs(wx-P.normal.mu)/P.normal.sigma;
+      setParams('normal',{k:kk}); setMsg('');
+    }
+    ncv.addEventListener('pointerdown',function(ev){ ndrag=true; try{ncv.setPointerCapture(ev.pointerId);}catch(e){} setNormalPointer(ev); });
+    ncv.addEventListener('pointermove',function(ev){ if(ndrag) setNormalPointer(ev); });
+    ncv.addEventListener('pointerup',function(){ ndrag=false; });
+    ncv.addEventListener('pointercancel',function(){ ndrag=false; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -1559,7 +1819,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.3.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.4.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();

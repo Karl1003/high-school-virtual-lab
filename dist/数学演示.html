@@ -36,7 +36,7 @@
     <div>
       <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 10 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 12 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -49,6 +49,8 @@
       <button class="subtab" data-math="solid" role="tab" aria-selected="false">立体几何与 2.5D 投影</button>
       <button class="subtab" data-math="stats" role="tab" aria-selected="false">频率分布直方图与统计</button>
       <button class="subtab" data-math="hyper" role="tab" aria-selected="false">双曲线与渐近线</button>
+      <button class="subtab" data-math="parabola" role="tab" aria-selected="false">抛物线与焦点准线</button>
+      <button class="subtab" data-math="normal" role="tab" aria-selected="false">正态分布与 3σ 原则</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -536,6 +538,102 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">双曲线定义中是距离之差的绝对值，且常数 2a 必须小于 2c；标准方程中 a² = c² − b²，而椭圆中是 a² = b² + c²，两者不要混淆；渐近线方程是 y = ±(b/a)x，不是 ±(a/b)x；焦点在 y 轴的双曲线方程为 y²/a² − x²/b² = 1，渐近线变为 y = ±(a/b)x；离心率 e &gt; 1，椭圆离心率 0 &lt; e &lt; 1；焦点到渐近线的距离为 b，不是 c。</p></div>
     </div>
     <div class="math-terms" aria-label="双曲线术语"><span><b>双曲线</b> hyperbola</span><span><b>实轴</b> real axis</span><span><b>虚轴</b> imaginary axis</span><span><b>焦点</b> focus</span><span><b>渐近线</b> asymptote</span><span><b>离心率</b> eccentricity</span></div>
+  </div>
+
+  <div id="math-parabola" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathParabolaCanvas" aria-label="抛物线定义、焦点与准线"></canvas></div>
+        <p class="sci-figcaption"><b>图 11 · 抛物线 y² = 2px 的定义与焦点准线（x–y 平面）</b>蓝色实线为抛物线，橙色虚线为准线 x = −p/2，橙红点为焦点 F 与动点 P，绿色线段为焦半径 PF，紫色线段为点 P 到准线的垂线段 PH（H 为准线上的射影）；动点 P 始终满足 |PF| = |PH| = x₀ + p/2。可在画布上按住拖动改变 P 的位置（左右决定开口方向上的位置，上下决定对称轴两侧）。</p>
+        <div class="math-legend" aria-label="抛物线图例"><span><i class="math-dot c-fn"></i>抛物线</span><span><i class="math-dot c-fe2"></i>准线</span><span><i class="math-dot c-fe"></i>焦点 F 与点 P</span><span><i class="math-dot c-sum"></i>焦半径 PF</span><span><i class="math-dot c-vt"></i>到准线距离 PH</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>焦准距 p</span><b id="parabolaParamMetric">2.00</b></div>
+          <div class="metric"><span>焦点 F</span><b id="parabolaFocusMetric">(1.00, 0.00)</b></div>
+          <div class="metric"><span>动点 P</span><b id="parabolaPointMetric">(1.44, 2.40)</b></div>
+          <div class="metric"><span>|PF| = |PH|</span><b id="parabolaDistMetric">2.44</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathParabolaDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathParabolaReset">重置</button>
+          <button class="btn small" id="mathParabolaCsv">导出 CSV</button>
+          <button class="btn small" id="mathParabolaSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>抛物线参数</h2><span class="pill" id="parabolaPill">标准方程 y² = 2px（p &gt; 0）</span></div>
+        <div class="control"><label><span>焦准距 p（焦点到准线的距离）</span><b id="parabolaPLbl">p = 2.0</b></label><input type="range" id="parabolaP" min="1" max="6" step="0.5" value="2" aria-label="焦准距 p"></div>
+        <div class="control"><label><span>动点 P 位置参数 t（可拖动画布）</span><b id="parabolaTLbl">t = 1.20</b></label><input type="range" id="parabolaT" min="-1.8" max="1.8" step="0.05" value="1.2" aria-label="动点 P 位置参数 t"></div>
+        <p class="note math-line">点 P 取参数 t 满足 x = pt²/2、y = pt；t 的正负决定 P 在 x 轴上方或下方，t = 0 时 P 与顶点 O 重合。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-parabola" data-preset='{"p":2,"t":1.2}'>标准抛物线 p = 2</button>
+          <button class="btn small math-preset-parabola" data-preset='{"p":4,"t":0.8}'>大开口 p = 4</button>
+          <button class="btn small math-preset-parabola" data-preset='{"p":1.5,"t":-1.5}'>下方点 t = −1.5</button>
+          <button class="btn small math-preset-parabola" data-preset='{"p":6,"t":1.6}'>宽开口 p = 6</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>标准方程、焦点、准线与焦半径</h3>
+          <p class="formula" id="parabolaEq">y² = 2px = 4.00x</p>
+          <p class="formula" id="parabolaFocusEq">F(1.00, 0)，准线 x = −1.00</p>
+          <p class="formula" id="parabolaDefEq">|PF| = x₀ + p/2 = 1.44 + 1.00 = 2.44 = |PH|</p>
+          <p class="note math-line" id="parabolaLatusEq">通径长 2p = 4.00（过焦点且垂直于对称轴的弦，焦点弦最短）</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">平面内到定点 F 与定直线 l（F ∉ l）距离相等的点的轨迹叫抛物线；定点 F 为焦点，定直线 l 为准线，焦点到准线的距离 p 叫焦准距（p &gt; 0）。焦点在 x 轴正半轴时，标准方程为 y² = 2px，焦点 F(p/2, 0)，准线 x = −p/2；对抛物线上任意一点 P(x₀, y₀)，设 H 为 P 在准线上的射影，则 |PF| = |PH| = x₀ + p/2。过焦点垂直于对称轴的弦叫通径，长为 2p，是所有焦点弦中最短的；其余三种标准形式为 y² = −2px、x² = 2py、x² = −2py。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">抛物线定义与 |PF| = |PH| 的距离转化、由标准方程求焦点 / 准线 / 焦准距 p、由焦点或准线求标准方程、开口向右时的焦半径公式 |PF| = x₀ + p/2、通径长 2p、焦点弦长与中点坐标、利用定义把到焦点的距离转化为到准线的距离求最值、抛物线与二次函数图像关系、直线与抛物线联立（判别式与韦达定理）、抛物线在实际建模中的应用。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">标准方程 y² = 2px（p &gt; 0）中一次项系数是 2p 而不是 p；焦点是 (p/2, 0) 不是 (p, 0)，准线是 x = −p/2 不是 x = −p；焦半径 |PF| = x₀ + p/2 只适用于开口向右的情形，其余方向随标准方程改变；抛物线只有一个焦点、一条准线、一条对称轴，没有中心；通径长是 2p 不是 p；用定义求最值时注意准线的位置及距离恒等关系；不要把 y² = 2px 与二次函数 y = ax² 混为一谈。</p></div>
+    </div>
+    <div class="math-terms" aria-label="抛物线术语"><span><b>抛物线</b> parabola</span><span><b>焦点</b> focus</span><span><b>准线</b> directrix</span><span><b>焦半径</b> focal radius</span><span><b>通径</b> latus rectum</span><span><b>对称轴</b> axis of symmetry</span></div>
+  </div>
+
+  <div id="math-normal" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathNormalCanvas" aria-label="正态分布密度曲线与对称区间概率"></canvas></div>
+        <p class="sci-figcaption"><b>图 12 · 正态分布 N(μ, σ²) 密度曲线与 3σ 原则（x–f(x) 平面）</b>蓝色实线为正态密度曲线 f(x)，蓝色半透明阴影为关于 x = μ 对称的区间 [μ − kσ, μ + kσ]，其面积等于对应概率；橙红竖线为区间边界 μ ± kσ，金色虚线为对称轴与均值 x = μ；横轴以 σ 为单位标注 μ、μ ± σ、μ ± 2σ、μ ± 3σ。可在画布上点击或拖动改变区间宽度 kσ。</p>
+        <div class="math-legend" aria-label="正态分布图例"><span><i class="math-dot c-fn"></i>密度曲线 f(x)</span><span><i class="math-dot c-sky"></i>区间阴影（面积 = 概率）</span><span><i class="math-dot c-fe"></i>区间边界 μ ± kσ</span><span><i class="math-dot c-fe2"></i>对称轴与均值 x = μ</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>均值 μ</span><b id="normalMuMetric">0.00</b></div>
+          <div class="metric"><span>标准差 σ</span><b id="normalSigmaMetric">1.00</b></div>
+          <div class="metric"><span>区间 [μ − kσ, μ + kσ]</span><b id="normalIntervalMetric">[−1.00, 1.00]</b></div>
+          <div class="metric"><span>区间概率</span><b id="normalProbMetric">68.27%</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathNormalDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathNormalReset">重置</button>
+          <button class="btn small" id="mathNormalCsv">导出 CSV</button>
+          <button class="btn small" id="mathNormalSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>正态分布参数</h2><span class="pill" id="normalPill">X ~ N(μ, σ²)</span></div>
+        <div class="control"><label><span>均值 μ（对称轴位置）</span><b id="normalMuLbl">μ = 0.00</b></label><input type="range" id="normalMu" min="-3" max="3" step="0.5" value="0" aria-label="均值 μ"></div>
+        <div class="control"><label><span>标准差 σ（离散程度）</span><b id="normalSigmaLbl">σ = 1.00</b></label><input type="range" id="normalSigma" min="0.5" max="2" step="0.1" value="1" aria-label="标准差 σ"></div>
+        <div class="control"><label><span>区间倍数 k（可拖动画布）</span><b id="normalKLbl">k = 1.00σ</b></label><input type="range" id="normalK" min="0.5" max="3" step="0.25" value="1" aria-label="区间倍数 k"></div>
+        <p class="note math-line">拖动滑块或点击、拖动上方曲线改变 k，观察对称区间 [μ − kσ, μ + kσ] 的阴影面积；σ 越大曲线越扁平，σ 越小曲线越瘦高。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-normal" data-preset='{"mu":0,"sigma":1,"k":1}'>标准正态 N(0, 1) · 1σ</button>
+          <button class="btn small math-preset-normal" data-preset='{"mu":0,"sigma":1,"k":2}'>2σ 区间 95.45%</button>
+          <button class="btn small math-preset-normal" data-preset='{"mu":0,"sigma":1,"k":3}'>3σ 区间 99.73%</button>
+          <button class="btn small math-preset-normal" data-preset='{"mu":1.5,"sigma":0.6,"k":1}'>μ = 1.5，σ = 0.6</button>
+          <button class="btn small math-preset-normal" data-preset='{"mu":-1,"sigma":1.6,"k":2}'>μ = −1，σ = 1.6</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>密度函数、标准化与 3σ 原则</h3>
+          <p class="formula" id="normalEq">X ~ N(0.00, 1.00²)</p>
+          <p class="formula" id="normalDensity">f(x) = 1/(σ√(2π)) · e^{−(x−μ)²/(2σ²)}，峰值 1/(σ√(2π)) = 0.399</p>
+          <p class="formula" id="normalProb">P(|X − μ| &lt; 1.00σ) = 2Φ(1.00) − 1 = 0.6827 = 68.27%</p>
+          <p class="note math-line" id="normalRule">3σ 原则：P(μ−σ&lt;X&lt;μ+σ) ≈ 0.6827；P(μ−2σ&lt;X&lt;μ+2σ) ≈ 0.9545；P(μ−3σ&lt;X&lt;μ+3σ) ≈ 0.9973</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">若随机变量 X 的概率密度函数为 f(x) = 1/(σ√(2π)) · e^{−(x−μ)²/(2σ²)}（x ∈ R），则称 X 服从正态分布，记作 X ~ N(μ, σ²)，其中 μ 是均值（期望），σ 是标准差（σ &gt; 0），方差 D(X) = σ²。正态曲线关于直线 x = μ 对称，在 x = μ 处取得最大值 1/(σ√(2π))，曲线与 x 轴之间的总面积恒为 1；μ 决定曲线的位置（左右平移），σ 决定曲线的形状（σ 越大越扁平分散，σ 越小越瘦高集中）。3σ 原则：P(μ−σ &lt; X &lt; μ+σ) ≈ 0.6827，P(μ−2σ &lt; X &lt; μ+2σ) ≈ 0.9545，P(μ−3σ &lt; X &lt; μ+3σ) ≈ 0.9973；标准化 Z = (X − μ)/σ ~ N(0, 1)。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">正态曲线的对称性（关于 x = μ 对称的两区间概率相等）、利用对称性求 P(X &lt; a) 或 P(X &gt; a)、3σ 原则下的区间概率计算、由 μ 与 σ 写出 N(μ, σ²) 并求 E(X) = μ 与 D(X) = σ²、比较不同 σ 对应的曲线形态、标准正态分布 N(0, 1) 与标准化、正态分布在实际问题（测量误差、成绩、身高、产品质量）中的概率估计、正态密度曲线与 x 轴围成面积为 1。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">σ 是标准差，方差是 σ²，写 N(μ, σ²) 时不要把 σ² 写成 σ；3σ 原则给出的是区间概率而不是某一点的概率，连续型随机变量 P(X = a) = 0；μ 改变只使曲线左右平移，不改变形状，σ 改变才会改变曲线的胖瘦与峰值；对称轴是 x = μ，不一定与 y 轴重合；曲线与 x 轴无限接近但永不相交，总面积恒为 1；求某区间概率时先利用对称性把区间化到关于 μ 对称或已知的 3σ 区间。</p></div>
+    </div>
+    <div class="math-terms" aria-label="正态分布术语"><span><b>正态分布</b> normal distribution</span><span><b>正态曲线</b> normal curve</span><span><b>均值</b> mean</span><span><b>标准差</b> standard deviation</span><span><b>3σ 原则</b> three-sigma rule</span><span><b>标准正态分布</b> standard normal distribution</span></div>
   </div>
 </section>
 </main>

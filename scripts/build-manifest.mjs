@@ -66,7 +66,7 @@ for (const m of Object.values(models)) {
 const manifest = {
   schema: 'workbench/lab-manifest/v2',
   version: plugin.version,
-  generated: '2026-12-20',
+  generated: '2026-12-21',
   counts: {
     experiments: labs.length,
     bySubject,
