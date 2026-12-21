@@ -20,6 +20,16 @@ description: 把高中物理/化学/生物实验做成可交互的虚拟演示�
 5. **可验证**：改完必须跑 Playwright（Edge 无头）全链路脚本，`errors=[]` 才可交付；同时截图留证。
 6. **UI 契约**：统一使用 `lab-shell.css` 设计令牌；内容可视化与界面外壳分层，界面走冷光核 / 苏维埃波双基底，内容走 `lab-sci.js` / `lab-sci.css` 固定科学色板；同心圆角必须按 `内圆角 = 外圆角 − 内层到外层边缘距离（含 padding/border/gap）` 换算，改外圆角时同步换算内圆角，不得目测凑数。
 
+## 自动化入口（优先用一条命令）
+
+改完实验室后，工作目录 `学业工作台/应用`：
+
+```powershell
+node scripts/run-workflow.mjs lab-delivery
+```
+
+等价于 `build-manifest → pack → 最新回归（源码 + dist）→ verify`，运行记录写入 `工作台账/工作流运行.jsonl`。也可在 `scripts/` 下单独运行 `node lab-workflow.mjs <build|verify|regress|sync>`；`verify` 内含语法、零注释、单位、页面引用、src/dist 一致和主线漂移报告；`sync` 默认拒绝覆盖带嵌入集成差异的主线，需显式 `--force`。不生成 zip、不自动部署、不自动推送。
+
 ## 五步流程
 
 ### 第 1 步：逆向参考（10–20 分钟）
