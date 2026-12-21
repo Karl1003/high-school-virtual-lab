@@ -46,6 +46,18 @@ function tail(text, lines = 3) {
   return text.split(/\r?\n/).filter((line) => line.trim()).slice(-lines).join(' | ');
 }
 
+function summaryCounts(out) {
+  const lines = out.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const last = lines[lines.length - 1] || '';
+  let m = /(\d+)\/(\d+) PASS/.exec(last);
+  if (m) return { last, pass: Number(m[1]), total: Number(m[2]) };
+  m = /(\d+)\s+PASS\s*\/\s*(\d+)\s+FAIL/.exec(last);
+  if (m) return { last, pass: Number(m[1]), total: Number(m[1]) + Number(m[2]) };
+  m = /TOTAL\s+(\d+)\/(\d+)/.exec(last);
+  if (m) return { last, pass: Number(m[1]), total: Number(m[2]) };
+  return { last, pass: -1, total: -1 };
+}
+
 function build() {
   const manifestRun = runNode([path.join(here, 'build-manifest.mjs')]);
   if (manifestRun.code !== 0) {
@@ -216,8 +228,9 @@ function regress() {
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-workflow-'));
     try {
       const r = runNode([testFile, root, outDir], 285000);
-      const last = r.out.split(/\r?\n/).filter((line) => line.trim()).slice(-1)[0] || '';
-      const ok = r.code === 0 && /\b(\d+)\/(\d+) PASS\b/.test(last);
+      const counts = summaryCounts(r.out);
+      const last = counts.last;
+      const ok = r.code === 0 && counts.total > 0 && counts.pass === counts.total;
       results.push({ target: t, ok, ms: r.ms, tail: tail(r.out, ok ? 2 : 12), last });
       if (!ok) {
         console.log(`regress FAIL · ${t} · ${path.basename(testFile)} · ${r.ms}ms`);
