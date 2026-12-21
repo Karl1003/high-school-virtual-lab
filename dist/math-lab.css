@@ -145,6 +145,8 @@
 .math-special.on,
 .math-seq-mode.on,
 .math-stats-bin.on,
+.math-cond-dir.on,
+.math-bayes-focus.on,
 .math-demo-btn.on{
   border-color:var(--acc);
   background:color-mix(in srgb,var(--acc) 14%,transparent);
