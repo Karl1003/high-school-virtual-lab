@@ -338,8 +338,8 @@
       html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>全量分步演示播放器</b><span>实验卡 '+c.experiments+' · 分步演示 '+(dc.labs||c.experiments)+' · 场景 '+(dc.scenes||0)+' · 细节放大 '+(dc.details||0)+' 处 · 专属交互 '+c.interactiveLabs+'</span></div>'+
         '<div class="v2-page-strip-chips"><span>物理 '+(c.bySubject.WL||0)+'</span><span>化学 '+(c.bySubject.HX||0)+'</span><span>生物 '+(c.bySubject.SW||0)+'</span></div>';
     }else if(kind==='math'){
-      var sciV=(window.LabSci&&window.LabSci.version)?String(window.LabSci.version).split('.').slice(0,2).join('.'):'2.9';
-      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>高中数学 20 个交互模块</b><span>函数 · 三角 · 向量 · 椭圆 · 数列 · 导数 · 概率 · 立体几何 · 统计 · 双曲线 · 抛物线 · 正态分布 · 线性回归 · 独立性检验 · 解三角形 · 二项式定理 · 排列组合 · 超几何分布 · 条件概率 · 贝叶斯公式 · 固定科学图版</span></div>'+
+      var sciV=(window.LabSci&&window.LabSci.version)?String(window.LabSci.version).split('.').slice(0,2).join('.'):'3.0';
+      html='<span class="v2-tag">V2</span><div class="v2-page-strip-text"><b>高中数学 22 个交互模块</b><span>函数 · 三角 · 向量 · 椭圆 · 数列 · 导数 · 概率 · 立体几何 · 统计 · 双曲线 · 抛物线 · 正态分布 · 线性回归 · 独立性检验 · 解三角形 · 二项式定理 · 排列组合 · 超几何分布 · 条件概率 · 贝叶斯公式 · 指数与对数 · 复数 · 固定科学图版</span></div>'+
         '<div class="v2-page-strip-chips"><span>数学 '+(c.mathModules||0)+'</span><span>LabSci '+sciV+'</span><span>双基底外壳</span></div>';
     }
     if(!html) return;
@@ -387,7 +387,7 @@
       var items=[
         ['实验卡',c.experiments,'物理 '+(c.bySubject.WL||0)+' · 化学 '+(c.bySubject.HX||0)+' · 生物 '+(c.bySubject.SW||0)],
         ['交互演示',c.interactiveLabs,'专属交互 '+(c.interactiveLabs)+' · 全量分步 '+((c.demo&&c.demo.labs)||c.experiments)],
-        ['数学模块',c.mathModules||0,'函数 · 三角 · 向量 · 椭圆 · 数列 · 导数 · 概率 · 立体 · 统计 · 双曲线 · 抛物线 · 正态分布 · 线性回归 · 独立性检验 · 解三角形 · 二项式定理 · 排列组合 · 超几何分布 · 条件概率 · 贝叶斯公式'],
+        ['数学模块',c.mathModules||0,'函数 · 三角 · 向量 · 椭圆 · 数列 · 导数 · 概率 · 立体 · 统计 · 双曲线 · 抛物线 · 正态分布 · 线性回归 · 独立性检验 · 解三角形 · 二项式定理 · 排列组合 · 超几何分布 · 条件概率 · 贝叶斯公式 · 指数与对数 · 复数'],
         ['结构模型',c.models,'化学 '+(c.modelGroups.chem||0)+' · 生物 '+(c.modelGroups.bio||0)+' · 物理 '+(c.modelGroups.phys||0)],
         ['反应组合',c.reactions,'断键成键 · 电子转移 · 电荷偏移'],
         ['元素周期表',c.elements,'Bohr 结构 · 常见化合物与反应'],

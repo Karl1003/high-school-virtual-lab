@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial','perm','hypergeo','condprob','bayes'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial','perm','hypergeo','condprob','bayes','explog','complex'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -25,7 +25,9 @@ var META={
   perm:{title:'排列与组合',en:'Permutations and combinations',route:'#perm'},
   hypergeo:{title:'超几何分布与不放回抽样',en:'Hypergeometric distribution and sampling without replacement',route:'#hypergeo'},
   condprob:{title:'条件概率与事件独立性',en:'Conditional probability and independent events',route:'#condprob'},
-  bayes:{title:'全概率公式与贝叶斯公式',en:'Law of total probability and Bayes theorem',route:'#bayes'}
+  bayes:{title:'全概率公式与贝叶斯公式',en:'Law of total probability and Bayes theorem',route:'#bayes'},
+  explog:{title:'指数函数与对数函数',en:'Exponential and logarithmic functions',route:'#explog'},
+  complex:{title:'复数与复平面',en:'Complex numbers and the complex plane',route:'#complex'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -47,13 +49,15 @@ var DEFAULTS={
   perm:{n:6,m:2,mode:'comb'},
   hypergeo:{N:10,M:4,n:4,k:1},
   condprob:{pA:0.5,pB:0.4,pAB:0.2,dir:'BA'},
-  bayes:{prior:0.2,sens:0.9,fpr:0.1,focus:'tp'}
+  bayes:{prior:0.2,sens:0.9,fpr:0.1,focus:'tp'},
+  explog:{a:2.0,x0:1.2},
+  complex:{a:3,b:2,c:1,d:1,mode:'mul'}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
 var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
 var REG_X=[-4,-3,-2,-1,0,1,2,3,4,5];
 var REG_PATTERN=[0.8,-0.6,0.4,-0.9,0.5,-0.3,0.7,-0.8,0.6,-0.4];
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null,permGeom:null,hypergeoGeom:null,condGeom:null,bayesGeom:null};
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null,permGeom:null,hypergeoGeom:null,condGeom:null,bayesGeom:null,explogGeom:null,complexGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -2249,6 +2253,295 @@ function bayesCsvLines(){
     ['每 100 人约',info.tpN+' 真阳性 / '+info.fpN+' 假阳性 / '+info.fnN+' 假阴性 / '+info.tnN+' 真阴性']
   ];
 }
+function expLogInfo(p){
+  var a=clamp(Number(p.a),0.2,3), x0=clamp(Number(p.x0),-1.5,1.5);
+  var degenerate=Math.abs(a-1)<1e-9, mode=degenerate?'const':(a>1?'inc':'dec');
+  var y0=degenerate?1:Math.pow(a,x0);
+  var lx=(!degenerate&&x0>0)?Math.log(x0)/Math.log(a):null;
+  var R=clamp(Math.ceil(Math.max(3,y0*1.12,Math.abs(x0)*1.12)*2)/2,3,13);
+  return {a:a,x0:x0,degenerate:degenerate,mode:mode,y0:y0,lx:lx,R:R};
+}
+function dotPoint(ctx,x,y,color,r){
+  ctx.fillStyle=C.paper; ctx.beginPath(); ctx.arc(x,y,r+2.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+}
+function drawExplog(){
+  var cv=$('mathExplogCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=expLogInfo(P.explog), R=info.R, a=info.a, x0=info.x0, y0=info.y0;
+  var map=mapEqual(w,h,-R,R,-R,R,36);
+  var step=R<=4?1:(R<=8?2:(R<=11?3:4));
+  drawAxes(ctx,w,h,map,{step:step,xLabel:'x',yLabel:'y'});
+  clipPlot(ctx,w,h,36,function(){
+    var px, py, xw, yw, started, i;
+    ctx.save();
+    ctx.setLineDash([6,5]); ctx.strokeStyle=C.explogMirror; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(map.x(-R),map.y(-R)); ctx.lineTo(map.x(R),map.y(R)); ctx.stroke();
+    ctx.setLineDash([]);
+    if(info.degenerate){
+      ctx.strokeStyle=C.explogExp; ctx.lineWidth=2.6;
+      ctx.beginPath(); ctx.moveTo(36,map.y(1)); ctx.lineTo(w-36,map.y(1)); ctx.stroke();
+    }else{
+      ctx.strokeStyle=C.explogExp; ctx.lineWidth=2.6;
+      ctx.beginPath(); started=false;
+      for(px=36;px<=w-36;px+=2){
+        xw=(px-w/2)/map.s; yw=Math.pow(a,xw); py=map.y(yw);
+        if(py<20||py>h-20){ started=false; continue; }
+        if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+      ctx.strokeStyle=C.explogLog; ctx.lineWidth=2.6;
+      ctx.beginPath(); started=false;
+      for(i=0;i<=480;i++){
+        yw=-R+i/480*2*R; xw=Math.pow(a,yw); px=map.x(xw);
+        if(px<20||px>w-20){ started=false; continue; }
+        py=map.y(yw);
+        if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+    var fx0=map.x(0), fy1=map.y(1);
+    dotPoint(ctx,fx0,fy1,C.explogExp,3.8); softLabel(ctx,'(0, 1)',fx0+8,fy1-12,C.explogExp,'left');
+    if(!info.degenerate){
+      var fx1=map.x(1), fy0=map.y(0);
+      dotPoint(ctx,fx1,fy0,C.explogLog,3.8); softLabel(ctx,'(1, 0)',fx1+8,fy0+14,C.explogLog,'left');
+      var px0=map.x(x0), py0=map.y(y0), pmx=map.x(y0), pmy=map.y(x0);
+      ctx.setLineDash([4,4]); ctx.strokeStyle=C.feature2; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(px0,py0); ctx.lineTo(pmx,pmy); ctx.stroke();
+      ctx.setLineDash([]);
+      dotPoint(ctx,(px0+pmx)/2,(py0+pmy)/2,C.explogMirror,3.2);
+      dotPoint(ctx,px0,py0,C.explogPoint,4.6);
+      softLabel(ctx,'P'+N.coord(x0,y0,2),px0+(x0>=0?10:-10),py0-14,C.explogPoint,x0>=0?'left':'right');
+      dotPoint(ctx,pmx,pmy,C.explogMirror,4.6);
+      softLabel(ctx,'P′'+N.coord(y0,x0,2),pmx+10,pmy+16,C.explogMirror,'left');
+    }
+    softLabel(ctx,'y = x',map.x(-R*0.62),map.y(-R*0.62)-12,C.explogMirror,'left');
+    ctx.restore();
+  });
+  ctx.save();
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=C.ink;
+  ctx.font='700 '+(w<560?'12px':'13.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('指数函数与对数函数 · 关于 y = x 对称',16,16);
+  ctx.textAlign='right';
+  ctx.fillStyle=info.degenerate?C.muted:(info.mode==='inc'?C.explogExp:C.explogLog);
+  ctx.font='700 '+(w<560?'10.5px':'12.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText(info.degenerate?'a = 1.0 · log_a x 无定义':('a = '+N.fmt(a,1)+' · '+(info.mode==='inc'?'增函数':'减函数')),w-16,16);
+  ctx.textAlign='left'; ctx.fillStyle=C.muted;
+  ctx.font='600 '+(w<560?'9.5px':'11px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('点击 / 拖动画布选择 x₀（−1.5 ~ 1.5）· y = aˣ 蓝，y = log_a x 朱红',16,h-11);
+  ctx.restore();
+  state.explogGeom={w:w,h:h,s:map.s};
+  syncExplogUI();
+}
+function syncExplogUI(){
+  var info=expLogInfo(P.explog), a=info.a, x0=info.x0;
+  if($('explogA')) $('explogA').value=a;
+  if($('explogX')) $('explogX').value=x0;
+  if($('explogALbl')) $('explogALbl').textContent='a = '+N.fmt(a,1);
+  if($('explogXLbl')) $('explogXLbl').textContent='x₀ = '+N.fmt(x0,1);
+  var trend=info.degenerate?'a = 1：y = 1ˣ = 1 为常函数，log_a x 无定义':(info.mode==='inc'?'a > 1：y = aˣ 与 y = log_a x 在各自定义域上均单调递增':'0 < a < 1：y = aˣ 与 y = log_a x 在各自定义域上均单调递减');
+  if($('explogPill')) $('explogPill').textContent=info.degenerate?'a = 1（退化）':(info.mode==='inc'?'a > 1 · 增函数':'0 < a < 1 · 减函数');
+  if($('explogBaseMetric')) $('explogBaseMetric').textContent='a = '+N.fmt(a,1)+'（'+(info.degenerate?'常函数':info.mode==='inc'?'增函数':'减函数')+'）';
+  if($('explogYMetric')) $('explogYMetric').textContent='a^x₀ = '+N.fmt(info.y0,4);
+  if($('explogLogMetric')) $('explogLogMetric').textContent=info.degenerate?'log_a x₀ 无定义':(info.lx===null?'x₀ ≤ 0，无定义':'log_a x₀ = '+N.fmt(info.lx,4));
+  if($('explogMirrorMetric')) $('explogMirrorMetric').textContent=info.degenerate?'—':'P′'+N.coord(info.y0,x0,2);
+  if($('explogEqFormula')) $('explogEqFormula').textContent='y = aˣ（a = '+N.fmt(a,1)+'）与 y = log_a x（a = '+N.fmt(a,1)+'，x > 0）：底数 a > 0 且 a ≠ 1，两函数互为反函数，图像关于直线 y = x 对称。';
+  if($('explogPointFormula')) $('explogPointFormula').textContent=info.degenerate?'a = 1 时 y = 1ˣ = 1，图像为水平直线 y = 1，不满足指数函数底数 a > 0 且 a ≠ 1 的标准形态。':'指数函数过定点 (0, 1)：a⁰ = 1；对数函数过定点 (1, 0)：log_a 1 = 0。x₀ = '+N.fmt(x0,2)+' 时 P'+N.coord(x0,info.y0,4)+'，关于 y = x 的对称点 P′'+N.coord(info.y0,x0,4)+' 落在 y = log_a x 上。';
+  if($('explogLogFormula')) $('explogLogFormula').textContent=info.degenerate?'a = 1 不满足对数函数底数条件 a > 0 且 a ≠ 1，因此 log_a x 无定义。':(info.lx===null?'x₀ = '+N.fmt(x0,1)+' ≤ 0：log_a x₀ 无定义（对数函数定义域为 (0, +∞)）；但 log_a(a^x₀) = x₀ = '+N.fmt(x0,2)+' 仍成立。':'log_a x₀ = ln x₀ / ln a = ln '+N.fmt(x0,2)+' / ln '+N.fmt(a,1)+' ≈ '+N.fmt(info.lx,4)+'；且 log_a(a^x₀) = x₀ = '+N.fmt(x0,2)+'。');
+  if($('explogInvFormula')) $('explogInvFormula').textContent='反函数关系：log_a(aˣ) = x（x ∈ ℝ），a^(log_a x) = x（x > 0）；图像上点 (x, aˣ) 与 (aˣ, x) 关于直线 y = x 对称。';
+  if($('explogNote')) $('explogNote').textContent=trend+'。x₀ = '+N.fmt(x0,2)+'：a^x₀ = '+N.fmt(info.y0,4)+'，对称点 P′'+N.coord(info.y0,x0,2)+'；'+(info.degenerate?'对数函数无定义。':(info.lx===null?'log_a x₀ 无定义（x₀ ≤ 0）。':'log_a x₀ = '+N.fmt(info.lx,4)+'。'))+'当前视窗范围 [−'+N.fmt(info.R,1)+', '+N.fmt(info.R,1)+']（等比例坐标）。';
+}
+function explogCsvLines(){
+  var info=expLogInfo(P.explog);
+  return [
+    ['项目','数值'],
+    ['模块','指数函数与对数函数'],
+    ['底数 a',N.fmt(info.a,2)],
+    ['类型',info.degenerate?'a = 1 退化（对数无定义）':(info.mode==='inc'?'a > 1 增函数':'0 < a < 1 减函数')],
+    ['单调性',info.degenerate?'常函数':(info.mode==='inc'?'在定义域上单调递增':'在定义域上单调递减')],
+    ['自变量 x₀',N.fmt(info.x0,2)],
+    ['a^x₀',N.fmt(info.y0,4)],
+    ['log_a x₀',info.degenerate?'无定义':(info.lx===null?'无定义（x₀ ≤ 0）':N.fmt(info.lx,4))],
+    ['对称点 P′',info.degenerate?'—':'('+N.fmt(info.y0,4)+', '+N.fmt(info.x0,2)+')'],
+    ['指数函数定点','(0, 1)'],
+    ['对数函数定点','(1, 0)'],
+    ['对称关系','图像关于直线 y = x 对称'],
+    ['反函数关系','log_a(a^x) = x（x ∈ R），a^(log_a x) = x（x > 0）'],
+    ['视窗半径 R',N.fmt(info.R,1)]
+  ];
+}
+function fmtZ(re,im,d){
+  d=d==null?2:d;
+  var eps=Math.pow(10,-(d+1));
+  if(Math.abs(re)<eps) re=0; if(Math.abs(im)<eps) im=0;
+  if(im===0) return N.trim(re,d);
+  var av=N.trim(Math.abs(im),d), suf=(Math.abs(Math.abs(im)-1)<eps?'':av)+'i';
+  if(re===0) return (im<0?'−':'')+suf;
+  return N.trim(re,d)+(im<0?' − ':' + ')+suf;
+}
+function complexInfo(p){
+  var a=clamp(Number(p.a),-4,4), b=clamp(Number(p.b),-4,4), c=clamp(Number(p.c),-4,4), d=clamp(Number(p.d),-4,4);
+  var mode=p.mode==='div'?'div':'mul';
+  var mz=Math.sqrt(a*a+b*b), mw=Math.sqrt(c*c+d*d), wZero=mw<1e-9;
+  var az=mz>1e-9?(Math.atan2(b,a)*180/Math.PI+360)%360:null;
+  var aw=mw>1e-9?(Math.atan2(d,c)*180/Math.PI+360)%360:null;
+  var res=null;
+  if(mode==='mul') res={re:a*c-b*d,im:a*d+b*c};
+  else if(!wZero) res={re:(a*c+b*d)/(mw*mw),im:(b*c-a*d)/(mw*mw)};
+  var mr=res?Math.sqrt(res.re*res.re+res.im*res.im):null;
+  var ar=(res&&mr>1e-9)?(Math.atan2(res.im,res.re)*180/Math.PI+360)%360:null;
+  var R=clamp(Math.ceil(Math.max(4.5,mz,mw,mr||0)*1.12),5,16);
+  var step=R<=6?1:(R<=10?2:4);
+  var angleSum=(az!==null&&aw!==null)?(az+aw)%360:null;
+  var angleDiff=(az!==null&&aw!==null)?((az-aw)%360+360)%360:null;
+  return {a:a,b:b,c:c,d:d,mode:mode,mz:mz,mw:mw,wZero:wZero,az:az,aw:aw,res:res,mr:mr,ar:ar,conjRe:a,conjIm:-b,conjProd:a*a+b*b,R:R,step:step,angleSum:angleSum,angleDiff:angleDiff};
+}
+function complexResName(info){ return info.mode==='mul'?'z·w':'z÷w'; }
+function drawComplex(){
+  var cv=$('mathComplexCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=complexInfo(P.complex), R=info.R, a=info.a, b=info.b, c=info.c, d=info.d;
+  var map=mapEqual(w,h,-R,R,-R,R,38), ox=map.x(0), oy=map.y(0);
+  var zx=map.x(a), zy=map.y(b), wx=map.x(c), wy=map.y(d);
+  var xSpan=map.xr[1]-map.xr[0], tickStep=xSpan>24?Math.ceil(xSpan/10):(xSpan>11?2:1);
+  drawAxes(ctx,w,h,map,{step:tickStep,xLabel:'Re',yLabel:'Im'});
+  clipPlot(ctx,w,h,38,function(){
+    ctx.save();
+    ctx.setLineDash([5,4]); ctx.strokeStyle=C.complexUnit; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.arc(ox,oy,map.s,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=C.complexUnit; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.font='600 10.5px "Microsoft YaHei",sans-serif';
+    ctx.fillText('单位圆 |z| = 1',ox-map.s*0.72-6,oy-map.s*0.72-8);
+    if(a!==0&&b!==0){
+      ctx.setLineDash([3,3]); ctx.strokeStyle=C.muted; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(zx,map.y(0)); ctx.lineTo(zx,zy); ctx.lineTo(map.x(0),zy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if(b!==0) arrow(ctx,ox,oy,map.x(info.conjRe),map.y(info.conjIm),C.complexConj,1.8,[5,4]);
+    else dotPoint(ctx,map.x(info.conjRe),map.y(info.conjIm),C.complexConj,4);
+    if(info.mw>1e-9) arrow(ctx,ox,oy,wx,wy,C.complexW,2.4); else dotPoint(ctx,ox,oy,C.complexW,4);
+    if(info.res&&info.mr>1e-9) arrow(ctx,ox,oy,map.x(info.res.re),map.y(info.res.im),C.complexRes,2.8);
+    else if(info.res) dotPoint(ctx,ox,oy,C.complexRes,4);
+    if(info.mz>1e-9) arrow(ctx,ox,oy,zx,zy,C.complexZ,3);
+    if(info.az!==null&&info.az>0.01){
+      var rArc=Math.min(info.mz*map.s*0.5,Math.max(34,map.s*1.1));
+      ctx.strokeStyle=C.complexArg; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(ox,oy,rArc,0,-info.az*Math.PI/180,true); ctx.stroke();
+      var mid=info.az*Math.PI/360, lx=ox+Math.cos(mid)*(rArc+20), ly=oy-Math.sin(mid)*(rArc+20);
+      softLabel(ctx,'arg z = '+N.fmt(info.az,1)+'°',lx,ly,C.complexArg,'center');
+    }
+    ctx.strokeStyle=C.complexZ; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(zx,zy,9,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle=C.complexW; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(wx,wy,9,0,Math.PI*2); ctx.stroke();
+    dotPoint(ctx,zx,zy,C.complexZ,4.8);
+    dotPoint(ctx,wx,wy,C.complexW,4.4);
+    dotPoint(ctx,map.x(info.conjRe),map.y(info.conjIm),C.complexConj,3.8);
+    if(info.res&&info.mr>1e-9) dotPoint(ctx,map.x(info.res.re),map.y(info.res.im),C.complexRes,4.8);
+    softLabel(ctx,'z = '+fmtZ(a,b,2),zx+(a>=0?12:-12),zy-14,C.complexZ,a>=0?'left':'right');
+    var wNear=Math.sqrt((zx-wx)*(zx-wx)+(zy-wy)*(zy-wy))<30;
+    softLabel(ctx,'w = '+fmtZ(c,d,2),wx+(c>=0?12:-12),wy+(wNear?16:-14),C.complexW,c>=0?'left':'right');
+    var cxs=map.x(info.conjRe), cys=map.y(info.conjIm);
+    softLabel(ctx,'z̄ = '+fmtZ(info.conjRe,info.conjIm,2),cxs+12,cys+16,C.complexConj,'left');
+    if(info.res){
+      var rx=map.x(info.res.re), ry=map.y(info.res.im);
+      if(info.mr>1e-9){
+        var ux=info.res.re/info.mr, uy=info.res.im/info.mr;
+        softLabel(ctx,complexResName(info)+' = '+fmtZ(info.res.re,info.res.im,2),rx+ux*16,ry-uy*16-10,C.complexRes,ux>=0?'left':'right');
+      }else softLabel(ctx,complexResName(info)+' = 0',ox+12,oy+16,C.complexRes,'left');
+    }else softLabel(ctx,'w = 0，z÷w 无定义',ox+14,oy+34,C.muted,'left');
+    ctx.restore();
+  });
+  ctx.save();
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=C.ink;
+  ctx.font='700 '+(w<560?'12px':'13.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('复数与复平面 · 代数形式与几何意义',16,16);
+  ctx.textAlign='right';
+  ctx.fillStyle=info.res?C.complexRes:C.muted;
+  ctx.font='700 '+(w<560?'10.5px':'12.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText(info.res?(complexResName(info)+' = '+fmtZ(info.res.re,info.res.im,2)):'z÷w 无定义（w = 0）',w-16,16);
+  ctx.textAlign='left'; ctx.fillStyle=C.muted;
+  ctx.font='600 '+(w<560?'9.5px':'11px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('拖动 z / w 端点（步长 0.5）· 单位圆 |z| = 1 · 蓝 z，琥珀 w，朱红运算结果，绿 z̄',16,h-11);
+  ctx.restore();
+  state.complexGeom={w:w,h:h,map:map,z:{x:zx,y:zy},wpt:{x:wx,y:wy}};
+  syncComplexUI();
+}
+function syncComplexUI(){
+  var info=complexInfo(P.complex), a=info.a, b=info.b, c=info.c, d=info.d;
+  if($('complexA')) $('complexA').value=a;
+  if($('complexB')) $('complexB').value=b;
+  if($('complexC')) $('complexC').value=c;
+  if($('complexD')) $('complexD').value=d;
+  if($('complexALbl')) $('complexALbl').textContent='a = '+N.fmt(a,1);
+  if($('complexBLbl')) $('complexBLbl').textContent='b = '+N.fmt(b,1);
+  if($('complexCLbl')) $('complexCLbl').textContent='c = '+N.fmt(c,1);
+  if($('complexDLbl')) $('complexDLbl').textContent='d = '+N.fmt(d,1);
+  var resSym=complexResName(info), resText=info.res?fmtZ(info.res.re,info.res.im,2):'无定义';
+  if($('complexPill')) $('complexPill').textContent=info.res?(resSym+' = '+resText):'z÷w 无定义（w = 0）';
+  if($('complexZMetric')) $('complexZMetric').textContent='z = '+fmtZ(a,b,2);
+  if($('complexModMetric')) $('complexModMetric').textContent='|z| = '+N.fmt(info.mz,2)+'，arg z '+(info.az===null?'无定义':'= '+N.fmt(info.az,2)+'°');
+  if($('complexWMetric')) $('complexWMetric').textContent='w = '+fmtZ(c,d,2);
+  if($('complexResMetric')) $('complexResMetric').textContent=info.res?resSym+' = '+resText:resSym+' 无定义（w = 0）';
+  var ac=a*c, bd=b*d, ad=a*d, bc=b*c, w2=c*c+d*d;
+  if($('complexAlgFormula')) $('complexAlgFormula').textContent='z = a + bi = '+fmtZ(a,b,2)+'；|z| = √(a² + b²) = √('+(a<0?'('+N.fmt(a,2)+')':N.fmt(a,2))+'² + '+(b<0?'('+N.fmt(b,2)+')':N.fmt(b,2))+'²) = '+N.fmt(info.mz,4)+'；'+(info.az===null?'z = 0 时 arg z 无定义。':'arg z ≈ '+N.fmt(info.az,2)+'°（0° ≤ arg z < 360°）。');
+  if($('complexConjFormula')) $('complexConjFormula').textContent='z̄ = a − bi = '+fmtZ(info.conjRe,info.conjIm,2)+'；z·z̄ = a² + b² = |z|² = '+N.fmt(info.conjProd,4)+'；|z̄| = |z| = '+N.fmt(info.mz,4)+'。'+(info.az===null?'':'arg z̄ = 360° − arg z = '+N.fmt((360-info.az)%360,2)+'°。');
+  var resFormula='';
+  if(info.mode==='mul'){
+    resFormula='z·w = (ac − bd) + (ad + bc)i = ('+N.fmt(ac,2)+' − '+N.fmt(bd,2)+') + ('+N.fmt(ad,2)+' + '+N.fmt(bc,2)+')i = '+fmtZ(info.res.re,info.res.im,2)+'。';
+  }else if(info.wZero){
+    resFormula='w = 0 + 0i，c² + d² = 0，分母为零，z÷w 无定义。';
+  }else{
+    resFormula='z÷w = [(ac + bd) + (bc − ad)i] / (c² + d²) = [('+N.fmt(ac,2)+' + '+N.fmt(bd,2)+') + ('+N.fmt(bc,2)+' − '+N.fmt(ad,2)+')i] / '+N.fmt(w2,2)+' = '+fmtZ(info.res.re,info.res.im,2)+'。';
+  }
+  if($('complexResFormula')) $('complexResFormula').textContent=resFormula;
+  var geoFormula='';
+  if(info.mode==='mul'){
+    if(info.res&&info.mz>1e-9&&info.mw>1e-9) geoFormula='|z·w| = |z|·|w| = '+N.fmt(info.mz,2)+' × '+N.fmt(info.mw,2)+' = '+N.fmt(info.mr,2)+'；arg(z·w) = arg z + arg w = '+N.fmt(info.az,2)+'° + '+N.fmt(info.aw,2)+'° = '+N.fmt(info.az+info.aw,2)+'° ≡ '+N.fmt(info.angleSum,2)+'°（mod 360°）。几何意义：把 z 对应向量绕原点旋转 arg w，再伸缩 |w| 倍。';
+    else if(info.res&&info.mz<1e-9) geoFormula='z = 0：arg z 无定义；z·w = 0，|z·w| = |z|·|w| = 0。';
+    else geoFormula='w = 0：arg w 无定义；z·w = 0，|z·w| = |z|·|w| = 0。';
+  }else if(info.wZero){
+    geoFormula='w = 0 时 |w| = 0、arg w 无定义，z÷w 无意义；除法几何意义“旋转 −arg w 并伸缩 1/|w| 倍”不成立。';
+  }else if(info.mz<1e-9){
+    geoFormula='z = 0 且 w ≠ 0：z÷w = 0，|z÷w| = |z| / |w| = 0；arg(z÷w) 无定义。';
+  }else{
+    geoFormula='|z÷w| = |z| / |w| = '+N.fmt(info.mz,2)+' / '+N.fmt(info.mw,2)+' = '+N.fmt(info.mr,2)+'；arg(z÷w) = arg z − arg w = '+N.fmt(info.az,2)+'° − '+N.fmt(info.aw,2)+'° = '+N.fmt(info.az-info.aw,2)+'° ≡ '+N.fmt(info.angleDiff,2)+'°（mod 360°）。几何意义：把 z 对应向量绕原点旋转 −arg w，再伸缩 1/|w| 倍。';
+  }
+  if($('complexGeoFormula')) $('complexGeoFormula').textContent=geoFormula;
+  var note='复平面中 z = '+fmtZ(a,b,2)+' 对应点 ('+N.fmt(a,2)+', '+N.fmt(b,2)+')，模 |z| = '+N.fmt(info.mz,2)+(info.az===null?'，辐角无定义':'，辐角 arg z = '+N.fmt(info.az,2)+'°')+'；w = '+fmtZ(c,d,2)+'，模 |w| = '+N.fmt(info.mw,2)+(info.aw===null?'，辐角无定义':'，辐角 arg w = '+N.fmt(info.aw,2)+'°')+'。';
+  if(!info.res) note+='因为 w = 0，z÷w 无定义。';
+  else if(info.mode==='mul') note+=(info.mz<1e-9||info.mw<1e-9)?'z·w = 0：'+(info.mz<1e-9?'z = 0':'w = 0')+'，乘积为零向量，模 |z·w| = 0，辐角无定义。':'z·w = '+fmtZ(info.res.re,info.res.im,2)+'：模 |z·w| = '+N.fmt(info.mr,2)+' = |z|·|w|，辐角 '+(info.ar===null?'无定义':'arg(z·w) = '+N.fmt(info.ar,2)+'° = arg z + arg w（mod 360°）')+'，即复数乘法把 z 绕原点旋转 arg w 并伸缩 |w| 倍。';
+  else note+='z÷w = '+fmtZ(info.res.re,info.res.im,2)+'：模 |z÷w| = '+N.fmt(info.mr,2)+' = |z|/|w|，辐角 '+(info.ar===null?'无定义':'arg(z÷w) = '+N.fmt(info.ar,2)+'° = arg z − arg w（mod 360°）')+'，即复数除法把 z 绕原点旋转 −arg w 并伸缩 1/|w| 倍。';
+  if($('complexNote')) $('complexNote').textContent=note;
+  $$('.math-complex-mode').forEach(function(btn){
+    var on=btn.getAttribute('data-mode')===info.mode;
+    btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
+function complexCsvLines(){
+  var info=complexInfo(P.complex), resSym=complexResName(info);
+  var lines=[
+    ['项目','数值'],
+    ['模块','复数与复平面'],
+    ['运算',info.mode==='mul'?'乘法 z·w':'除法 z÷w'],
+    ['z',fmtZ(info.a,info.b,4)],
+    ['Re z',N.fmt(info.a,2)],
+    ['Im z',N.fmt(info.b,2)],
+    ['|z|',N.fmt(info.mz,4)],
+    ['arg z',info.az===null?'无定义':N.fmt(info.az,2)+'°'],
+    ['w',fmtZ(info.c,info.d,4)],
+    ['|w|',N.fmt(info.mw,4)],
+    ['arg w',info.aw===null?'无定义':N.fmt(info.aw,2)+'°'],
+    ['共轭 z̄',fmtZ(info.conjRe,info.conjIm,4)],
+    ['z·z̄',N.fmt(info.conjProd,4)],
+    [resSym,info.res?fmtZ(info.res.re,info.res.im,4):'无定义'],
+    ['|结果|',info.res?N.fmt(info.mr,4):'—'],
+    ['arg(结果)',info.ar===null?'—':N.fmt(info.ar,2)+'°'],
+    ['几何关系',info.mode==='mul'?'|z·w| = |z|·|w|，arg(z·w) = arg z + arg w（mod 360°）':'|z÷w| = |z|/|w|，arg(z÷w) = arg z − arg w（mod 360°）']
+  ];
+  return lines;
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -2271,6 +2564,8 @@ function drawModule(key){
   else if(key==='hypergeo') drawHypergeo();
   else if(key==='condprob') drawCondprob();
   else if(key==='bayes') drawBayes();
+  else if(key==='explog') drawExplog();
+  else if(key==='complex') drawComplex();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -2293,6 +2588,8 @@ function syncUI(key){
   if(key==='hypergeo'||!key) syncHypergeoUI();
   if(key==='condprob'||!key) syncCondprobUI();
   if(key==='bayes'||!key) syncBayesUI();
+  if(key==='explog'||!key) syncExplogUI();
+  if(key==='complex'||!key) syncComplexUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -2316,6 +2613,7 @@ function setParams(key,patch){
   if(key==='perm'&&(src.mode==='perm'||src.mode==='comb')) p.mode=src.mode;
   if(key==='condprob'&&(src.dir==='BA'||src.dir==='AB')) p.dir=src.dir;
   if(key==='bayes'&&(src.focus==='tp'||src.focus==='fp')) p.focus=src.focus;
+  if(key==='complex'&&(src.mode==='mul'||src.mode==='div')) p.mode=src.mode;
   Object.keys(src).forEach(function(k){
     if(k==='mode'||k==='dir'||k==='focus'||!(k in p)) return;
     var v=Number(src[k]); if(!isFinite(v)) return;
@@ -2392,6 +2690,11 @@ function setParams(key,patch){
       if(k==='prior') p.prior=clamp(Math.round(v*100)/100,0.01,0.6);
       if(k==='sens') p.sens=clamp(Math.round(v*100)/100,0.5,0.99);
       if(k==='fpr') p.fpr=clamp(Math.round(v*100)/100,0.01,0.5);
+    }else if(key==='explog'){
+      if(k==='a') p.a=clamp(Math.round(v*10)/10,0.2,3);
+      if(k==='x0') p.x0=clamp(Math.round(v*10)/10,-1.5,1.5);
+    }else if(key==='complex'){
+      if(k==='a'||k==='b'||k==='c'||k==='d') p[k]=clamp(Math.round(v*2)/2,-4,4);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
@@ -2425,6 +2728,13 @@ function setParams(key,patch){
   if(key==='bayes'){
     p.prior=clamp(Math.round(p.prior*100)/100,0.01,0.6); p.sens=clamp(Math.round(p.sens*100)/100,0.5,0.99); p.fpr=clamp(Math.round(p.fpr*100)/100,0.01,0.5);
     if(p.focus!=='tp'&&p.focus!=='fp') p.focus='tp';
+  }
+  if(key==='explog'){
+    p.a=clamp(Math.round(p.a*10)/10,0.2,3); p.x0=clamp(Math.round(p.x0*10)/10,-1.5,1.5);
+  }
+  if(key==='complex'){
+    ['a','b','c','d'].forEach(function(k){ p[k]=clamp(Math.round(p[k]*2)/2,-4,4); });
+    if(p.mode!=='mul'&&p.mode!=='div') p.mode='mul';
   }
   syncUI(key);
   drawModule(key);
@@ -2492,6 +2802,15 @@ function stopAnim(){
     P.bayes.prior=clamp(Math.round(P.bayes.prior*100)/100,0.01,0.6);
     syncBayesUI(); drawBayes();
   }
+  if(prev&&prev.key==='explog'){
+    P.explog.a=clamp(Math.round(P.explog.a*10)/10,0.2,3);
+    P.explog.x0=clamp(Math.round(P.explog.x0*10)/10,-1.5,1.5);
+    syncExplogUI(); drawExplog();
+  }
+  if(prev&&prev.key==='complex'){
+    ['a','b','c','d'].forEach(function(k){ P.complex[k]=clamp(Math.round(P.complex[k]*2)/2,-4,4); });
+    syncComplexUI(); drawComplex();
+  }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
 function startAnim(key,target,dur){
@@ -2537,6 +2856,8 @@ function startAnim(key,target,dur){
         P.condprob.pAB=clamp(Math.round(P.condprob.pAB*20)/20,bclo,bchi);
       }
       if(key==='bayes'){ P.bayes.prior=clamp(Math.round(P.bayes.prior*100)/100,0.01,0.6); }
+      if(key==='explog'){ P.explog.a=clamp(Math.round(P.explog.a*10)/10,0.2,3); P.explog.x0=clamp(Math.round(P.explog.x0*10)/10,-1.5,1.5); }
+      if(key==='complex'){ ['a','b','c','d'].forEach(function(k){ P.complex[k]=clamp(Math.round(P.complex[k]*2)/2,-4,4); }); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -2596,8 +2917,33 @@ function demo(key){
     startAnim('condprob',{pAB:targetAB},3200);
   }else if(key==='bayes'){
     startAnim('bayes',{prior:P.bayes.prior<=0.25?0.5:0.1},3400);
+  }else if(key==='explog'){
+    startAnim('explog',{a:P.explog.a>=1?0.5:2.0},3600);
+  }else if(key==='complex'){
+    startAnimComplex();
   }
   return true;
+}
+function startAnimComplex(){
+  stopAnim();
+  var cur=P.complex, radius=Math.sqrt(cur.a*cur.a+cur.b*cur.b)||3, a0=(cur.a===0&&cur.b===0)?0:Math.atan2(cur.b,cur.a);
+  state.anim={key:'complex',from:JSON.parse(JSON.stringify(cur)),to:{},start:0,dur:4200,raf:0,radius:radius,a0:a0};
+  var btn=$('mathComplexDemo');
+  if(btn){ btn.classList.add('on'); btn.setAttribute('aria-pressed','true'); btn.textContent='演示中…'; }
+  function frame(ts){
+    var a=state.anim; if(!a||a.key!=='complex') return;
+    if(!a.start) a.start=ts;
+    var t=clamp((ts-a.start)/a.dur,0,1), e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    var ang=a.a0+e*Math.PI*2;
+    P.complex.a=a.radius*Math.cos(ang); P.complex.b=a.radius*Math.sin(ang);
+    syncUI('complex'); drawModule('complex');
+    if(t<1){ a.raf=requestAnimationFrame(frame); }
+    else{
+      P.complex.a=clamp(Math.round(P.complex.a*2)/2,-4,4); P.complex.b=clamp(Math.round(P.complex.b*2)/2,-4,4);
+      syncUI('complex'); drawModule('complex'); stopAnim();
+    }
+  }
+  state.anim.raf=requestAnimationFrame(frame);
 }
 function startAnimVector(radius,a0){
   stopAnim();
@@ -2694,6 +3040,12 @@ function csvCurrent(){
   }else if(k==='condprob'){
     name='数学演示-条件概率与事件独立性.csv';
     lines=condprobCsvLines();
+  }else if(k==='explog'){
+    name='数学演示-指数函数与对数函数.csv';
+    lines=explogCsvLines();
+  }else if(k==='complex'){
+    name='数学演示-复数与复平面.csv';
+    lines=complexCsvLines();
   }else{
     name='数学演示-全概率公式与贝叶斯公式.csv';
     lines=bayesCsvLines();
@@ -2780,6 +3132,18 @@ function summaryCurrent(){
     var by=bayesInfo(P.bayes);
     return '先验 P(A) = '+N.fmt(by.prior*100,2)+'%，P(B|A) = '+N.fmt(by.sens,2)+'，P(B|Aᶜ) = '+N.fmt(by.fpr,2)+'；全概率 P(B) = '+N.fmt(by.pB*100,2)+'%；后验 P(A|B) = '+N.fmt(by.post*100,2)+'%，P(Aᶜ|B) = '+N.fmt(by.postNeg*100,2)+'%；LR⁺ = '+N.fmt(by.lr,2)+'；每 100 人约 '+by.tpN+' 真阳性、'+by.fpN+' 假阳性、'+by.fnN+' 假阴性、'+by.tnN+' 真阴性';
   }
+  if(k==='explog'){
+    var el=expLogInfo(P.explog);
+    if(el.degenerate) return 'a = 1：y = 1ˣ = 1 为常函数，log_a x 无定义；反函数关系要求底数 a > 0 且 a ≠ 1；x₀ = '+N.fmt(el.x0,2);
+    return 'y = aˣ 与 y = log_a x（a = '+N.fmt(el.a,1)+'，'+(el.mode==='inc'?'a > 1 增函数':'0 < a < 1 减函数')+'）；过定点 (0, 1) 与 (1, 0)，图像关于 y = x 对称；x₀ = '+N.fmt(el.x0,2)+'：a^x₀ = '+N.fmt(el.y0,4)+'，'+(el.lx===null?'log_a x₀ 无定义（x₀ ≤ 0）':'log_a x₀ = '+N.fmt(el.lx,4))+'，对称点 P′('+N.fmt(el.y0,4)+', '+N.fmt(el.x0,2)+')；log_a(a^x₀) = x₀';
+  }
+  if(k==='complex'){
+    var cx=complexInfo(P.complex), rs=complexResName(cx);
+    var head='z = '+fmtZ(cx.a,cx.b,2)+'，w = '+fmtZ(cx.c,cx.d,2)+'；|z| = '+N.fmt(cx.mz,4)+'，'+(cx.az===null?'arg z 无定义':'arg z = '+N.fmt(cx.az,2)+'°')+'；|w| = '+N.fmt(cx.mw,4)+'，'+(cx.aw===null?'arg w 无定义':'arg w = '+N.fmt(cx.aw,2)+'°')+'；z̄ = '+fmtZ(cx.conjRe,cx.conjIm,2)+'，z·z̄ = '+N.fmt(cx.conjProd,4)+'；';
+    if(!cx.res) return head+'w = 0，z÷w 无定义。';
+    var rel=cx.mode==='mul'?'|z·w| = |z|·|w|，arg(z·w) = arg z + arg w（mod 360°）':'|z÷w| = |z|/|w|，arg(z÷w) = arg z − arg w（mod 360°）';
+    return head+rs+' = '+fmtZ(cx.res.re,cx.res.im,2)+'；|'+rs+'| = '+N.fmt(cx.mr,4)+'，'+(cx.ar===null?'辐角无定义':'arg('+rs+') = '+N.fmt(cx.ar,2)+'°')+'；'+rel;
+  }
   var hp=hyperInfo(P.hyper);
   return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
 }
@@ -2864,6 +3228,12 @@ function bindModuleEvents(){
   bindRange('bayesPrior',function(v){ setParams('bayes',{prior:v}); setMsg(''); });
   bindRange('bayesSens',function(v){ setParams('bayes',{sens:v}); setMsg(''); });
   bindRange('bayesFpr',function(v){ setParams('bayes',{fpr:v}); setMsg(''); });
+  bindRange('explogA',function(v){ setParams('explog',{a:v}); setMsg(''); });
+  bindRange('explogX',function(v){ setParams('explog',{x0:v}); setMsg(''); });
+  bindRange('complexA',function(v){ setParams('complex',{a:v}); setMsg(''); });
+  bindRange('complexB',function(v){ setParams('complex',{b:v}); setMsg(''); });
+  bindRange('complexC',function(v){ setParams('complex',{c:v}); setMsg(''); });
+  bindRange('complexD',function(v){ setParams('complex',{d:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -2885,6 +3255,9 @@ function bindModuleEvents(){
   $$('.math-preset-hypergeo').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('hypergeo',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-condprob').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('condprob',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-bayes').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('bayes',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-explog').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('explog',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-complex').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('complex',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-complex-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('complex',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-cond-dir').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('condprob',{dir:btn.dataset.dir}); setMsg(''); }); });
   $$('.math-bayes-focus').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('bayes',{focus:btn.dataset.focus}); setMsg(''); }); });
   $$('.math-perm-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('perm',{mode:btn.dataset.mode}); setMsg(''); }); });
@@ -3206,6 +3579,48 @@ function bindModuleEvents(){
       if(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y-4&&y<=b.y+b.h+4){ setParams('bayes',{focus:x<b.split?'tp':'fp'}); setMsg(''); }
     });
   }
+  var elcv=$('mathExplogCanvas');
+  if(elcv){
+    var eldrag=false;
+    function setExplogPointer(ev){
+      var g=state.explogGeom; if(!g) return;
+      var r=elcv.getBoundingClientRect(), x=ev.clientX-r.left;
+      var wx=(x-g.w/2)/g.s;
+      setParams('explog',{x0:clamp(wx,-1.5,1.5)}); setMsg('');
+    }
+    elcv.addEventListener('pointerdown',function(ev){ eldrag=true; try{elcv.setPointerCapture(ev.pointerId);}catch(e){} setExplogPointer(ev); });
+    elcv.addEventListener('pointermove',function(ev){ if(eldrag) setExplogPointer(ev); });
+    elcv.addEventListener('pointerup',function(){ eldrag=false; });
+    elcv.addEventListener('pointercancel',function(){ eldrag=false; });
+  }
+  var cpcv2=$('mathComplexCanvas');
+  if(cpcv2){
+    var cxdrag='';
+    function complexPointer(ev){
+      var g=state.complexGeom; if(!g) return null;
+      var r=cpcv2.getBoundingClientRect();
+      return {x:ev.clientX-r.left,y:ev.clientY-r.top,g:g};
+    }
+    function moveComplex(ev){
+      var p=complexPointer(ev); if(!p||!cxdrag) return;
+      var wx=(p.x-p.g.w/2)/p.g.map.s, wy=(p.g.h/2-p.y)/p.g.map.s;
+      if(cxdrag==='z') setParams('complex',{a:clamp(wx,-4,4),b:clamp(wy,-4,4)});
+      else setParams('complex',{c:clamp(wx,-4,4),d:clamp(wy,-4,4)});
+      setMsg('');
+    }
+    cpcv2.addEventListener('pointerdown',function(ev){
+      var p=complexPointer(ev); if(!p) return;
+      var dz=Math.sqrt((p.x-p.g.z.x)*(p.x-p.g.z.x)+(p.y-p.g.z.y)*(p.y-p.g.z.y));
+      var dw=Math.sqrt((p.x-p.g.wpt.x)*(p.x-p.g.wpt.x)+(p.y-p.g.wpt.y)*(p.y-p.g.wpt.y));
+      if(dz>=22&&dw>=22) return;
+      cxdrag=(dz<=dw)?'z':'w';
+      try{cpcv2.setPointerCapture(ev.pointerId);}catch(e){}
+      moveComplex(ev);
+    });
+    cpcv2.addEventListener('pointermove',function(ev){ if(cxdrag) moveComplex(ev); });
+    cpcv2.addEventListener('pointerup',function(){ cxdrag=''; });
+    cpcv2.addEventListener('pointercancel',function(){ cxdrag=''; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -3219,7 +3634,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.8.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.9.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();
