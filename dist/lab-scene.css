@@ -98,10 +98,10 @@ html[data-base="soviet"] .hot .hot-tip{border-width:2px;box-shadow:none}
 .coach-dock{
   position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:55;
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;
+  width:max-content;max-width:calc(100vw - 24px);
   padding:8px 12px;border-radius:16px;border:1px solid rgba(63,182,168,.28);
   background:rgba(13,19,27,.94);backdrop-filter:blur(14px);
   box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03) inset;
-  max-width:calc(100vw - 24px);
 }
 .coach-dock .cd-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(63,182,168,.15);flex:none}
 .coach-dock .cd-name{font-size:12px;color:#9fb0c4;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
