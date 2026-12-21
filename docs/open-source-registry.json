@@ -1232,7 +1232,7 @@
         "双向直接操纵与参数可视化",
         "题图与连续模拟叠加对照"
       ],
-      "landing": "phy-problem.js：题图仅作半透明参考底图（15%–75% 透明度）；不引入浏览器端分割模型，读图由对话侧输出协议 JSON；同屏主场景 + FBD + 连续物理积分",
+      "landing": "phy-problem.js：题图在右侧缩略预览，默认不叠底；点按后按 10%–60% 浓度叠加冷色参考线稿；不引入浏览器端分割模型，读图由对话侧输出协议 JSON；同屏主场景 + FBD + 连续物理积分",
       "status": "已观察并落地（v2.22.0）"
     },
     {
@@ -1249,8 +1249,8 @@
         "倾角 / 摩擦系数滑块即时联动",
         "合外力与分力显示"
       ],
-      "landing": "phy-problem.js：斜面 / 水平面 / 滑轮 / 抛体四类模型；FBD 箭头手柄拖动改 F；滑块、自然语言口令与直接操纵共用一套物理状态",
-      "status": "已观察并落地（v2.22.0）"
+      "landing": "phy-problem.js：斜面 / 水平面 / 传送带 / 滑轮 / 抛体五类模型；FBD 箭头手柄拖动改 F；滑块、自然语言口令与直接操纵共用一套物理状态",
+      "status": "已观察并落地（v2.22.0–v2.23.0）"
     },
     {
       "source": "PhET Forces and Motion: Basics",
@@ -1265,8 +1265,8 @@
         "静摩擦与滑动状态切换",
         "力的平衡 / 非平衡判定"
       ],
-      "landing": "phy-problem.js 水平面模型：静摩擦先判 |D| ≤ μs N；f 用黄色、F 用朱红、N 用天蓝、G 用橙色（Okabe-Ito）",
-      "status": "已观察并落地（v2.22.0）"
+      "landing": "phy-problem.js 水平面模型：静摩擦先判 |D| ≤ μs N；传送带模型：摩擦方向由相对速度 v_rel = v − v带 判定，共速后 f = 0 随带匀速；f 用黄色、F 用朱红、N 用天蓝、G 用橙色（Okabe-Ito）",
+      "status": "已观察并落地（v2.22.0–v2.23.0）"
     },
     {
       "source": "OpenStax College Physics 2e · 5.1 Friction",
@@ -1379,6 +1379,18 @@
       "category": "reverse-engineering-note",
       "localEvidence": "实验室开源包/docs/专注演示剧场与轻量热区-v2.20.0.md",
       "reuse": "PhET / tldraw / Figma / Miro 公开 HCI 行为观察；v2.20.0 落地专注演示剧场、多板块便签墙、轻量热区与 Esc 分层关闭"
+    },
+    {
+      "source": "题图转模拟-v2.22.0.md",
+      "category": "design-note",
+      "localEvidence": "实验室开源包/docs/题图转模拟-v2.22.0.md",
+      "reuse": "Augmented Physics、PhET Ramp / Forces and Motion: Basics、OpenStax College Physics 2e §5.1、Physlet Physics 3E；v2.22.0 题图预览 + 可选冷色参考线稿、四类力学模型、协议 JSON、口令与教练接入"
+    },
+    {
+      "source": "传送带模型-v2.23.0.md",
+      "category": "design-note",
+      "localEvidence": "实验室开源包/docs/传送带模型-v2.23.0.md",
+      "reuse": "沿用 PhET Forces and Motion: Basics 与 OpenStax College Physics 2e §5.1 口径；v2.23.0 传送带相对滑动与共速、题干解析、口令与拖动、FBD 标签避让、移动端便签默认收起"
     }
   ]
 }

@@ -155,13 +155,20 @@
 
 | 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| Augmented Physics（Gunturu 等，UIST 2024，`https://arxiv.org/abs/2405.18614`） | 公开论文摘要与公开页面核对 | 论文预印本；只阅读摘要与公开描述，不复制代码、图表或正文 | 静态题图作画布底图；对象提取与运动路径；双向直接操纵；参数可视化；题图与模拟叠加 | `phy-problem.js`：题图仅作半透明参考底图（15%–75% 透明度）；不引入浏览器端分割模型，读图由对话侧输出 `lab-problem-spec/v1` JSON；同屏主场景 + FBD + 连续积分 | 已观察并落地（v2.22.0） |
-| PhET Ramp: Forces and Motion（`https://phet.colorado.edu/en/simulations/ramp-forces-and-motion`） | 公开仿真页面行为观察 | PhET 公开仿真；仅行为与信息架构参考 | 同屏受力箭头与运动；直接拖动施力；倾角与摩擦即时联动；合外力显示 | 斜面 / 水平面 / 滑轮 / 抛体四类模型；F 箭头拖动改 F；滑块、自然语言口令与直接操纵共用同一状态 | 已观察并落地（v2.22.0） |
-| PhET Forces and Motion: Basics（`https://phet.colorado.edu/en/simulations/forces-and-motion-basics`） | 公开仿真页面行为观察 | PhET 公开仿真；仅行为参考 | 水平面施力与摩擦方向对照；静摩擦 / 滑动切换；平衡判定 | 水平面模型：先判 `|D| ≤ μs N`；Okabe-Ito 颜色（G 橙 / N 天蓝 / f 黄 / F 朱红） | 已观察并落地（v2.22.0） |
+| Augmented Physics（Gunturu 等，UIST 2024，`https://arxiv.org/abs/2405.18614`） | 公开论文摘要与公开页面核对 | 论文预印本；只阅读摘要与公开描述，不复制代码、图表或正文 | 静态题图作画布底图；对象提取与运动路径；双向直接操纵；参数可视化；题图与模拟叠加 | `phy-problem.js`：题图在右侧缩略预览，默认不叠底；点按后按 10%–60% 浓度叠加冷色参考线稿；不引入浏览器端分割模型，读图由对话侧输出 `lab-problem-spec/v1` JSON；同屏主场景 + FBD + 连续积分 | 已观察并落地（v2.22.0） |
+| PhET Ramp: Forces and Motion（`https://phet.colorado.edu/en/simulations/ramp-forces-and-motion`） | 公开仿真页面行为观察 | PhET 公开仿真；仅行为与信息架构参考 | 同屏受力箭头与运动；直接拖动施力；倾角与摩擦即时联动；合外力显示 | 斜面 / 水平面 / 传送带 / 滑轮 / 抛体五类模型；F 箭头拖动改 F；滑块、自然语言口令与直接操纵共用同一状态 | 已观察并落地（v2.22.0–v2.23.0） |
+| PhET Forces and Motion: Basics（`https://phet.colorado.edu/en/simulations/forces-and-motion-basics`） | 公开仿真页面行为观察 | PhET 公开仿真；仅行为参考 | 水平面施力与摩擦方向对照；静摩擦 / 滑动切换；平衡判定 | 水平面模型：先判 `|D| ≤ μs N`；传送带模型：摩擦方向由相对速度 v_rel = v − v带 判定，共速后 f = 0；Okabe-Ito 颜色（G 橙 / N 天蓝 / f 黄 / F 朱红） | 已观察并落地（v2.22.0–v2.23.0） |
 | OpenStax College Physics 2e · 5.1 Friction（`https://openstax.org/books/college-physics-2e/pages/5-1-friction`） | 公开教材页面核对 | CC BY 4.0；只引用概念、公式与链接 | 静摩擦上限 `f_s ≤ μs N`、动摩擦 `f_k = μk N` 分阶段；正交分解；理想化边界 | `analyze()` 斜面沿面 / 垂面分解、静摩擦平衡判定、方程与模型边界 | 已观察并落地（v2.22.0） |
 | Physlet Physics 3E（ComPADRE，`https://www.compadre.org/Physlets/`） | 公开页面核对 | 免费教学资源；只借鉴资源组织与一页一概念 | 一页一概念、参数化交互画布、Illustration / Exploration / Problem 三类资源 | 物理演示页第 5 个子页签 `#problem`；信息卡与教练 5 步流程 | 已观察并落地（v2.22.0） |
 
-> 复用边界：本轮只阅读公开网页与论文摘要，不下载、不复制第三方代码、图片、字体或音频；`phy-problem.js` / `phy-problem.css` 为原创实现。详见 `docs/题图转模拟-v2.22.0.md`。
+> 复用边界：本轮只阅读公开网页与论文摘要，不下载、不复制第三方代码、图片、字体或音频；`phy-problem.js` / `phy-problem.css` 为原创实现。详见 `docs/题图转模拟-v2.22.0.md` 与 `docs/传送带模型-v2.23.0.md`。
+
+### 2.13 传送带模型参考（v2.23.0）
+
+| 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| 2.12 已登记 PhET Forces and Motion: Basics / Ramp: Forces and Motion | 公开仿真行为观察 | 仅行为参考 | 摩擦力方向随相对运动变化；共速后摩擦消失；同屏受力箭头与运动 | `analyzeConveyor / stepConveyor / drawConveyorScene`：v_rel = v − v带 判摩擦方向，a = ±μg，共速后 f = 0 随带匀速，左右端离带；共速时间 / 位置 / 相对位移读数 | 已观察并落地（v2.23.0） |
+| 2.12 已登记 OpenStax College Physics 2e §5.1 Friction | 公开教材页面核对 | CC BY 4.0；只引用概念与公式 | 动摩擦 `f_k = μk N`；滑动摩擦方向与相对运动相反；理想化边界 | 传送带滑动阶段 f = μmg、N = mg；模型边界注明质点、带面水平、带速恒定、离带即结束 | 已观察并落地（v2.23.0） |
 
 ## 3. 已写逆向拆解文档
 
@@ -179,7 +186,8 @@
 | `逆向拆解-专业科研软件行为推断与二维电子式-20261219.md` | VESTA / ChemDraw / PyMOL / VMD / OVITO 公开资料观察与 clean-room 行为推断；v1.6.0 二维电子式/结构式双样式、NaCl 离子式与讲堂扩展；v1.7.0 续：NaCl 晶胞框、八面体配位、配位数/均摊法点击读数与验证；v1.8.0 续：金刚石型晶胞、正四面体配位、C 原子均摊点击读数与验证；候选离子式高亮/官能团高亮 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
 | `逆向拆解-细胞显微视野与多学科开源参考-20261220.md` | cell-architecture-studio（MIT）结构拆解；Open-Microcosm、microscope、sem-simulator、Microalgae-3D-Atlas、simcirjs、jsxgraph、periodum、Future-Style-Periodic-Table、molviewer、ChemfilesViewer.jl、PyChem-Pro、bn-lab-simulations、crashcat、Mathemagical.js、QuickPlotJS 多学科候选；ImageJ/Fiji、CellProfiler、SerialEM、DigitalMicrograph 等公开行为推断；v2.2.0 细胞显微视野落地映射 | 收件箱 `实验室开源包/docs/`；`E:\Projects\rea\references\`；开源仓库 `docs/` 同步 |
 | `专注演示剧场与轻量热区-v2.20.0.md` | PhET（画布干净、常驻控件小、提示按需展开）、tldraw（小注释锚点、悬停 / 点选才显示详情）、Figma / Miro（演示 / 专注模式隐藏 chrome 但保留可呼出检查器）公开行为观察；v2.20.0 落地 14 实验专注剧场、9 板块 1–6 张便签墙、30px 热区 + 7px 静默小点 + 18px 悬停 i；未复制任何第三方代码 / 图标 / 截图 | 收件箱 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
-| `题图转模拟-v2.22.0.md` | Augmented Physics（arXiv:2405.18614）、PhET Ramp / Forces and Motion: Basics、OpenStax College Physics 2e §5.1、Physlet Physics 3E；v2.22.0 协议 `lab-problem-spec/v1`、四类力学模型、题图底图、拖动 F、自然语言口令、教练与信息抽屉接入 | 收件箱 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
+| `题图转模拟-v2.22.0.md` | Augmented Physics（arXiv:2405.18614）、PhET Ramp / Forces and Motion: Basics、OpenStax College Physics 2e §5.1、Physlet Physics 3E；v2.22.0 协议 `lab-problem-spec/v1`、四类力学模型、题图预览与可选参考线稿、拖动 F、自然语言口令、教练与信息抽屉接入 |
+| `传送带模型-v2.23.0.md` | 沿用题图转模拟参考来源（PhET Forces and Motion: Basics、OpenStax College Physics 2e §5.1）；v2.23.0 传送带相对滑动与共速、题干解析、口令与拖动、FBD 标签避让、移动端便签默认收起 | 收件箱 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 
 ## 4. 后续候选库与软件（未全部留存源码）
 

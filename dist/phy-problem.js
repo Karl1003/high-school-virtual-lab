@@ -42,6 +42,20 @@ var SCENARIOS={
     ],
     accent:O.sky
   },
+  conveyor:{
+    name:'传送带',en:'CONVEYOR BELT',title:'传送带 · 相对滑动与共速',
+    defaults:{m:1,vb:4,v0:0,mu:0.3,x0:0,L:8,g:9.8},
+    params:[
+      {key:'m',label:'物块质量 m',min:0.2,max:10,step:0.1,unit:'kg',dec:1},
+      {key:'vb',label:'传送带速度 v带（向右为正）',min:-10,max:10,step:0.5,unit:'m·s⁻¹',dec:1},
+      {key:'v0',label:'物块初速度 v₀（向右为正）',min:-10,max:10,step:0.5,unit:'m·s⁻¹',dec:1},
+      {key:'mu',label:'动摩擦因数 μ',min:0,max:1,step:0.01,unit:'',dec:2},
+      {key:'x0',label:'初始位置 x₀（距左端）',min:0,max:12,step:0.5,unit:'m',dec:1},
+      {key:'L',label:'传送带长度 L',min:2,max:12,step:0.5,unit:'m',dec:1},
+      {key:'g',label:'重力加速度 g',min:8,max:12,step:0.2,unit:'m·s⁻²',dec:1}
+    ],
+    accent:O.sky
+  },
   pulley:{
     name:'滑轮',en:'CONNECTED BODIES',title:'滑轮连接体 · 隔离分析',
     defaults:{m1:2,m2:2,angle:30,muS:0.3,muK:0.25,v0:0,L:6,g:9.8},
@@ -85,6 +99,13 @@ var NOTES={
     traps:['把支持力固定写成 mg，忽略拉力竖直分量','静止时认为摩擦力等于 μs N，实际由平衡决定','速度为零不等于合力为零，要判断滑动趋势','拉力斜向上且竖直分量达到 mg 时压力为零，本模型不模拟离地'],
     steps:['隔离物块，画重力、支持力、摩擦力、拉力','建立水平与竖直坐标轴，分解拉力','竖直方向求 N，水平方向判断静摩擦或滑动摩擦','列牛顿第二定律或平衡方程，求出 a 与 f'],
     assumption:'质点模型，水平面固定；不计空气阻力与转动；拉力 F 向右为正，α 为与水平方向夹角，负 F 表示向左拉；g 按题设可调。'
+  },
+  conveyor:{
+    essence:'水平传送带始终保持速度 v带，物块放在带面上后，两者速度不同就发生相对滑动：滑动摩擦力 f = μmg 沿带面方向，方向由物块相对传送带的速度 v_rel = v − v带 决定——v_rel < 0 时摩擦力向右使物块加速，v_rel > 0 时摩擦力向左使物块减速。当 v = v带（共速）后相对滑动消失，水平方向无需摩擦力，f = 0、a = 0，物块随带匀速直到离开带面。',
+    points:['相对速度：v_rel = v − v带，摩擦力方向与 v_rel 相反','滑动阶段：竖直平衡 N = mg，f = μmg，a = ±μg（与质量无关）','共速时间 t共 = |v₀ − v带|/(μg)','共速前相对滑动位移 Δs相对 = (v₀ − v带)²/(2μg)','共速后 f = 0、a = 0，随带匀速；能否在带内共速取决于初始位置与 L','物块滑出带端前位移 x(t) = x₀ + v₀t + ½at²（匀变速段）'],
+    traps:['错把物块速度当成传送带速度去算摩擦力','共速后仍继续加滑动摩擦力 f = μmg，或认为物块会继续加速','v_rel 方向判断错：物块比带慢（v_rel<0）时摩擦力向右','共速时间算对但忘记检查共速位置是否还在带内','传送带速度反向时，摩擦力方向与物块运动方向不一定相反'],
+    steps:['明确传送带速度 v带 与物块初速度 v₀ 的正方向，求相对速度 v_rel = v₀ − v带','竖直方向求支持力 N = mg，判断是否滑动并写 f = μN、方向与 v_rel 相反','沿带面列牛顿第二定律求 a = ±μg，计算共速时间 t共 与共速位置','判断共速是否发生在带内；共速后按 f = 0、a = 0 匀速处理直到离带','用连续动画核对速度、位置、摩擦力与相对滑动历史'],
+    assumption:'质点模型；水平传送带足够长但带长 L 有限，物块从带端离开时运动结束；带面水平，不计空气阻力、横向偏移与轮轴摩擦；物块与带间动摩擦因数恒定，最大静摩擦按 μmg 处理，共速后无相对滑动即 f = 0；g 按题设可调。'
   },
   pulley:{
     essence:'轻绳跨过光滑定滑轮连接斜面物块 A 与悬挂物块 B。绳不可伸长使两物块加速度大小相等；隔离 A、B 分别受力，沿绳方向列牛顿第二定律，联立消去绳张力 T。A 受斜面支持力与摩擦力，B 只受重力与绳张力。',
@@ -131,6 +152,7 @@ function normalizeParams(key,src){
     v=Math.round(v/d.step)*d.step;
     out[d.key]=rnd(clamp(v,d.min,d.max),4);
   });
+  if(key==='conveyor' && out.x0>out.L) out.x0=out.L;
   return out;
 }
 function fmtParam(d,v){
@@ -191,8 +213,84 @@ function analyze(scenario,rawParams,state){
   var g=p.g, s=state||{};
   if(key==='incline') return analyzeIncline(p,g,s);
   if(key==='horizontal') return analyzeHorizontal(p,g,s);
+  if(key==='conveyor') return analyzeConveyor(p,g,s);
   if(key==='pulley') return analyzePulley(p,g,s);
   return analyzeProjectile(p,g,s);
+}
+function analyzeConveyor(p,g,s){
+  var W=p.m*g, N=W, fMax=p.mu*N;
+  var v=s.v!=null?s.v:p.v0, pos=s.pos!=null?s.pos:p.x0, t=s.t||0;
+  var ended=!!s.ended, reason=s.reason||'';
+  var vb=p.vb, rel=v-vb, a=0, fMag=0, fDir=0, dirText='无摩擦力（与带共速）';
+  var stateType='co-moving', regime='', regimeEn='co-moving';
+  if(ended){
+    stateType='ended'; fMag=0; a=0; regime='已离开传送带 · '+reason; regimeEn='left belt'; dirText=reason;
+  }else if(p.mu<=1e-9){
+    stateType='frictionless'; fMag=0; a=0;
+    if(Math.abs(rel)>1e-4){ regime='光滑带面 · f = 0 · 物块保持速度不变（v_rel = '+fmtSigned(rel,2)+' m·s⁻¹）'; regimeEn='frictionless'; dirText='无摩擦'; }
+    else { v=vb; rel=0; stateType='co-moving'; regime='与传送带共速 · 光滑带面 · f = 0'; regimeEn='co-moving'; }
+  }else if(Math.abs(rel)>1e-4){
+    stateType='slipping'; fMag=fMax; fDir=rel<0?0:180;
+    a=rel<0?p.mu*g:-p.mu*g;
+    var accelWord=Math.abs(v)<1e-4?('由静止开始'+(a>0?'向右':'向左')+'加速'):(a*v>0?((a>0?'向右':'向左')+'加速'):((v>0?'向右':'向左')+'减速'));
+    regime=(rel<0?'物块相对传送带向后滑 · 摩擦力向右 · ':'物块相对传送带向前滑 · 摩擦力向左 · ')+accelWord;
+    regimeEn=a*v>=0&&Math.abs(v)>1e-4||Math.abs(v)<1e-4?'accelerating':'decelerating';
+    dirText=rel<0?'水平向右（传送带带动物块）':'水平向左（传送带阻碍物块）';
+  }else{
+    v=vb; rel=0; stateType='co-moving'; fMag=0; a=0; fDir=vb>=0?0:180;
+    dirText='无摩擦力（相对静止，随带运动）';
+    regime='与传送带共速 · 无相对滑动 · f = 0，随带'+(Math.abs(vb)<1e-4?'静止':'匀速'+(vb>0?'向右':'向左'));
+    regimeEn='co-moving';
+  }
+  var forces=[
+    makeForce('G','重力','Gravity',W,-90,'竖直向下',FC.G),
+    makeForce('N','支持力','Normal force',N,90,'竖直向上',FC.N),
+    makeForce('f','摩擦力','Friction',fMag,fDir,dirText,FC.f)
+  ];
+  var res=makeResultant(p.m*a,0);
+  var aText=fmtSigned(a,2);
+  var eqs=[];
+  eqs.push('相对速度：v_rel = v − v带 = ('+fmtSigned(v,2)+') − ('+fmtSigned(vb,2)+') = '+fmtSigned(rel,2)+' m·s⁻¹');
+  eqs.push('竖直平衡：N = mg = '+fmt(W,2)+' N（物块不离开带面）');
+  if(p.mu<=1e-9){
+    eqs.push('光滑带面：μ = 0 ⇒ f = 0，a = 0，物块保持初速度 v₀ 运动');
+  }else if(stateType==='slipping'){
+    eqs.push('滑动摩擦：f = μN = μmg = '+fmt(fMax,2)+' N（方向'+(rel<0?'向右':'向左')+'，与 v_rel 相反）');
+    eqs.push('沿带面牛顿第二定律：a = F合 / m = '+(rel<0?'+':'−')+'f / m = '+(rel<0?'+':'−')+'μg = '+aText+' m·s⁻²（向右为正）');
+  }else if(stateType==='co-moving'){
+    eqs.push('共速阶段：v_rel = 0 ⇒ 水平方向无需摩擦力，f = 0，a = 0，物块随传送带'+(Math.abs(vb)<1e-4?'静止':'匀速'+(vb>0?'向右':'向左')));
+  }else{
+    eqs.push('物块已离开带面：'+reason+'；带面内摩擦力与加速度均为 0');
+  }
+  var tSync=null, xSync=null, slipRel=null, syncInBelt=false;
+  if(p.mu>1e-9){
+    var rel0=p.v0-p.vb;
+    tSync=Math.abs(rel0)/(p.mu*g);
+    if(tSync>1e-9){
+      var a0=rel0<0?p.mu*g:-p.mu*g;
+      xSync=p.x0+p.v0*tSync+0.5*a0*tSync*tSync;
+      slipRel=rel0*rel0/(2*p.mu*g);
+      syncInBelt=xSync>=-1e-6 && xSync<=p.L+1e-6;
+      eqs.push('由初始条件：t共 = |v₀ − v带|/(μg) = '+fmt(tSync,2)+' s；Δs相对 = (v₀ − v带)²/(2μg) = '+fmt(slipRel,2)+' m；x共 = '+fmt(xSync,2)+' m'+(syncInBelt?'（在带内共速）':'（共速点不在带内，物块先离带）'));
+    }else{
+      xSync=p.x0; slipRel=0; syncInBelt=true;
+      eqs.push('初始即共速：v_rel0 = 0 ⇒ 无相对滑动，f = 0，a = 0');
+    }
+  }
+  var metrics=[
+    {key:'a',label:'加速度 a（向右为正）',value:fmtSigned(a,2),unit:'m·s⁻²'},
+    {key:'v',label:'物块速度 v（向右为正）',value:fmtSigned(v,2),unit:'m·s⁻¹'},
+    {key:'x',label:'位置 x（距左端）',value:fmt(pos,2),unit:'m'},
+    {key:'t',label:'时间 t',value:fmt(t,2),unit:'s'},
+    {key:'f',label:'摩擦力 f',value:fmt(fMag,2),unit:'N'},
+    {key:'vrel',label:'相对速度 v − v带',value:fmtSigned(rel,2),unit:'m·s⁻¹'}
+  ];
+  return {
+    scenario:'conveyor',regime:regime,regimeEn:regimeEn,stateType:stateType,accel:a,
+    values:{a:a,v:v,pos:pos,t:t,N:N,f:fMag,vb:vb,vRel:rel,tSync:tSync,xSync:xSync,slipRel:slipRel,syncInBelt:syncInBelt,ended:ended,reason:reason},
+    forces:forces,bodies:[{id:'m',name:'物块',mass:p.m,forces:forces,resultant:res,accel:a}],resultant:res,equations:eqs,metrics:metrics,
+    summary:'物块'+regime+'；v = '+fmtSigned(v,2)+' m·s⁻¹（带速 v带 = '+fmtSigned(vb,2)+' m·s⁻¹），f = '+fmt(fMag,2)+' N，a = '+aText+' m·s⁻²'
+  };
 }
 function analyzeIncline(p,g,s){
   var th=p.angle*Math.PI/180, W=p.m*g, N=Math.max(0,W*Math.cos(th)), fsMax=p.muS*N;
@@ -452,16 +550,19 @@ function parseLocalText(raw){
   var norm=text.replace(/[\uFF10-\uFF19]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[\uFF21-\uFF3A\uFF41-\uFF5A]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[，]/g,',').replace(/[；]/g,';').replace(/[：]/g,':');
   var notes=[],warnings=[],key=null;
   var projRe=/(抛出|斜抛|平抛|抛体|发射|落地|射程|轨迹|斜向上|水平抛|自由落体)/;
+  var conveyorRe=/(传送带|皮带|传送皮带)/;
   var pulleyRe=/(滑轮|轻绳|细绳|不可伸长的绳|连接体|绳跨|绕过定滑轮|跨过定滑轮)/;
   var inclineRe=/(斜面|倾角|斜坡|坡面|沿斜面)/;
   var horizRe=/(水平面|水平地面|水平桌面|水平轨道|粗糙水平|光滑水平|水平拉力|水平推力|水平方向|向右拉|向左拉|水平方向成)/;
-  if(projRe.test(norm)) key='projectile';
+  if(conveyorRe.test(norm)) key='conveyor';
+  else if(projRe.test(norm)) key='projectile';
   else if(pulleyRe.test(norm)) key='pulley';
   else if(inclineRe.test(norm)) key='incline';
   else if(horizRe.test(norm)) key='horizontal';
   else if(/质量|拉力|推力|摩擦|物块|物体/.test(norm)) { key='horizontal'; notes.push('未识别到明确场景关键词，默认按「水平面」处理，可在上方模型页签核对。'); }
-  if(!key) return {ok:false,error:'未能从题干识别力学模型：请包含斜面 / 水平面 / 滑轮 / 抛出等关键词，或直接选择题图模型。'};
-  if(pulleyRe.test(norm) && /传送带|多斜面|弹簧|圆周|双滑轮|滑轮组|电梯|升降机/.test(norm)) warnings.push('题干包含本转换器未完整建模的结构（传送带/弹簧/圆周/多滑轮等），当前按最接近的连接体模型近似演示。');
+  if(!key) return {ok:false,error:'未能从题干识别力学模型：请包含斜面 / 水平面 / 传送带 / 滑轮 / 抛出等关键词，或直接选择题图模型。'};
+  if(pulleyRe.test(norm) && /多斜面|弹簧|圆周|双滑轮|滑轮组|电梯|升降机/.test(norm)) warnings.push('题干包含本转换器未完整建模的结构（弹簧/圆周/多滑轮等），当前按最接近的连接体模型近似演示。');
+  if(key==='conveyor' && /平抛|落地|地面|台阶|离带后/.test(norm)) warnings.push('题干包含物块离带后的抛体或落地阶段：本模型只演示带面上的相对滑动、共速与离带过程。');
   if(/空气阻力/.test(norm) && !/不计空气阻力|忽略空气阻力|不计阻力|忽略阻力/.test(norm) && key!=='projectile') warnings.push('题干提及空气阻力：本转换器仅在抛体模型中支持线性阻力，其余模型忽略空气阻力。');
   var p=clone(SCENARIOS[key].defaults);
   var setIf=function(k,v){ if(v!=null && isFinite(v)) p[k]=v; };
@@ -512,12 +613,37 @@ function parseLocalText(raw){
   var muG=norm.match(/(?:摩擦因数|摩擦系数|μ)\s*(?:为|是|=|:)?\s*([0-9]*\.?[0-9]+)/i);
   var muOnly=null;
   if(muG && !/静摩擦|动摩擦/.test(norm.slice(Math.max(0,muG.index-2),muG.index+2))) muOnly=parseFloat(muG[1]);
-  if(/光滑/.test(norm)){ setIf('muS',0); setIf('muK',0); }
-  if(muG && !muOnly && !muK && !muS){ muOnly=parseFloat(muG[1]); }
-  if(muOnly!=null){ setIf('muS',muOnly); setIf('muK',muOnly); if(muOnly>0) notes.push('题干只给出一个摩擦因数，已同时设为 μs = μk = '+fmt(muOnly,2)+'；如需区分请手动调节。'); }
-  if(muK){ setIf('muK',parseFloat(muK[1])); if(!muS && muOnly==null) setIf('muS',parseFloat(muK[1])); }
-  if(muS) setIf('muS',parseFloat(muS[1]));
-  if(/粗糙/.test(norm) && muOnly==null && !muK && !muS && !/光滑/.test(norm)) notes.push('题干仅写「粗糙」未给数值，沿用默认 μs = '+fmt(p.muS,2)+'、μk = '+fmt(p.muK,2)+'，请核对。');
+  if(key==='conveyor'){
+    var muC=null;
+    if(muK) muC=parseFloat(muK[1]);
+    else if(muG) muC=parseFloat(muG[1]);
+    else if(muS) muC=parseFloat(muS[1]);
+    if(muC==null && /光滑/.test(norm)) muC=0;
+    if(muC!=null) setIf('mu',muC);
+    if(/粗糙/.test(norm) && muC==null && !/光滑/.test(norm)) notes.push('题干仅写「粗糙」未给数值，沿用默认 μ = '+fmt(p.mu,2)+'，请核对。');
+    var vbM=norm.match(/(?:传送带|皮带|带速)\s*(?:向右|向左)?\s*(?:以|的|运行|传动|保持)?\s*(?:速度|速率|带速)?\s*(?:大小)?\s*(?:为|是|=|:|保持)?\s*(?:以)?\s*(?:v\s*=\s*)?([0-9]+(?:\.[0-9]+)?)\s*(?:米每秒|米\/秒|m·s⁻¹|m\\?\/s|ms-1)/);
+    if(vbM){
+      var vbVal=parseFloat(vbM[1]);
+      var vbCtx=norm.slice(Math.max(0,vbM.index-12),vbM.index+vbM[0].length+24);
+      if(/向左|左运动|左传动|逆时针/.test(vbCtx)) vbVal=-Math.abs(vbVal);
+      else if(/向右|右运动|右传动|顺时针/.test(vbCtx)) vbVal=Math.abs(vbVal);
+      setIf('vb',vbVal);
+    }
+    var lM=norm.match(/(?:总长度|长度|间距|两端相距|两端距离|长)\s*(?:为|是|=|:)?\s*(?:L\s*=?\s*)?([0-9]+(?:\.[0-9]+)?)\s*(?:m|米)(?![·\/a-zA-Z])/);
+    if(!lM) lM=norm.match(/(?:^|[^a-zA-Z])L\s*(?:=|为|是|:)\s*([0-9]+(?:\.[0-9]+)?)\s*(?:m|米)/);
+    if(lM) setIf('L',parseFloat(lM[1]));
+    var xR=norm.match(/(?:距左端|距离左端|离左端)\s*(?:为|是|=)?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:m|米)(?![·\/a-zA-Z])/);
+    if(xR) setIf('x0',parseFloat(xR[1]));
+    else if(/(?:轻(?:轻)?放(?:在|到|于)?|放在|置于|从)\s*右端|右端放/.test(norm)) setIf('x0',p.L);
+    else if(/(?:轻(?:轻)?放(?:在|到|于)?|放在|置于|从)\s*左端|左端放/.test(norm)) setIf('x0',0);
+  }else{
+    if(/光滑/.test(norm)){ setIf('muS',0); setIf('muK',0); }
+    if(muG && !muOnly && !muK && !muS){ muOnly=parseFloat(muG[1]); }
+    if(muOnly!=null){ setIf('muS',muOnly); setIf('muK',muOnly); if(muOnly>0) notes.push('题干只给出一个摩擦因数，已同时设为 μs = μk = '+fmt(muOnly,2)+'；如需区分请手动调节。'); }
+    if(muK){ setIf('muK',parseFloat(muK[1])); if(!muS && muOnly==null) setIf('muS',parseFloat(muK[1])); }
+    if(muS) setIf('muS',parseFloat(muS[1]));
+    if(/粗糙/.test(norm) && muOnly==null && !muK && !muS && !/光滑/.test(norm)) notes.push('题干仅写「粗糙」未给数值，沿用默认 μs = '+fmt(p.muS,2)+'、μk = '+fmt(p.muK,2)+'，请核对。');
+  }
   if(key==='incline'||key==='horizontal'){
     var fM=norm.match(/(?:拉力|推力|外力)\s*(?:大小)?\s*(?:为|是|=|:)?\s*([0-9]+(?:\.[0-9]+)?)\s*N/);
     if(!fM) fM=norm.match(/(?:^|[^a-zA-Z])F\s*(?:大小)?\s*(?:=|为|是|:)\s*([0-9]+(?:\.[0-9]+)?)\s*N/i);
@@ -532,6 +658,7 @@ function parseLocalText(raw){
     }
   }
   var vM=norm.match(/(?:初速度|初速|v0|v₀)\s*(?:大小)?\s*(?:为|是|=|:)?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:米每秒|米\/秒|m·s⁻¹|m\\?\/s|ms-1)/);
+  if(!vM) vM=norm.match(/(?:以|用)\s*([0-9]+(?:\.[0-9]+)?)\s*(?:米每秒|米\/秒|m·s⁻¹|m\\?\/s|ms-1)\s*(?:的)?\s*(?:初速度|初速)/);
   if(vM){
     var vv=parseFloat(vM[1]);
     if(key==='incline'){
@@ -543,9 +670,15 @@ function parseLocalText(raw){
     }else if(key==='pulley'){
       if(/B\s*(?:上升|向上)|A\s*(?:下滑|向下)/i.test(norm)) vv=-Math.abs(vv);
       setIf('v0',vv);
+    }else if(key==='conveyor'){
+      var vAfter=norm.slice(vM.index+vM[0].length,vM.index+vM[0].length+26);
+      var vBefore=norm.slice(Math.max(0,vM.index-12),vM.index).split(/[，,。；;]/).pop();
+      var vNeg=/向左|水平向左|往左/.test(vAfter)||(!/向右|水平向右|往右/.test(vAfter)&&/向左|水平向左|往左/.test(vBefore));
+      if(vNeg) vv=-Math.abs(vv);
+      setIf('v0',vv);
     }else setIf('v0',Math.abs(vv));
   }
-  if(/从静止|由静止|静止释放|静止开始/.test(norm)) setIf('v0',0);
+  if(/从静止|由静止|静止释放|静止开始|轻轻放|轻放|无初速|初速度为零/.test(norm)) setIf('v0',0);
   if(key==='projectile' && /平抛|水平抛出|水平抛/.test(norm)) setIf('angle',0);
   if(key==='pulley' && p.muS<p.muK) p.muS=p.muK;
   p=normalizeParams(key,p);
@@ -557,7 +690,7 @@ function validateProtocol(obj){
   if(!obj || typeof obj!=='object') return {ok:false,error:'协议不是 JSON 对象。'};
   if(obj.spec!==SPEC) return {ok:false,error:'协议 spec 必须为 '+SPEC+'。'};
   var key=String(obj.scenario||'');
-  if(!SCENARIOS[key]) return {ok:false,error:'scenario 必须是 incline / horizontal / pulley / projectile。'};
+  if(!SCENARIOS[key]) return {ok:false,error:'scenario 必须是 incline / horizontal / conveyor / pulley / projectile。'};
   var params=obj.params||{};
   if(typeof params!=='object') return {ok:false,error:'params 必须是对象。'};
   var bad=[];
@@ -613,6 +746,7 @@ function initParamsAll(){
 }
 function defaultSim(key,p){
   if(key==='incline'||key==='horizontal') return {pos:0.45*p.L,v:p.v0,t:0,trail:[],ended:false,reason:'',lastTrail:0};
+  if(key==='conveyor') return {pos:clamp(p.x0,0,p.L),v:p.v0,t:0,trail:[],ended:false,reason:'',lastTrail:0,slip:0};
   if(key==='pulley'){
     var s0=0.4*p.L;
     return {x:0,v:p.v0,t:0,trail:[],ended:false,reason:'',lastTrail:0,s1:s0,h:0.8,s1_0:s0,h0:0.8,xMin:-Math.min(s0,0.35),xMax:Math.min(p.L-s0,1.8)};
@@ -627,6 +761,7 @@ function resetSim(){
 function analysisState(){
   var sim=st.sim,key=st.scenario;
   if(key==='projectile') return {t:sim.t,x:sim.x,y:sim.y,vx:sim.vx,vy:sim.vy,ended:sim.ended,reason:sim.reason,peakY:sim.peakY};
+  if(key==='conveyor') return {v:sim.v,pos:sim.pos,t:sim.t,ended:sim.ended,reason:sim.reason};
   if(key==='pulley') return {v:sim.v,x:sim.x,t:sim.t};
   return {v:sim.v,pos:sim.pos,t:sim.t};
 }
@@ -634,6 +769,7 @@ function getAnalysis(){ return analyze(st.scenario,curParams(),analysisState());
 var PURPOSE={
   incline:'把「斜面物块」题图转成可验证的受力分析：识别重力 G、支持力 N、摩擦力 f 与可能的拉力 F，比较 tanθ 与 μs 判断静止/下滑，并用连续动画呈现 a = g(sinθ − μk·cosθ)（下滑或匀速运动时）及位移、速度、时间读数。',
   horizontal:'把「水平面拉物块」题图转成可验证的受力分析：识别拉力分解 F cosα / F sinα、支持力 N = mg − F sinα、最大静摩擦与滑动摩擦，区分静止、将滑未滑与加速运动，并观察拉力方向、大小改变后的连续响应。',
+  conveyor:'把「水平传送带」题图转成可验证的相对运动分析：比较物块初速度 v₀ 与带速 v带，按相对速度 v_rel = v − v带 判断滑动摩擦方向（f = μmg，a = ±μg），计算共速时间与共速位置，并在共速后按 f = 0、a = 0 连续演示随带匀速直到离带。',
   pulley:'把「斜面—定滑轮—悬挂物块」连接体题图转成可验证的隔离体分析：分别绘制 A、B 两物体受力，沿绳方向统一正方向，比较系统驱动力与最大静摩擦，求共同加速度 a = (m₂g − m₁g sinθ − f)/(m₁ + m₂) 与绳张力 T = m₂(g − a)，并用连续动画呈现两物体联动。',
   projectile:'把「斜抛 / 平抛」题图转成可验证的抛体分析：分解初速度 v₀ 为水平与竖直分量，比较飞行时间、射程、最大高度与轨迹；不计阻力时按解析解严格积分，开启线性阻力 k 后观察轨迹偏离抛物线与能量衰减，并区分理论预测与当前瞬时读数。'
 };
@@ -647,6 +783,11 @@ var FORMULAS={
     {name:'竖直方向',expr:'N = mg − F·sinα',note:'α 为拉力与水平方向夹角；斜向下拉取负号。'},
     {name:'水平方向',expr:'F·cosα − f = m·a',note:'静止时 f 由平衡条件确定，滑动时 f = μk N 且方向与相对运动方向相反。'},
     {name:'滑动摩擦',expr:'f = μk·N = μk(mg − F·sinα)',note:'N 随拉力竖直分量变化，不能固定写成 μk mg。'}
+  ],
+  conveyor:[
+    {name:'相对速度与摩擦方向',expr:'v_rel = v − v带；f = μmg，方向与 v_rel 相反',note:'v_rel < 0（物块比带慢）摩擦力向右；v_rel > 0（物块比带快）摩擦力向左。'},
+    {name:'滑动阶段加速度',expr:'a = ±μg（向右为正）；v_rel < 0 取 +，v_rel > 0 取 −',note:'竖直方向 N = mg，与质量无关；直到 v = v带 相对滑动消失。'},
+    {name:'共速时间与相对位移',expr:'t共 = |v₀ − v带|/(μg)；Δs相对 = (v₀ − v带)²/(2μg)',note:'共速后 f = 0、a = 0，物块随带匀速；需检查共速位置是否仍在带内。'}
   ],
   pulley:[
     {name:'系统驱动力',expr:'D = m₂g − m₁g·sinθ',note:'以 B 向下、A 沿斜面向上为同一正方向；D 大于最大静摩擦时系统开始运动。'},
@@ -664,15 +805,17 @@ function registerInfo(){
   var sc=st.scenario, meta=SCENARIOS[sc], n=NOTES[sc];
   window.LabInfo.register('phy:problem',{
     title:'题图转模拟 · '+meta.name,book:sc==='projectile'?'物理 · 必修第二册':'物理 · 必修第一册',ch:sc==='projectile'?'抛体运动 · 运动的合成与分解':'相互作用与牛顿运动定律',type:'题型建模演示',rtype:'力学题图转模拟',
-    purpose:[PURPOSE[sc],'题图只作半透明参考底图，不自动识别图中文字与标注；题干由本地正则提取主要参数，其余参数在右侧核对后拖动 F 箭头或输入自然语言口令驱动连续物理模拟。'],
-    object:['研究对象：题图中的物块 / 连接体 A、B / 抛体。','分析对象：共点力受力图 FBD、合力 ΣF、加速度 a、速度 v、位移 s / 轨迹 (x, y) 与时间 t。'],
-    equip:['题图（可选，PNG / JPG / WebP，≤ 8 MB）','半透明参考底图','受力图 FBD 与同一力比例矢量箭头','连续物理积分引擎与可拖动 F 箭头手柄'],
-    materials:['平面模型假设：物块视为质点，接触面均匀，轻绳不可伸长且定滑轮光滑。'],
+    purpose:[PURPOSE[sc],'题图仅作缩略预览，可手动切换冷色参考线稿叠加，不自动识别图中文字与标注；题干由本地正则提取主要参数，其余参数在右侧核对后拖动 F 箭头或输入自然语言口令驱动连续物理模拟。'],
+    object:['研究对象：题图中的物块 / 连接体 A、B / 抛体 / 传送带上的物块。','分析对象：共点力受力图 FBD、合力 ΣF、加速度 a、速度 v、位移 s / 轨迹 (x, y) 与时间 t。'],
+    equip:['题图（可选，PNG / JPG / WebP，≤ 8 MB）','题图缩略预览 + 可切换冷色参考线稿','受力图 FBD 与同一力比例矢量箭头','连续物理积分引擎与可拖动 F 箭头手柄'],
+    materials:['平面模型假设：物块视为质点，接触面均匀，轻绳不可伸长且定滑轮光滑；传送带带面水平、速度恒定。'],
     formulas:FORMULAS[sc],
     essence:n.essence,
-    extension:['模型假设与边界：'+n.assumption,'交互：拖动 F 箭头端点实时改拉力，拖动斜面 / 水平物块改初始位置；滚轮缩放受力图，双击复位；可输入口令或导入协议 JSON。'],
+    extension:['模型假设与边界：'+n.assumption,'交互：拖动 F 箭头端点实时改拉力，拖动斜面 / 水平 / 传送带物块改初始位置；滚轮缩放受力图，双击复位；可输入口令或导入协议 JSON。'],
     points:n.points,traps:n.traps
   });
+  var infoTitle=document.getElementById('v2InfoTitle');
+  if(infoTitle) infoTitle.textContent='题图转模拟 · '+meta.name;
 }
 function renderNotes(){
   var n=NOTES[st.scenario];
@@ -689,6 +832,7 @@ function renderNotes(){
 function captionHint(key){
   if(key==='incline') return ' 可拖动拉力 F 箭头端点改变 F，或拖动物块改变初始位置；滚轮缩放受力图；双击复位受力图缩放。';
   if(key==='horizontal') return ' 可拖动拉力 F 箭头端点改变 F 与方向，或拖动物块改变初始位置；滚轮缩放受力图；双击复位受力图缩放。';
+  if(key==='conveyor') return ' 可拖动物块沿带面改变初始位置；箭头显示物块速度与前后滑动方向，虚点记录位置历史；滚轮缩放受力图，双击复位。';
   if(key==='pulley') return ' 轻绳与滑轮为理想模型；A、B 的隔离体受力图共用同一力比例；可用口令改变质量、倾角、摩擦与释放状态。';
   return ' 调节初速度、抛射角、抛出高度与阻力系数后释放；频闪点与轨迹记录真实积分路径，理论预测按当前参数实时计算。';
 }
@@ -733,6 +877,7 @@ function updateHint(){
   if(!elHint) return;
   var base='';
   if(st.scenario==='incline'||st.scenario==='horizontal') base='拖动 F 箭头端点改拉力 · 拖动物块改初始位置 · 滚轮缩放受力图';
+  else if(st.scenario==='conveyor') base='拖动物块改初始位置 · 口令调带速 / 初速度 / 摩擦 · 滚轮缩放受力图';
   else if(st.scenario==='pulley') base='口令改变质量/倾角/摩擦 · 滚轮缩放受力图 · 双击复位';
   else base='调节参数后点「释放 / 播放」 · 滚轮缩放受力图 · 双击复位';
   if(Date.now()<st.zoomUntil) base='受力图缩放 ×'+st.fbdScale.toFixed(2)+' · '+base;
@@ -771,6 +916,7 @@ function renderCommandChips(){
   var chips={
     incline:['释放','暂停','重置','沿斜面向上拉','下滑','拉力增大','拉力减小'],
     horizontal:['释放','暂停','重置','向右拉','向左拉','拉力增大','拉力减小'],
+    conveyor:['释放','暂停','重置','带速调到 4','传送带反向','物块初速归零','摩擦系数加 0.05'],
     pulley:['释放','暂停','重置','让B下降','B质量加 0.5 kg','摩擦系数加 0.05','倾角调到 45°'],
     projectile:['释放','暂停','重置','斜向上抛','平抛','速度增大','速度减小']
   };
@@ -781,6 +927,7 @@ function renderCommandChips(){
 function placeholderFor(key){
   if(key==='incline') return '例：质量 2 kg 的物块在倾角 30° 的斜面上，动摩擦因数 0.25，从静止释放，求物块下滑的加速度。';
   if(key==='horizontal') return '例：质量 2 kg 的物块放在粗糙水平面上，动摩擦因数 0.25，用 8 N 的水平拉力向右拉，求加速度。';
+  if(key==='conveyor') return '例：水平传送带以 4 m·s⁻¹ 的速度向右匀速运动，两端间距 L = 8 m，将质量 1 kg 的物块轻轻放在左端，物块与传送带间的动摩擦因数 0.3，求物块与传送带共速所需时间及共速位置。';
   if(key==='pulley') return '例：物块 A 质量 2 kg 静置在倾角 30° 的斜面上，通过轻绳绕过定滑轮与质量 2 kg 的物块 B 相连，动摩擦因数 0.25，由静止释放。';
   return '例：小球以 12 m·s⁻¹ 的初速度从地面斜向上抛出，抛射角 35°，不计空气阻力，求射程与最大高度。';
 }
@@ -821,7 +968,14 @@ function setParam(key,val,opts){
   if(stp>=1) dec=0;
   v=Number(rnd(Math.round(v/stp)*stp,4));
   v=clamp(v,d.min,d.max);
-  st.params[st.scenario][key]=v;
+  if(st.scenario==='conveyor'){
+    var cp=st.params.conveyor;
+    if(key==='x0') v=clamp(v,0,cp.L);
+    st.params.conveyor[key]=v;
+    if(key==='L' && cp.x0>v) cp.x0=v;
+  }else{
+    st.params[st.scenario][key]=v;
+  }
   if(!(opts.live && key==='F')) resetSim();
   syncControls();
   updateDynamic();
@@ -834,7 +988,7 @@ function syncImageUI(){
   if(elImgOpacity){ elImgOpacity.disabled=!st.image; elImgOpacity.value=String(Math.round(st.imageOpacity*100)); }
   if(elImgOpacityVal) elImgOpacityVal.textContent=Math.round(st.imageOpacity*100)+'%';
   if(elImgPreview){ if(st.image){ elImgPreview.hidden=false; if(elImgPreviewImg) elImgPreviewImg.src=st.image.dataUrl||''; } else { elImgPreview.hidden=true; if(elImgPreviewImg) elImgPreviewImg.removeAttribute('src'); } }
-  if(elImgName&&st.image) elImgName.textContent=st.image.name+' · '+st.image.w+'×'+st.image.h+' · 仅作参考底图';
+  if(elImgName&&st.image) elImgName.textContent=st.image.name+' · '+st.image.w+'×'+st.image.h+' · 可切换参考线稿';
 }
 function loadImageFile(file){
   if(!file) return;
@@ -950,14 +1104,15 @@ function parseTextInput(){
 }
 function aiPrompt(){
   return '你是高中物理力学题图解析器。请阅读我随后提供的题图与题干，只输出一个 JSON（不要 Markdown 代码围栏），格式严格为 '+SPEC+'：\n'+
-  '{"spec":"'+SPEC+'","title":"简短标题","scenario":"incline | horizontal | pulley | projectile","params":{...},"source":{"text":"原题干","parser":"ai-vision"},"commands":[]}\n'+
+  '{"spec":"'+SPEC+'","title":"简短标题","scenario":"incline | horizontal | conveyor | pulley | projectile","params":{...},"source":{"text":"原题干","parser":"ai-vision"},"commands":[]}\n'+
   '参数字段（数值均为 SI 单位）：\n'+
   '- 公共：g 默认 9.8，单位 m·s⁻²。\n'+
   '- incline：m（kg）、angle（斜面倾角 °）、muS、muK、F（沿斜面方向，向上为正，N）、v0（沿斜面向下为正，m·s⁻¹）、L（斜面长度 m，默认 6）。\n'+
   '- horizontal：m、angleF（拉力与水平方向夹角 °，0–75）、muS、muK、F（向右为正，N；向左为负）、v0（向右为正，m·s⁻¹）、L（默认 8）。\n'+
+  '- conveyor：m（kg）、vb（传送带速度，向右为正，m·s⁻¹）、v0（物块初速度，向右为正，m·s⁻¹）、mu（动摩擦因数）、x0（初始位置距左端，m，0 ≤ x0 ≤ L）、L（传送带长度 m，默认 8）、g。\n'+
   '- pulley：m1（斜面上物块 A，kg）、m2（悬挂物块 B，kg）、angle（斜面倾角 °）、muS、muK、v0（B 向下为正，m·s⁻¹）、L（默认 6）。\n'+
   '- projectile：m（kg）、v0（初速度大小，m·s⁻¹）、angle（抛射角 °，0 表示平抛）、h0（抛出高度 m）、drag（线性阻力系数 k，N·s·m⁻¹，默认 0）、g。\n'+
-  '规则：只输出 JSON；不编造图中没有的数值，缺失字段按高中常见默认给出并在 notes 数组说明；若题图是传送带、弹簧、圆周、多斜面等本工具未完整建模的模型，选择最接近的 scenario 近似，并在 title 标明“近似”，在 source.text 末尾补“模型近似说明：…”；commands 可填 0–4 条动作口令，如“释放”“向右拉”“把拉力调到 12 N”。';
+  '规则：只输出 JSON；不编造图中没有的数值，缺失字段按高中常见默认给出并在 notes 数组说明；若题图是弹簧、圆周、多斜面等本工具未完整建模的模型，选择最接近的 scenario 近似，并在 title 标明“近似”，在 source.text 末尾补“模型近似说明：…”；若含离带后的抛体阶段只用 conveyor 演示带面过程；commands 可填 0–4 条动作口令，如“释放”“带速调到 4”“把拉力调到 12 N”。';
 }
 function legacyCopy(text){
   try{
@@ -1042,10 +1197,37 @@ function stepProjectile(p,sim,dt){
   if(sim.y>sim.peakY){ sim.peakY=sim.y; sim.peakX=sim.x; }
   if(sim.t-sim.lastTrail>=0.05){ sim.trail.push({x:sim.x,y:sim.y}); sim.lastTrail=sim.t; if(sim.trail.length>320) sim.trail.shift(); }
 }
+function stepConveyor(p,sim,dt){
+  var vb=p.vb, mu=p.mu, g=p.g, rel=sim.v-vb;
+  if(mu>1e-9 && Math.abs(rel)>1e-6){
+    var sg=rel>0?-1:1, a=sg*mu*g, nv=sim.v+a*dt;
+    var crossed=(rel>0 && nv<=vb) || (rel<0 && nv>=vb);
+    if(crossed){
+      var dts=Math.min(dt,Math.abs(rel)/(mu*g));
+      sim.pos+=0.5*(sim.v+vb)*dts;
+      sim.v=vb; sim.t+=dts;
+      var rest=dt-dts;
+      if(rest>1e-9){ sim.pos+=vb*rest; sim.t+=rest; }
+    }else{
+      sim.pos+=0.5*(sim.v+nv)*dt; sim.v=nv; sim.t+=dt;
+    }
+  }else{
+    if(mu>1e-9) sim.v=vb;
+    sim.pos+=sim.v*dt; sim.t+=dt;
+  }
+  if(sim.pos>p.L || (sim.pos>=p.L && sim.v>1e-6)){
+    sim.pos=p.L; sim.ended=true; sim.reason=sim.v>1e-6?'物块从右端离开传送带':'物块到达右端'; return;
+  }
+  if(sim.pos<0 || (sim.pos<=0 && sim.v<-1e-6)){
+    sim.pos=0; sim.ended=true; sim.reason='物块从左端离开传送带'; return;
+  }
+  if(sim.t-sim.lastTrail>=0.08){ sim.trail.push(sim.pos); sim.lastTrail=sim.t; if(sim.trail.length>260) sim.trail.shift(); }
+}
 function stepSim(dt){
   if(!(dt>0)) return;
   var key=st.scenario,p=curParams(),sim=st.sim;
   if(key==='projectile') return stepProjectile(p,sim,dt);
+  if(key==='conveyor') return stepConveyor(p,sim,dt);
   if(key==='pulley'){
     var A=analyze('pulley',p,{v:sim.v,x:sim.x,t:sim.t});
     var a=A.accel, ov=sim.v, v2=ov+a*dt;
@@ -1148,9 +1330,9 @@ function parseCommandSegment(raw){
   if(/^(重置|复位|回到初始|重来)$/.test(s) || /^重置/.test(s)){ resetUISim(); return {ok:true,msg:'已重置到初始状态'}; }
   if(/^(暂停|停止|停下)$/.test(s) || /^暂停/.test(s)){ pauseSim(); return {ok:true,msg:'已暂停'}; }
   if(/^(释放|开始|播放|启动|松手|开始运动|运动|动起来)$/.test(s)){ var okp=playSim(); return {ok:okp,msg:okp?'已释放并开始运动':'未能开始：'+((elMsg&&elMsg.textContent)||'')}; }
-  var scM=s.match(/^(?:切换?到?|换成|看)\s*(斜面|水平面|滑轮|连接体|抛体|斜抛|平抛)$/);
+  var scM=s.match(/^(?:切换?到?|换成|看)\s*(斜面|水平面|传送带|皮带|滑轮|连接体|抛体|斜抛|平抛)$/);
   if(scM){
-    var map={'斜面':'incline','水平面':'horizontal','滑轮':'pulley','连接体':'pulley','抛体':'projectile','斜抛':'projectile','平抛':'projectile'};
+    var map={'斜面':'incline','水平面':'horizontal','传送带':'conveyor','皮带':'conveyor','滑轮':'pulley','连接体':'pulley','抛体':'projectile','斜抛':'projectile','平抛':'projectile'};
     setScenario(map[scM[1]],true);
     if(scM[1]==='平抛'&&st.scenario==='projectile'){ setParam('angle',0,{silent:true}); }
     return {ok:true,msg:'已切换到 '+SCENARIOS[st.scenario].name+' 模型'};
@@ -1204,6 +1386,23 @@ function parseCommandSegment(raw){
     resetSim(); var r5=playSim();
     return {ok:r5,msg:'已从静止沿斜面释放（F=0）：'+(r5?'向下滑动':'保持静止')};
   }
+  if(/^(?:物块)?初速度?(?:归零|清零|调到\s*0|设为\s*0|变成\s*0)$/.test(s)){
+    if(!paramDef(key,'v0')) return {ok:false,msg:'当前模型没有初速度参数'};
+    setParam('v0',0,{silent:true});
+    return {ok:true,msg:'初速度已归零 v₀ = 0 m·s⁻¹；点击「释放 / 播放」重新演示'};
+  }
+  if(/^(?:传送带|皮带|带子)(?:反向|反转|换向|倒转)$/.test(s)){
+    if(key!=='conveyor') return {ok:false,msg:'传送带反向口令只适用于传送带模型'};
+    var curVb=curParams().vb;
+    setParam('vb',curVb===0?-4:-curVb,{silent:true});
+    return {ok:true,msg:'传送带速度反向为 v带 = '+fmtSigned(curParams().vb,1)+' m·s⁻¹；点击「释放 / 播放」重新演示'};
+  }
+  if((m=s.match(/^(?:传送带|皮带)(?:向|往)(右|左)$/))){
+    if(key!=='conveyor') return {ok:false,msg:'该口令只适用于传送带模型'};
+    var magVb=Math.abs(curParams().vb)||4;
+    setParam('vb',m[1]==='左'?-magVb:magVb,{silent:true});
+    return {ok:true,msg:'传送带速度设为 v带 = '+fmtSigned(curParams().vb,1)+' m·s⁻¹'};
+  }
   if(/^让?\s*B\s*(?:下降|向下)\s*$|^松手$|^A\s*上滑\s*$/.test(s)){
     if(st.scenario!=='pulley') return {ok:false,msg:'该口令适用于滑轮连接体模型'};
     setParam('v0',0,{silent:true}); resetSim(); var r6=playSim();
@@ -1248,6 +1447,8 @@ function parseCommandSegment(raw){
   if((m=s.match(/^(?:把)?\s*摩擦(?:系数|因数)?\s*(?:增大|增加|加|变大|减小|减少|减|变小)\s*([0-9]+(?:\.[0-9]+)?)?$/))){
     var dd=parseFloat(m[1]); if(!isFinite(dd)) dd=0.05;
     if(/减小|减少|减|变小/.test(s)) dd=-dd;
+    if(key==='conveyor'){ setParam('mu',curParams().mu+dd,{silent:true}); return {ok:true,msg:'动摩擦因数变为 μ = '+fmt(curParams().mu,2)}; }
+    if(!paramDef(key,'muS')) return {ok:false,msg:'当前模型没有摩擦因数参数'};
     setParam('muS',curParams().muS+dd,{silent:true});
     setParam('muK',curParams().muK+dd,{silent:true});
     return {ok:true,msg:'摩擦因数变为 μs = '+fmt(curParams().muS,2)+'，μk = '+fmt(curParams().muK,2)};
@@ -1261,6 +1462,11 @@ function parseCommandSegment(raw){
   var op='(?:调到|调为|调成|设为|设成|改为|改成|调整为|调整到|取|为|是|=|:)';
   var nm='([+-]?[0-9]+(?:\\.[0-9]+)?)';
   var rx;
+  if((rx=s.match(new RegExp('^(?:把)?\\s*(?:传送带速度|皮带速度|带速|vb)\\s*'+op+'\\s*'+nm+'\\s*(?:m·s⁻¹|m\\/s|米每秒)?$','i')))){
+    if(key!=='conveyor') return {ok:false,msg:'带速口令只适用于传送带模型'};
+    setParam('vb',parseFloat(rx[1]),{silent:true});
+    return {ok:true,msg:'传送带速度设为 v带 = '+fmtSigned(curParams().vb,1)+' m·s⁻¹；点击「释放 / 播放」重新演示'};
+  }
   if((rx=s.match(new RegExp('^(?:把)?\\s*(?:拉力|推力|外力|F)\\s*(?:大小)?\\s*'+op+'\\s*'+nm+'\\s*N?$','i')))){
     if(!paramDef(key,'F')) return {ok:false,msg:key==='pulley'?'滑轮连接体模型没有拉力 F 参数（可用 B 质量或倾角口令）':'当前模型没有拉力 F 参数'};
     setParam('F',parseFloat(rx[1]),{silent:true});
@@ -1298,6 +1504,7 @@ function parseCommandSegment(raw){
   }
   if((rx=s.match(new RegExp('^(?:把)?\\s*(静摩擦因数|动摩擦因数|摩擦因数|摩擦系数|μs|μk|μ)\\s*'+op+'\\s*'+nm+'$','i')))){
     var kind=rx[1], val=parseFloat(rx[2]);
+    if(key==='conveyor'){ setParam('mu',val,{silent:true}); return {ok:true,msg:'动摩擦因数设为 μ = '+fmt(curParams().mu,2)}; }
     if(!paramDef(key,'muS')) return {ok:false,msg:'当前模型没有摩擦因数参数'};
     if(key==='projectile') return {ok:false,msg:'抛体模型只有线性阻力系数 k，没有摩擦因数'};
     if(/静/.test(kind)||kind==='μs'){ setParam('muS',val,{silent:true}); return {ok:true,msg:'静摩擦因数设为 '+fmt(curParams().muS,2)}; }
@@ -1324,13 +1531,18 @@ function parseCommandSegment(raw){
     setParam('g',parseFloat(rx[1]),{silent:true});
     return {ok:true,msg:'重力加速度设为 g = '+fmt(curParams().g,1)+' m·s⁻²'};
   }
-  if((rx=s.match(new RegExp('^(?:把)?\\s*(?:斜面长度|水平轨道长度|轨道长度|长度|L)\\s*'+op+'\\s*'+nm+'\\s*(?:m|米)?$','i')))){
-    if(!paramDef(key,'L')) return {ok:false,msg:'当前模型没有轨道/斜面长度参数'};
+  if((rx=s.match(new RegExp('^(?:把)?\\s*(?:斜面长度|水平轨道长度|传送带长度|带长|轨道长度|长度|L)\\s*'+op+'\\s*'+nm+'\\s*(?:m|米)?$','i')))){
+    if(!paramDef(key,'L')) return {ok:false,msg:'当前模型没有轨道/斜面/传送带长度参数'};
     setParam('L',parseFloat(rx[1]),{silent:true});
     return {ok:true,msg:'长度设为 '+fmt(curParams().L,1)+' m'};
   }
+  if((rx=s.match(new RegExp('^(?:把)?\\s*(?:初始位置|位置|x0|x₀)\\s*'+op+'\\s*'+nm+'\\s*(?:m|米)?$','i')))){
+    if(key!=='conveyor') return {ok:false,msg:'初始位置口令只适用于传送带模型'};
+    setParam('x0',parseFloat(rx[1]),{silent:true});
+    return {ok:true,msg:'物块初始位置设为 x = '+fmt(curParams().x0,2)+' m（距左端）'};
+  }
   if(/^保存/.test(s)){ var okS=saveNotebook(); return {ok:okS,msg:okS?'已保存到记录本':'记录本未就绪'}; }
-  return {ok:false,msg:'未识别的口令「'+s+'」：可试「释放」「向右拉」「把拉力调到 12 N」「倾角调到 45°」「斜向上抛」「平抛」'};
+  return {ok:false,msg:'未识别的口令「'+s+'」：可试「释放」「带速调到 4」「传送带反向」「摩擦系数加 0.05」「向右拉」「把拉力调到 12 N」「倾角调到 45°」「斜向上抛」「平抛」'};
 }
 function runCommandText(text,opts){
   opts=opts||{};
@@ -1555,7 +1767,9 @@ function drawBodyFbd(body,cell,maxLen,maxMag,showValues,fb,A){
   }
   var all=body.forces.slice();
   var res=body.resultant;
-  var drawList=all.concat([res]);
+  var drawList=[res].concat(all);
+  var placed=[];
+  var bd={x:cell.x+1,y:cell.y+1,w:cell.w-2,h:cell.h-2};
   drawList.forEach(function(f){
     if(f.mag<1e-9) return;
     var rad=f.dir*Math.PI/180, ux=Math.cos(rad), uy=-Math.sin(rad);
@@ -1565,7 +1779,18 @@ function drawBodyFbd(body,cell,maxLen,maxMag,showValues,fb,A){
     var label=showValues?(f.symbol+' '+fmt(f.mag,1)+'N'):f.symbol;
     var tx=x2+ux*9, ty=y2+uy*9+3;
     var align=Math.abs(ux)<0.25?'center':(ux>0?'left':'right');
-    chipLabel(ctx,label,tx,ty,f.color,align,{x:cell.x+1,y:cell.y+1,w:cell.w-2,h:cell.h-2},V.bg);
+    ctx.font='10px Consolas,"Microsoft YaHei",monospace';
+    var bw=ctx.measureText(label).width+8;
+    var left=align==='center'?tx-bw/2:(align==='right'?tx-bw:tx);
+    left=clamp(left,bd.x+3,bd.x+bd.w-bw-3);
+    ty=clamp(ty,bd.y+13,bd.y+bd.h-3);
+    for(var guard=0;guard<4;guard++){
+      var hit=placed.some(function(b){ return left<b.x+b.w && left+bw>b.x && ty-11<b.y+b.h && ty+3>b.y; });
+      if(!hit) break;
+      ty=clamp(ty+16,bd.y+13,bd.y+bd.h-3);
+    }
+    placed.push({x:left,y:ty-11,w:bw,h:15});
+    chipLabel(ctx,label,tx,ty,f.color,align,bd,V.bg);
   });
   ctx.beginPath(); ctx.arc(ox,oy,3.2,0,Math.PI*2); ctx.fillStyle=V.ink; ctx.fill();
   ctx.strokeStyle=V.bg; ctx.lineWidth=1; ctx.stroke();
@@ -1722,6 +1947,85 @@ function drawHorizontalScene(layout,p,A,sim){
   }
   st.handles={f:{x:tipx,y:tipy,fpx:fpx,dir:dirU,sign:sgn},block:{x:bx,y:by}};
   st.geom={type:'horizontal',left:left,groundW:groundW,L:p.L};
+}
+function drawConveyorScene(layout,p,A,sim){
+  var sc=layout.scene, groundY=sc.y+sc.h-20, left=sc.x+44, right=sc.x+sc.w-34, span=Math.max(60,right-left);
+  var beltY=clamp(sc.y+Math.round(sc.h*0.50),sc.y+54,Math.max(sc.y+54,groundY-66));
+  var beltH=16, rollR=13, rollCy=beltY+beltH/2, bx0=left-rollR+2, bx1=right+rollR-2, bw=bx1-bx0;
+  drawGround(ctx,sc.x+3,sc.x+sc.w-3,groundY);
+  ctx.save();
+  ctx.strokeStyle=V.soft; ctx.globalAlpha=.6; ctx.lineWidth=5;
+  [0.14,0.86].forEach(function(f){
+    var lx=left+span*f;
+    ctx.beginPath(); ctx.moveTo(lx,beltY+beltH-2); ctx.lineTo(lx,groundY); ctx.stroke();
+  });
+  ctx.globalAlpha=.35; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(left+span*0.14,beltY+beltH+18); ctx.lineTo(left+span*0.86,beltY+beltH+18); ctx.stroke();
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle=V.panel2; ctx.strokeStyle=V.soft; ctx.lineWidth=1.4;
+  rr(ctx,bx0,beltY-2,bw,beltH+4,8); ctx.fill(); ctx.stroke();
+  ctx.save();
+  rr(ctx,bx0+4,beltY+1,bw-8,beltH-2,5); ctx.clip();
+  if(Math.abs(p.vb)>0.05){
+    var spacing=26, shift=((sim.t*p.vb*(span/p.L))%spacing+spacing)%spacing, cy=beltY+beltH/2;
+    ctx.strokeStyle=V.accent; ctx.lineWidth=1.4; ctx.globalAlpha=.55;
+    for(var cx=bx0-rollR+shift-10;cx<=bx1+10;cx+=spacing){
+      ctx.beginPath();
+      if(p.vb>0){ ctx.moveTo(cx-3,cy-3); ctx.lineTo(cx+1,cy); ctx.lineTo(cx-3,cy+3); }
+      else{ ctx.moveTo(cx+3,cy-3); ctx.lineTo(cx-1,cy); ctx.lineTo(cx+3,cy+3); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+  var rollAng=sim.t*p.vb*0.7;
+  [left,right].forEach(function(rx){
+    ctx.beginPath(); ctx.arc(rx,rollCy,rollR,0,Math.PI*2); ctx.fillStyle=V.panel; ctx.fill(); ctx.strokeStyle=V.soft; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(rx+Math.cos(rollAng)*rollR*0.72,rollCy+Math.sin(rollAng)*rollR*0.72);
+    ctx.lineTo(rx-Math.cos(rollAng)*rollR*0.72,rollCy-Math.sin(rollAng)*rollR*0.72);
+    ctx.strokeStyle=V.accent; ctx.globalAlpha=.75; ctx.lineWidth=1.3; ctx.stroke(); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.arc(rx,rollCy,3,0,Math.PI*2); ctx.fillStyle=V.ink; ctx.fill();
+  });
+  ctx.restore();
+  var scaleY=rollCy+rollR+17, step=niceStep(p.L);
+  ctx.save();
+  ctx.strokeStyle=V.axis; ctx.lineWidth=1.1; ctx.fillStyle=V.muted; ctx.font='10px Consolas,"Microsoft YaHei",monospace'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  for(var t=0;t<=p.L+1e-6;t+=step){
+    var tx=left+clamp(t/p.L,0,1)*span;
+    ctx.beginPath(); ctx.moveTo(tx,scaleY); ctx.lineTo(tx,scaleY-5); ctx.stroke();
+    ctx.fillText(fmt(t,step<1?1:0),tx,scaleY+12);
+  }
+  ctx.textAlign='left'; ctx.fillText('x / m',sc.x+6,scaleY+12);
+  ctx.restore();
+  sim.trail.forEach(function(pos){
+    var px=left+clamp(pos/p.L,0,1)*span;
+    ctx.save(); ctx.globalAlpha=0.55; ctx.fillStyle=V.accent;
+    ctx.beginPath(); ctx.arc(px,beltY-4,2.1,0,Math.PI*2); ctx.fill(); ctx.restore();
+  });
+  var bx=left+clamp(sim.pos/p.L,0,1)*span;
+  var blockCenter={x:bx,y:beltY-16};
+  drawRotBlock(bx,beltY+1,0,54,28,'m');
+  var bounds={x:sc.x,y:sc.y,w:sc.w,h:sc.h};
+  var statusText=(A.stateType==='slipping')?('相对滑动 · v_rel = '+fmtSigned(A.values.vRel,2)+' m·s⁻¹'):(A.stateType==='frictionless'?'光滑带面 · f = 0':(A.stateType==='ended'?'物块已离带':'共速 · f = 0'));
+  chipLabel(ctx,statusText,sc.x+6,sc.y+15,V.muted,'left',bounds,V.bg);
+  chipLabel(ctx,'v带 = '+fmtSigned(p.vb,1)+' m·s⁻¹'+(Math.abs(p.vb)<0.05?'':(p.vb>0?' →':' ←')),sc.x+sc.w-6,sc.y+15,V.accent,'right',bounds,V.bg);
+  if(st.showVec){
+    var sg=sim.v>=0?1:-1, vl=16+Math.min(64,Math.abs(sim.v)*11);
+    if(Math.abs(sim.v)>0.03){
+      arrowHead(ctx,bx,beltY-44,bx+sg*vl,beltY-44,V.accent,2.2,7);
+      chipLabel(ctx,'v = '+fmtSigned(sim.v,2)+' m·s⁻¹',bx+sg*vl*0.55,beltY-56,V.accent,'center',bounds,V.bg);
+    }
+    if(A.values.f>0.05 && A.stateType==='slipping'){
+      var fdir=A.forces[2].dir===0?1:-1, fLen=18+Math.min(46,A.values.f*0.55);
+      var fEdgeX=bx+fdir*28, fy0=beltY-16;
+      arrowHead(ctx,fEdgeX,fy0,fEdgeX+fdir*fLen,fy0,FC.f,2.1,6.5);
+      chipLabel(ctx,'f = '+fmt(A.values.f,1)+' N',fEdgeX+fdir*fLen,fy0-12,FC.f,'center',bounds,V.bg);
+    }
+  }
+  st.handles={f:null,block:blockCenter};
+  st.geom={type:'conveyor',left:left,beltW:span,L:p.L};
 }
 function pulleyGeom(layout,p){
   var sc=layout.scene, th=p.angle*Math.PI/180, L=p.L;
@@ -1914,6 +2218,7 @@ function draw(){
   drawHeader(layout,p,A);
   if(st.scenario==='incline') drawInclineScene(layout,p,A,st.sim);
   else if(st.scenario==='horizontal') drawHorizontalScene(layout,p,A,st.sim);
+  else if(st.scenario==='conveyor') drawConveyorScene(layout,p,A,st.sim);
   else if(st.scenario==='pulley') drawPulleyScene(layout,p,A,st.sim);
   else drawProjectileScene(layout,p,A,st.sim);
   drawImageBadge(size.w,size.h);
@@ -1948,7 +2253,7 @@ function bindCanvas(){
       e.preventDefault(); cv.style.cursor='grabbing';
       return;
     }
-    if(nearBlock(p) && (st.scenario==='incline'||st.scenario==='horizontal')){
+    if(nearBlock(p) && (st.scenario==='incline'||st.scenario==='horizontal'||st.scenario==='conveyor')){
       st.drag={type:'block',scenario:st.scenario};
       st.playing=false;
       try{ cv.setPointerCapture(e.pointerId); }catch(_){}
@@ -1988,6 +2293,13 @@ function bindCanvas(){
         st.sim.pos=x; st.sim.v=0; st.sim.t=0; st.sim.trail=[]; st.sim.ended=false; st.sim.reason='';
         updateDynamic(); draw();
         setMsg('已拖动物块到 x = '+fmt(x,2)+' m；速度清零，点击释放从此处开始。','');
+      }else if(d.scenario==='conveyor' && st.geom && st.geom.type==='conveyor'){
+        var g3=st.geom, pp=curParams();
+        var x3=clamp(Math.round((p.x-g3.left)/g3.beltW*pp.L*2)/2,0,pp.L);
+        pp.x0=x3;
+        st.sim.pos=x3; st.sim.v=pp.v0; st.sim.t=0; st.sim.trail=[]; st.sim.ended=false; st.sim.reason='';
+        syncControls(); updateDynamic(); draw();
+        setMsg('已拖动物块到 x = '+fmt(x3,2)+' m（距左端）；时间与轨迹重置，速度恢复为 v₀，点击释放从此处开始。','');
       }
     }
   });

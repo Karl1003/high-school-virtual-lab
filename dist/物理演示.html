@@ -344,6 +344,7 @@
           <div class="prob-scen-tabs" role="tablist" aria-label="力学模型选择">
             <button type="button" class="prob-scen-btn on" role="tab" aria-selected="true" data-scen="incline">斜面 <small>Inclined plane</small></button>
             <button type="button" class="prob-scen-btn" role="tab" aria-selected="false" data-scen="horizontal">水平面 <small>Horizontal plane</small></button>
+            <button type="button" class="prob-scen-btn" role="tab" aria-selected="false" data-scen="conveyor">传送带 <small>Conveyor belt</small></button>
             <button type="button" class="prob-scen-btn" role="tab" aria-selected="false" data-scen="pulley">滑轮连接体 <small>Pulley system</small></button>
             <button type="button" class="prob-scen-btn" role="tab" aria-selected="false" data-scen="projectile">抛体运动 <small>Projectile motion</small></button>
           </div>
@@ -378,7 +379,7 @@
           <div class="prob-drop" id="probDrop" role="button" tabindex="0" aria-label="拖入、选择或粘贴题图">
             <input type="file" id="probImgInput" accept="image/*" hidden>
             <b>拖入 / 选择 / 粘贴题图</b>
-            <span>PNG · JPEG · WebP · ≤ 8 MB · 自动转为参考线稿，浅色底透明；仅保存在本机，不上传、不猜测语义</span>
+            <span>PNG · JPEG · WebP · ≤ 8 MB · 自动生成冷色参考线稿，按需叠加；仅保存在本机，不上传、不猜测语义</span>
             <em id="probImgName">尚未载入题图</em>
           </div>
           <div class="prob-ref-preview" id="probImagePreview" hidden><img id="probImagePreviewImg" alt="题图参考预览"></div>
@@ -409,7 +410,7 @@
           <div class="prob-subcard">
             <div class="card-head"><h3>动作口令</h3><span class="pill">自然语言驱动</span></div>
             <div class="row prob-cmd-row">
-              <input type="text" id="probCmd" placeholder="例：把拉力调到 12 N，释放" aria-label="动作口令">
+              <input type="text" id="probCmd" placeholder="例：带速调到 4，释放" aria-label="动作口令">
               <button type="button" class="btn primary small" id="probCmdRun">执行</button>
             </div>
             <div class="prob-chips" id="probCmdChips"></div>

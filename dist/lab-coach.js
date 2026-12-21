@@ -818,7 +818,10 @@
 
   
   var stickyOpen=true;
-  try{ stickyOpen=localStorage.getItem('labStickyOpen')!=='0'; }catch(err){}
+  try{
+    var stickySaved=localStorage.getItem('labStickyOpen');
+    stickyOpen=stickySaved==null?(window.innerWidth>720):(stickySaved!=='0');
+  }catch(err){ stickyOpen=window.innerWidth>720; }
   function stickySetOpen(open){
     stickyOpen=!!open;
     try{ localStorage.setItem('labStickyOpen',stickyOpen?'1':'0'); }catch(err){}
