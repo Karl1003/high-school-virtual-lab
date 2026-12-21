@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布 / 条件概率 / 贝叶斯公式 / 指对函数 / 复数</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布 / 条件概率 / 贝叶斯公式 / 指对函数 / 复数 / 函数零点 / 基本不等式</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布 / 条件概率 / 贝叶斯公式 / 指数与对数函数 / 复数</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布 / 条件概率 / 贝叶斯公式 / 指数与对数函数 / 复数 / 函数零点 / 基本不等式</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 22 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）、排列与组合（排列数 A(n, m) / 组合数 C(n, m) / 阶乘关系）、超几何分布与不放回抽样（总体与目标元素 / 分布列 / 期望 / 方差 / 最可能值）、条件概率与事件独立性（面积比例 Venn 图 / P(B|A) 与 P(A|B) / 乘法公式 / 独立与互斥辨析）、全概率公式与贝叶斯公式（每 100 人四格分布 / 先验与后验 / 假阳性稀释 / 阳性似然比 LR⁺）、指数函数与对数函数（底数 a / 图像关于 y = x 对称 / 定点 / 反函数关系 / 定义域）、复数与复平面（实部虚部 / 模与辐角 / 共轭复数 / 复平面向量 / 乘法与除法的旋转伸缩）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 24 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）、排列与组合（排列数 A(n, m) / 组合数 C(n, m) / 阶乘关系）、超几何分布与不放回抽样（总体与目标元素 / 分布列 / 期望 / 方差 / 最可能值）、条件概率与事件独立性（面积比例 Venn 图 / P(B|A) 与 P(A|B) / 乘法公式 / 独立与互斥辨析）、全概率公式与贝叶斯公式（每 100 人四格分布 / 先验与后验 / 假阳性稀释 / 阳性似然比 LR⁺）、指数函数与对数函数（底数 a / 图像关于 y = x 对称 / 定点 / 反函数关系 / 定义域）、复数与复平面（实部虚部 / 模与辐角 / 共轭复数 / 复平面向量 / 乘法与除法的旋转伸缩）、函数零点与二分法（零点存在性定理 / 区间收缩 / 中点近似值 / 误差）、基本不等式与均值链（a, b &gt; 0 / 矩形与正方形等面积 / H ≤ G ≤ A ≤ Q / 取等条件 / 和定积最大与积定和最小）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -61,6 +61,8 @@
       <button class="subtab" data-math="bayes" role="tab" aria-selected="false">全概率公式与贝叶斯公式</button>
       <button class="subtab" data-math="explog" role="tab" aria-selected="false">指数函数与对数函数</button>
       <button class="subtab" data-math="complex" role="tab" aria-selected="false">复数与复平面</button>
+      <button class="subtab" data-math="zero" role="tab" aria-selected="false">函数零点与二分法</button>
+      <button class="subtab" data-math="ineq" role="tab" aria-selected="false">基本不等式与均值链</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -1159,6 +1161,104 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">虚部是 b 而不是 bi；由 z = a + bi 为纯虚数得 a = 0 且 b ≠ 0，不能漏掉 b ≠ 0；两个复数不能比较大小（虚数不能比大小），只能比较它们的模或说明相等；z = 0 时辐角无定义，w = 0 时 z÷w 无定义，分母 c² + d² 不能为零；模 |z| 是非负实数，不能写成负数；辐角按 0° ≤ arg z &lt; 360° 书写，注意象限符号；i² = −1 而不是 1；共轭只变虚部符号，a、b 均为实数时 |z̄| = |z|；复数的模与实数的绝对值记号相同但含义不同；乘法 z·w 中实部是 ac − bd，别写成 ac + bd；几何意义上的“旋转角”是 w 的辐角，不是 w 本身。</p></div>
     </div>
     <div class="math-terms" aria-label="复数与复平面术语"><span><b>复数</b> complex number</span><span><b>实部 / 虚部</b> real part / imaginary part</span><span><b>共轭复数</b> complex conjugate</span><span><b>复平面</b> complex plane</span><span><b>模</b> modulus</span><span><b>辐角</b> argument</span></div>
+  </div>
+  <div id="math-zero" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathZeroCanvas" aria-label="函数零点与二分法：f(x)=x³−x−c 曲线、初始区间、当前二分区间、中点与参考零点"></canvas></div>
+        <p class="sci-figcaption"><b>图 23 · 函数零点与二分法（f(x) = x³ − x − c 的区间收缩）</b>横轴 x、纵轴 y，网格每格 1 单位；蓝色曲线为 y = f(x)，橙色半透明带为初始区间 [a, b]，天空蓝带为当前二分区间 [L, R]，虚线为该区间的两个端点，朱红点为中点 M(m, f(m))，绿色虚线为数值求得的参考零点 x*（曲线与 x 轴交点）。每次二分利用 f(L)·f(m) 与 f(m)·f(R) 的符号判断零点所在半区间，区间长度逐次减半；拖动底轴上的 a / b 端点可直接调整初始区间。</p>
+        <div class="math-legend" aria-label="函数零点与二分法图例"><span><i class="math-dot c-fn"></i>f(x) = x³ − x − c</span><span><i class="math-dot c-fe2"></i>初始区间 [a, b]</span><span><i class="math-dot c-sky"></i>当前二分区间 [L, R]</span><span><i class="math-dot c-vb"></i>中点 M(m, f(m))</span><span><i class="math-dot c-sum"></i>参考零点 x*</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>当前区间 [L, R]</span><b id="zeroIntervalMetric">[1.2500, 1.3750]</b></div>
+          <div class="metric"><span>中点近似值</span><b id="zeroMidMetric">x ≈ 1.3125</b></div>
+          <div class="metric"><span>中点函数值</span><b id="zeroFMetric">f(m) = −0.0515</b></div>
+          <div class="metric"><span>区间长度</span><b id="zeroLenMetric">b − a = 0.1250</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathZeroDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathZeroReset">重置</button>
+          <button class="btn small" id="mathZeroCsv">导出 CSV</button>
+          <button class="btn small" id="mathZeroSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>零点与二分参数</h2><span class="pill" id="zeroPill">f(a)·f(b) &lt; 0 · 可二分</span></div>
+        <div class="control"><label><span>函数参数 c（f(x) = x³ − x − c）</span><b id="zeroCLbl">c = 1.0</b></label><input type="range" id="zeroC" min="-2" max="2" step="0.1" value="1" aria-label="函数参数 c"></div>
+        <div class="control"><label><span>初始区间左端点 a = lo</span><b id="zeroLoLbl">a = 1.0</b></label><input type="range" id="zeroLo" min="-2.5" max="2.3" step="0.1" value="1" aria-label="初始区间左端点 a"></div>
+        <div class="control"><label><span>初始区间右端点 b = hi</span><b id="zeroHiLbl">b = 2.0</b></label><input type="range" id="zeroHi" min="-2.3" max="2.5" step="0.1" value="2" aria-label="初始区间右端点 b"></div>
+        <div class="control"><label><span>二分次数 k（每次区间减半）</span><b id="zeroKLbl">k = 3</b></label><input type="range" id="zeroK" min="0" max="6" step="1" value="3" aria-label="二分次数 k"></div>
+        <p class="note math-line">零点存在性定理：f(x) 在 [a, b] 上连续且 f(a)·f(b) &lt; 0，则存在 c ∈ (a, b) 使 f(c) = 0。二分法每次取中点 m = (a + b)/2，保留两端函数值异号的半区间；区间长度每次减半，可作为近似解的误差上界。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-zero" data-preset='{"c":1,"lo":1,"hi":2,"k":3}'>标准 [1, 2]</button>
+          <button class="btn small math-preset-zero" data-preset='{"c":1,"lo":1.2,"hi":1.4,"k":1}'>窄区间 [1.2, 1.4]</button>
+          <button class="btn small math-preset-zero" data-preset='{"c":-1,"lo":-2,"hi":-1,"k":3}'>负根 c = −1</button>
+          <button class="btn small math-preset-zero" data-preset='{"c":1,"lo":0,"hi":1,"k":2}'>同号反例 [0, 1]</button>
+          <button class="btn small math-preset-zero" data-preset='{"c":1,"lo":1,"hi":2,"k":6}'>高精度 k = 6</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>零点存在性、二分过程与精确度</h3>
+          <p class="formula" id="zeroFuncFormula">研究函数 f(x) = x³ − x − 1.0（参数 c = 1.0）的零点：方程 x³ − x − 1.0 = 0 的实数根，即曲线 y = f(x) 与 x 轴交点的横坐标。</p>
+          <p class="formula" id="zeroCondFormula">在初始区间 [1.0, 2.0] 上 f(x) 连续，f(a) = −1.0000，f(b) = 5.0000，f(a)·f(b) = −5.0000 &lt; 0，由零点存在性定理，区间 (a, b) 内至少存在一个零点。</p>
+          <p class="formula" id="zeroStepFormula">二分法：第 3 次二分后区间为 [1.2500, 1.3750]，取中点 m = (L + R)/2 = 1.3125，f(m) = −0.0515；计算中点函数值并把区间缩小一半，当前区间长度为 0.1250。</p>
+          <p class="formula" id="zeroNextFormula">继续二分：由 f(L)·f(m) 与 f(m)·f(R) 的符号确定保留左半区间 [L, m] 或右半区间 [m, R]；下一次二分后的区间为 [1.3125, 1.3750]，区间长度变为 0.0625。</p>
+          <p class="note math-line" id="zeroNote">x³ − x − 1.0 = 0 的零点近似值为 m = 1.3125（已二分 3 次），当前区间 [1.2500, 1.3750]，区间长度 0.1250；f(m) = −0.0515；参考零点 x* ≈ 1.3247，误差 |m − x*| = 0.0122。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">函数 y = f(x) 的零点即方程 f(x) = 0 的实数根，也是图像与 x 轴交点的横坐标。零点存在性定理：若 f(x) 在闭区间 [a, b] 上连续，且 f(a)·f(b) &lt; 0，则至少存在一点 c ∈ (a, b) 使 f(c) = 0；该条件充分不必要（如 f(x) = x² 在 [−1, 1] 上有零点但两端同号）。二分法：在 [a, b] 上取中点 m = (a + b)/2，若 f(m) = 0 则 m 为零点；若 f(a)·f(m) &lt; 0 则零点在 (a, m)，令 b = m；否则在 (m, b)，令 a = m；重复直到区间长度 |b − a| &lt; ε（或达到精度要求）。n 次二分后区间长度为 (b − a)/2ⁿ，取中点作近似解时误差不超过 (b − a)/2ⁿ⁺¹（以区间长度为精度时则 |m − x*| ≤ (b − a)/2ⁿ）。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">判断函数零点所在区间（代入端点判断 f(a)·f(b) 符号）；求函数零点个数（图像交点法、单调性与零点存在性定理结合）；根据零点存在性定理求参数取值范围；用二分法求方程近似解并估计精确度（给定 ε，求所需二分次数 n，使 (b − a)/2ⁿ &lt; ε）；二分法程序框图的补全与执行；函数零点与方程根、不等式解集、函数图像交点之间的转化；二次方程根的分布与参数讨论；分段函数、含绝对值函数与复合函数的零点问题；实际问题中的“二分法”建模（如价格调整、材料裁切）。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">零点不是“点”，而是实数；f(a)·f(b) &lt; 0 只能保证区间内有零点，不能说明零点唯一，也不能推出在 (a,b) 外没有零点；定理要求函数在闭区间 [a, b] 上连续，不能忽略连续性；两端同号也可能有零点（偶次重根或区间内有偶数个零点），因此同号不能判定“没有零点”；零点存在时函数值变号是“穿过 x 轴”，偶次重根处不变号；二分法不能求偶次重根（如 x² = 0）的近似解；计算精确度时要区分“区间长度”与“中点误差”的系数；每次二分后必须判断保留哪一半，不能只取中点当作根；端点函数值恰为 0 时端点本身就是精确零点，应直接得出。</p></div>
+    </div>
+    <div class="math-terms" aria-label="函数零点与二分法术语"><span><b>函数零点</b> zero of a function</span><span><b>零点存在性定理</b> zero existence theorem / intermediate value theorem</span><span><b>二分法</b> bisection method</span><span><b>区间</b> interval</span><span><b>近似解</b> approximate solution</span><span><b>精确度</b> accuracy / tolerance</span></div>
+  </div>
+  <div id="math-ineq" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathIneqCanvas" aria-label="基本不等式与均值链：矩形 a×b、等面积正方形 (√ab)² 与 H≤G≤A≤Q 均值条比较"></canvas></div>
+        <p class="sci-figcaption"><b>图 24 · 基本不等式与均值链（矩形与正方形的等面积模型、四均值对比）</b>左侧蓝色矩形边长为 a、b，面积 ab；绿色正方形边长为 √(ab)，面积 (√(ab))² = ab，两者面积相等，直观说明“周长一定时正方形面积最大”（a = b 时矩形变成正方形）。右侧四条水平条依次为调和平均 H = 2ab/(a+b)、几何平均 G = √(ab)、算术平均 A = (a+b)/2、平方平均 Q = √((a²+b²)/2)，条长按 Q 归一化，始终满足 H ≤ G ≤ A ≤ Q，当且仅当 a = b 时四者相等并同时取等号。拖动滑块改变正数 a、b 观察几何图形与均值条变化。</p>
+        <div class="math-legend" aria-label="基本不等式与均值链图例"><span><i class="math-dot c-fn"></i>矩形 a × b（面积 ab）</span><span><i class="math-dot c-sum"></i>正方形 (√ab)²（面积 ab）</span><span><i class="math-dot c-sky"></i>调和平均 H</span><span><i class="math-dot c-fe2"></i>几何平均 G</span><span><i class="math-dot c-vb"></i>算术平均 A</span><span><i class="math-dot c-vt"></i>平方平均 Q</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>算术平均 A</span><b id="ineqAMetric">A = 2.5000</b></div>
+          <div class="metric"><span>几何平均 G</span><b id="ineqGMetric">G = 2.0000</b></div>
+          <div class="metric"><span>调和平均 H</span><b id="ineqHMetric">H = 1.6000</b></div>
+          <div class="metric"><span>平方平均 Q</span><b id="ineqQMetric">Q = 2.9155</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathIneqDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathIneqReset">重置</button>
+          <button class="btn small" id="mathIneqCsv">导出 CSV</button>
+          <button class="btn small" id="mathIneqSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>正数参数与均值链</h2><span class="pill" id="ineqPill">a ≠ b · 严格不等</span></div>
+        <div class="control"><label><span>正数 a（a &gt; 0）</span><b id="ineqALbl">a = 1.0</b></label><input type="range" id="ineqA" min="0.4" max="4" step="0.2" value="1" aria-label="正数 a"></div>
+        <div class="control"><label><span>正数 b（b &gt; 0）</span><b id="ineqBLbl">b = 4.0</b></label><input type="range" id="ineqB" min="0.4" max="4" step="0.2" value="4" aria-label="正数 b"></div>
+        <p class="note math-line">基本不等式（均值不等式）：对任意正数 a、b，有 (a + b)/2 ≥ √(ab)，当且仅当 a = b 时取等号。几何意义：矩形 a × b 与正方形 (√ab)² 面积相等；若 a + b 为定值，则 a = b 时面积 ab 最大；若 ab 为定值，则 a = b 时 a + b 最小。四条均值满足 H ≤ G ≤ A ≤ Q，等号同时成立当且仅当 a = b。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-ineq" data-preset='{"a":1,"b":4}'>标准 a = 1, b = 4</button>
+          <button class="btn small math-preset-ineq" data-preset='{"a":2,"b":2}'>取等 a = b = 2</button>
+          <button class="btn small math-preset-ineq" data-preset='{"a":1.6,"b":1.8}'>接近取等</button>
+          <button class="btn small math-preset-ineq" data-preset='{"a":0.4,"b":4}'>悬殊 a = 0.4, b = 4</button>
+          <button class="btn small math-preset-ineq" data-preset='{"a":0.4,"b":0.6}'>小值 a = 0.4, b = 0.6</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>基本不等式、均值链与最值</h3>
+          <p class="formula" id="ineqCoreFormula">基本不等式：对 a, b &gt; 0，有 (a + b)/2 ≥ √(ab)，当且仅当 a = b 时取等号。当前 a = 1.0，b = 4.0：(a + b)/2 = 2.5000，√(ab) = 2.0000；a ≠ b，严格不等，A − G = 0.5000。</p>
+          <p class="formula" id="ineqChainFormula">均值链：H ≤ G ≤ A ≤ Q。H = 2ab/(a+b) = 1.6000，G = √(ab) = 2.0000，A = (a+b)/2 = 2.5000，Q = √((a²+b²)/2) = 2.9155；当且仅当 a = b 时四者相等。</p>
+          <p class="formula" id="ineqSumProdFormula">最值应用（以当前值为定值）：a + b = 5.00，ab = 4.00。若和 S = 5.00 固定，则 ab ≤ (S/2)² = 6.25，当 a = b = 2.50 时取等；若积 P = 4.00 固定，则 a + b ≥ 2√P = 4.00，当 a = b = 2.00 时取等。</p>
+          <p class="formula" id="ineqProofFormula">证明链：A − G = (√a − √b)² / 2 ≥ 0；G − H = √(ab)(√a − √b)² / (a + b) ≥ 0；Q² − A² = (a − b)² / 4 ≥ 0，故 H ≤ G ≤ A ≤ Q；另有 a/b + b/a ≥ 2（当且仅当 a = b 时取等号）。</p>
+          <p class="note math-line" id="ineqNote">a = 1.0，b = 4.0：A = 2.5000，G = 2.0000，H = 1.6000，Q = 2.9155，满足 H ≤ G ≤ A ≤ Q；因 a ≠ b，各不等式均为严格不等。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">基本不等式：对 a &gt; 0，b &gt; 0，(a + b)/2 ≥ √(ab)，当且仅当 a = b 时取等号，等价形式为 a + b ≥ 2√(ab)、ab ≤ ((a + b)/2)²。证明：A − G = ((a + b) − 2√(ab))/2 = (√a − √b)²/2 ≥ 0。均值链：调和平均 H = 2ab/(a+b) = 2/(1/a + 1/b)，几何平均 G = √(ab)，算术平均 A = (a + b)/2，平方平均 Q = √((a² + b²)/2)，满足 H ≤ G ≤ A ≤ Q；G − H = √(ab)(√a − √b)²/(a + b) ≥ 0，Q² − A² = (a − b)²/4 ≥ 0，四者相等当且仅当 a = b。最值结论：a + b = S 为定值时 ab ≤ S²/4，a = b = S/2 时取等；ab = P 为定值时 a + b ≥ 2√P，a = b = √P 时取等；a/b + b/a ≥ 2（ab &gt; 0），a = b 时取等。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">直接应用基本不等式求代数式最值（“一正、二定、三相等”）；“和定积最大、积定和最小”模型；配凑定值（如 x + 1/x、x + 1/(x−1)、a + b 与 ab 的相互转化）；“1”的代换（已知 1/a + 1/b = 1 求 a + b 最小值等）；含参数不等式恒成立与最值问题；证明不等式（比较法、综合法、分析法、放缩法）；基本不等式与函数（对勾函数 y = x + k/x）、数列、圆锥曲线、实际优化问题综合；均值链 H ≤ G ≤ A ≤ Q 的大小比较与取等条件；三角、向量、立体几何中的最值问题。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">忽略“正数”前提：a、b 必须为正（或同号且变形后为正），负数不能直接套用；忽略“定值”条件：和或积不是定值时只能得到不等关系，不能直接求最值；忽略“取等条件”：必须验证 a = b 能否在定义域内取得，取不到等号时最值要改用单调性分析；“1”的代换后展开项数或系数计算出错；连续使用基本不等式时等号成立条件不一致（不能同时取等）；把 (a+b)/2 与 √((a²+b²)/2) 混淆，或把算术平均与几何平均的位置弄反；用 ab ≤ ((a+b)/2)² 时误以为对任意实数成立；求范围时把“最小值”和“取值范围”混为一谈；漏写等号成立条件导致步骤扣分。</p></div>
+    </div>
+    <div class="math-terms" aria-label="基本不等式与均值链术语"><span><b>基本不等式</b> AM-GM inequality</span><span><b>算术平均</b> arithmetic mean</span><span><b>几何平均</b> geometric mean</span><span><b>调和平均</b> harmonic mean</span><span><b>平方平均</b> root mean square</span><span><b>取等条件</b> equality condition</span></div>
   </div>
 </section>
 </main>

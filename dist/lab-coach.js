@@ -807,11 +807,13 @@
   function renderSticky(){
     var el=q('#labSticky'); if(!el) return;
     var key=activeKey(), proc=PROCEDURES[key];
-    if(!proc || !proc.steps || !proc.steps.length){ el.style.display='none'; document.body.classList.remove('has-sticky'); if(q('#coachSticky')) q('#coachSticky').classList.remove('on'); return; }
+    if(!proc || !proc.steps || !proc.steps.length){ el.style.display='none'; document.body.classList.remove('has-sticky','sticky-collapsed'); if(q('#coachSticky')) q('#coachSticky').classList.remove('on'); return; }
     el.style.display='';
     el.classList.toggle('collapsed',!stickyOpen);
     document.body.classList.add('has-sticky');
+    document.body.classList.toggle('sticky-collapsed',!stickyOpen);
     if(q('#coachSticky')) q('#coachSticky').classList.toggle('on',stickyOpen);
+    var headTitle=q('#lsHead b'); if(headTitle) headTitle.textContent=stickyOpen?'📌 实验便签':'📌 便签';
     var ps=getProc(key), total=proc.steps.length; if(ps.cur>=total) ps.cur=total-1; if(ps.cur<0) ps.cur=0;
     var cur=ps.cur, st=proc.steps[cur], doneN=proc.steps.filter(function(_,i){return ps.done[i]}).length;
     q('#lsPos').textContent=doneN+' / '+total;

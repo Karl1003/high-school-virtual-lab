@@ -191,7 +191,18 @@ var math={
   complexRes:okabeIto.vermilion,
   complexConj:okabeIto.green,
   complexArg:okabeIto.purple,
-  complexUnit:okabeIto.sky
+  complexUnit:okabeIto.sky,
+  zeroCurve:okabeIto.blue,
+  zeroBracket:okabeIto.orange,
+  zeroMid:okabeIto.vermilion,
+  zeroRoot:okabeIto.green,
+  zeroIter:okabeIto.sky,
+  ineqRect:okabeIto.blue,
+  ineqSquare:okabeIto.green,
+  ineqHarm:okabeIto.sky,
+  ineqGeom:okabeIto.orange,
+  ineqArith:okabeIto.vermilion,
+  ineqQuad:okabeIto.purple
 };
 var units={
   concentration:'mol·L⁻¹',
@@ -274,5 +285,5 @@ function scaleBar(ctx,o){
   ctx.fillText(o.label,cx,by+14);
   ctx.restore();
 }
-window.LabSci={version:'3.0.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,math:math,units:units,notation:notation,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
+window.LabSci={version:'3.1.0',paper:paper,okabeIto:okabeIto,cpk:cpk,physics:physics,chem:chem,bio:bio,viewport:viewport,math:math,units:units,notation:notation,palette:palette,atom:atom,unit:unit,scaleBar:scaleBar};
 })();

@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial','perm','hypergeo','condprob','bayes','explog','complex'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial','perm','hypergeo','condprob','bayes','explog','complex','zero','ineq'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -27,7 +27,9 @@ var META={
   condprob:{title:'条件概率与事件独立性',en:'Conditional probability and independent events',route:'#condprob'},
   bayes:{title:'全概率公式与贝叶斯公式',en:'Law of total probability and Bayes theorem',route:'#bayes'},
   explog:{title:'指数函数与对数函数',en:'Exponential and logarithmic functions',route:'#explog'},
-  complex:{title:'复数与复平面',en:'Complex numbers and the complex plane',route:'#complex'}
+  complex:{title:'复数与复平面',en:'Complex numbers and the complex plane',route:'#complex'},
+  zero:{title:'函数零点与二分法',en:'Function zeros and the bisection method',route:'#zero'},
+  ineq:{title:'基本不等式与均值链',en:'AM-GM inequality and the mean chain',route:'#ineq'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -51,13 +53,15 @@ var DEFAULTS={
   condprob:{pA:0.5,pB:0.4,pAB:0.2,dir:'BA'},
   bayes:{prior:0.2,sens:0.9,fpr:0.1,focus:'tp'},
   explog:{a:2.0,x0:1.2},
-  complex:{a:3,b:2,c:1,d:1,mode:'mul'}
+  complex:{a:3,b:2,c:1,d:1,mode:'mul'},
+  zero:{c:1,lo:1,hi:2,k:3},
+  ineq:{a:1,b:4}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
 var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
 var REG_X=[-4,-3,-2,-1,0,1,2,3,4,5];
 var REG_PATTERN=[0.8,-0.6,0.4,-0.9,0.5,-0.3,0.7,-0.8,0.6,-0.4];
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null,permGeom:null,hypergeoGeom:null,condGeom:null,bayesGeom:null,explogGeom:null,complexGeom:null};
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null,permGeom:null,hypergeoGeom:null,condGeom:null,bayesGeom:null,explogGeom:null,complexGeom:null,zeroGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -2542,6 +2546,226 @@ function complexCsvLines(){
   ];
   return lines;
 }
+function zeroPoly(c){
+  if(Math.abs(c)<1e-9) return 'x³ − x';
+  return 'x³ − x '+(c>0?'− ':'+ ')+N.fmt(Math.abs(c),1);
+}
+function zeroF(x,c){return x*x*x-x-c;}
+function zeroStep(a,b,c){
+  var fa=zeroF(a,c),m=(a+b)/2,fm=zeroF(m,c);
+  if(fa*fm<=0) return [a,m];
+  return [m,b];
+}
+function zeroInfo(p){
+  var c=clamp(Number(p.c),-2,2),lo=clamp(Number(p.lo),-2.5,2.3),hi=clamp(Number(p.hi),-2.3,2.5);
+  if(hi<lo+0.2){hi=clamp(lo+0.2,-2.3,2.5);if(hi<lo+0.2) lo=hi-0.2;}
+  var k=clamp(Number(p.k),0,6),kInt=Math.floor(k+1e-9),frac=k-kInt;
+  var fa=zeroF(lo,c),fb=zeroF(hi,c);
+  var endpoint=Math.abs(fa)<1e-9||Math.abs(fb)<1e-9,valid=endpoint||fa*fb<0;
+  var L=lo,R=hi;
+  for(var i=0;i<kInt;i++){
+    if(!valid) break;
+    var st=zeroStep(L,R,c);L=st[0];R=st[1];
+  }
+  if(valid&&frac>1e-9&&kInt<6){
+    var nx=zeroStep(L,R,c);
+    L=L+(nx[0]-L)*frac;R=R+(nx[1]-R)*frac;
+  }
+  var mid=(L+R)/2,fm=zeroF(mid,c),root=null;
+  if(valid){
+    if(endpoint){root=Math.abs(fa)<1e-9?lo:hi;}
+    else{
+      var ra=lo,rb=hi,rfa=fa;
+      for(var j=0;j<60;j++){
+        var rm=(ra+rb)/2,rfm=zeroF(rm,c);
+        if(rfa*rfm<=0) rb=rm;else{ra=rm;rfa=rfm;}
+      }
+      root=(ra+rb)/2;
+    }
+  }
+  var nextL=null,nextR=null;
+  if(valid&&kInt<6){var nb=zeroStep(L,R,c);nextL=nb[0];nextR=nb[1];}
+  return {c:c,lo:lo,hi:hi,k:k,kInt:kInt,frac:frac,valid:valid,endpoint:endpoint,fa:fa,fb:fb,prod:fa*fb,L:L,R:R,mid:mid,fm:fm,len:R-L,root:root,err:root===null?null:Math.abs(mid-root),nextL:nextL,nextR:nextR};
+}
+function drawZero(){
+  var cv=$('mathZeroCanvas');if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv),ctx=cv.getContext('2d'),w=size.w,h=size.h,info=zeroInfo(P.zero);
+  var map=mapRect(w,h,-2.5,2.5,-6,6,36),xr=map.xr,yr=map.yr;
+  drawAxes(ctx,w,h,map,{step:1,xLabel:'x',yLabel:'y'});
+  var ptop=map.y(yr[1]),pbot=map.y(yr[0]);
+  ctx.save();
+  ctx.fillStyle=C.zeroBracket;ctx.globalAlpha=.10;
+  ctx.fillRect(map.x(info.lo),ptop,Math.max(1,map.x(info.hi)-map.x(info.lo)),pbot-ptop);
+  ctx.globalAlpha=info.valid?.18:.22;ctx.fillStyle=info.valid?C.zeroIter:C.zeroMid;
+  ctx.fillRect(map.x(info.L),ptop,Math.max(1,map.x(info.R)-map.x(info.L)),pbot-ptop);
+  ctx.restore();
+  ctx.save();ctx.setLineDash([4,4]);ctx.lineWidth=1.2;
+  ctx.strokeStyle=C.zeroBracket;ctx.globalAlpha=.65;
+  [info.lo,info.hi].forEach(function(v){var x=map.x(v);ctx.beginPath();ctx.moveTo(x,ptop);ctx.lineTo(x,pbot);ctx.stroke();});
+  ctx.strokeStyle=C.zeroIter;ctx.globalAlpha=.9;ctx.lineWidth=1.4;
+  [info.L,info.R].forEach(function(v){var x=map.x(v);ctx.beginPath();ctx.moveTo(x,ptop);ctx.lineTo(x,pbot);ctx.stroke();});
+  ctx.restore();
+  clipPlot(ctx,w,h,36,function(){
+    ctx.strokeStyle=C.zeroCurve;ctx.lineWidth=2.2;ctx.beginPath();
+    for(var i=0;i<=240;i++){
+      var x=xr[0]+(xr[1]-xr[0])*i/240,y=zeroF(x,info.c),px=map.x(x),py=map.y(y);
+      if(i===0) ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    if(info.valid){
+      var yl=zeroF(info.L,info.c),yrv=zeroF(info.R,info.c);
+      if(map.x(info.R)-map.x(info.L)>24){
+        dotPoint(ctx,map.x(info.L),map.y(yl),C.zeroIter,3.6);
+        dotPoint(ctx,map.x(info.R),map.y(yrv),C.zeroIter,3.6);
+      }
+      var mx=map.x(info.mid),my=map.y(info.fm);
+      ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle=C.zeroMid;ctx.lineWidth=1.2;ctx.globalAlpha=.8;
+      ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx,map.y(0));ctx.stroke();ctx.restore();
+      dotPoint(ctx,mx,my,C.zeroMid,4.8);
+      if(info.root!==null){
+        var rx=map.x(info.root);
+        ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=C.zeroRoot;ctx.lineWidth=1.4;ctx.globalAlpha=.85;
+        ctx.beginPath();ctx.moveTo(rx,ptop);ctx.lineTo(rx,pbot);ctx.stroke();ctx.restore();
+        dotPoint(ctx,rx,map.y(0),C.zeroRoot,4.6);
+        softLabel(ctx,'x* ≈ '+N.fmt(info.root,4),rx+8,ptop+16,C.zeroRoot,'left');
+      }
+      softLabel(ctx,'m = '+N.fmt(info.mid,4),mx+(info.mid>=0?9:-9),my+(info.fm>=0?-12:16),C.zeroMid,info.mid>=0?'left':'right');
+    }else{
+      var mx0=map.x(info.mid),my0=map.y(info.fm);
+      dotPoint(ctx,mx0,my0,C.zeroMid,4.6);
+      softLabel(ctx,'m = '+N.fmt(info.mid,4),mx0+(info.mid>=0?9:-9),my0+(info.fm>=0?-12:16),C.zeroMid,info.mid>=0?'left':'right');
+      softLabel(ctx,'两端同号：二分法不能保证零点存在',w/2,ptop+24,C.zeroMid,'center');
+    }
+  });
+  softLabel(ctx,'函数零点与二分法 · '+zeroPoly(info.c),20,24,C.ink,'left');
+  var pill=info.valid?(info.endpoint?'端点为零点 · 精确解':(info.kInt>=6&&info.frac<1e-6?'f(a)·f(b) < 0 · 达到演示次数':'f(a)·f(b) < 0 · 可二分')):'f(a)·f(b) > 0 · 不可二分';
+  softLabel(ctx,pill,w-20,24,info.valid?C.zeroRoot:C.zeroMid,'right');
+  softLabel(ctx,'拖动底轴上的 a / b 端点调整初始区间 · k 控制二分次数 · 蓝曲线 / 橙初始区间 / 天空蓝当前区间 / 朱红中点 / 绿参考零点',w/2,h-12,C.ink,'center');
+  state.zeroGeom={w:w,h:h,map:map,loX:map.x(info.lo),hiX:map.x(info.hi)};
+}
+function syncZeroUI(){
+  var info=zeroInfo(P.zero);
+  if($('zeroC')) $('zeroC').value=info.c;
+  if($('zeroLo')) $('zeroLo').value=info.lo;
+  if($('zeroHi')) $('zeroHi').value=info.hi;
+  if($('zeroK')) $('zeroK').value=info.k;
+  if($('zeroCLbl')) $('zeroCLbl').textContent='c = '+N.fmt(info.c,1);
+  if($('zeroLoLbl')) $('zeroLoLbl').textContent='a = '+N.fmt(info.lo,1);
+  if($('zeroHiLbl')) $('zeroHiLbl').textContent='b = '+N.fmt(info.hi,1);
+  if($('zeroKLbl')){
+    var kt=Math.abs(info.k-Math.round(info.k))<1e-3?String(Math.round(info.k)):N.fmt(info.k,1);
+    $('zeroKLbl').textContent='k = '+kt;
+  }
+  if($('zeroPill')) $('zeroPill').textContent=info.valid?(info.endpoint?'端点为零点 · 精确解':'f(a)·f(b) < 0 · 可二分'):'f(a)·f(b) > 0 · 不可二分';
+  if($('zeroIntervalMetric')) $('zeroIntervalMetric').textContent='['+N.fmt(info.L,4)+', '+N.fmt(info.R,4)+']';
+  if($('zeroMidMetric')) $('zeroMidMetric').textContent='x ≈ '+N.fmt(info.mid,4);
+  if($('zeroFMetric')) $('zeroFMetric').textContent='f(m) = '+N.fmt(info.fm,4);
+  if($('zeroLenMetric')) $('zeroLenMetric').textContent='b − a = '+N.fmt(info.len,4);
+  if($('zeroFuncFormula')) $('zeroFuncFormula').textContent='研究函数 f(x) = '+zeroPoly(info.c)+'（参数 c = '+N.fmt(info.c,1)+'）的零点：方程 '+zeroPoly(info.c)+' = 0 的实数根，即曲线 y = f(x) 与 x 轴交点的横坐标。';
+  if($('zeroCondFormula')){
+    var ct;
+    if(info.valid){
+      if(info.endpoint){
+        ct='初始区间 ['+N.fmt(info.lo,1)+', '+N.fmt(info.hi,1)+'] 的端点处函数值为 0，端点即为精确零点；该情形无需二分即可得到零点。';
+      }else{
+        ct='在初始区间 ['+N.fmt(info.lo,1)+', '+N.fmt(info.hi,1)+'] 上 f(x) 连续，f(a) = '+N.fmt(info.fa,4)+'，f(b) = '+N.fmt(info.fb,4)+'，f(a)·f(b) = '+N.fmt(info.prod,4)+' < 0，由零点存在性定理，区间 (a, b) 内至少存在一个零点。';
+      }
+    }else{
+      ct='在初始区间 ['+N.fmt(info.lo,1)+', '+N.fmt(info.hi,1)+'] 上 f(a) = '+N.fmt(info.fa,4)+'，f(b) = '+N.fmt(info.fb,4)+'，f(a)·f(b) = '+N.fmt(info.prod,4)+' > 0，两端同号，零点存在性定理的条件不满足，不能据此判定区间内有零点。';
+    }
+    $('zeroCondFormula').textContent=ct;
+  }
+  if($('zeroStepFormula')){
+    var st=info.valid?('二分法：第 '+info.kInt+' 次二分后区间为 ['+N.fmt(info.L,4)+', '+N.fmt(info.R,4)+']，取中点 m = (L + R)/2 = '+N.fmt(info.mid,4)+'，f(m) = '+N.fmt(info.fm,4)+'；计算中点函数值并把区间缩小一半，当前区间长度为 '+N.fmt(info.len,4)+'。'):('二分法：初始区间两端同号，算法不能保证逼近零点；当前仅显示中点 m = '+N.fmt(info.mid,4)+' 与 f(m) = '+N.fmt(info.fm,4)+'，区间不收缩。');
+    $('zeroStepFormula').textContent=st;
+  }
+  if($('zeroNextFormula')){
+    var nt;
+    if(!info.valid) nt='由于初始区间两端同号，二分法无法保证收敛到零点；请调整 c 或初始区间 [a, b]，使 f(a)·f(b) < 0。';
+    else if(info.kInt>=6) nt='已达到本演示的最大二分次数 6；理论上可继续二分使区间任意缩小，精确度由区间长度（或 |m − x*|）控制。';
+    else nt='继续二分：由 f(L)·f(m) 与 f(m)·f(R) 的符号确定保留左半区间 [L, m] 或右半区间 [m, R]；下一次二分后的区间为 ['+N.fmt(info.nextL,4)+', '+N.fmt(info.nextR,4)+']，区间长度变为 '+N.fmt(info.nextR-info.nextL,4)+'。';
+    $('zeroNextFormula').textContent=nt;
+  }
+  if($('zeroNote')){
+    var note;
+    if(info.valid){
+      note=zeroPoly(info.c)+' = 0 的零点近似值为 m = '+N.fmt(info.mid,4)+'（已二分 '+info.kInt+' 次），当前区间 ['+N.fmt(info.L,4)+', '+N.fmt(info.R,4)+']，区间长度 '+N.fmt(info.len,4)+'；f(m) = '+N.fmt(info.fm,4)+'；参考零点 x* ≈ '+N.fmt(info.root,4)+'，误差 |m − x*| = '+N.fmt(info.err,4)+'。';
+    }else{
+      note='当前初始区间 ['+N.fmt(info.lo,1)+', '+N.fmt(info.hi,1)+'] 两端函数值同号，二分法不适用；请调整 c 或 [a, b]，使 f(a)·f(b) < 0。';
+    }
+    $('zeroNote').textContent=note;
+  }
+}
+function zeroCsvLines(){
+  var info=zeroInfo(P.zero);
+  return [['项目','数值'],['模块','函数零点与二分法'],['函数','f(x) = '+zeroPoly(info.c)],['参数 c',N.fmt(info.c,2)],['初始区间','['+N.fmt(info.lo,2)+', '+N.fmt(info.hi,2)+']'],['f(a)',N.fmt(info.fa,4)],['f(b)',N.fmt(info.fb,4)],['是否可二分',info.valid?'是':'否'],['二分次数 k',String(info.kInt)],['当前区间','['+N.fmt(info.L,4)+', '+N.fmt(info.R,4)+']'],['区间长度',N.fmt(info.len,4)],['中点近似值 m',N.fmt(info.mid,4)],['f(m)',N.fmt(info.fm,4)],['参考零点 x*',info.root===null?'—':N.fmt(info.root,4)],['误差 |m − x*|',info.err===null?'—':N.fmt(info.err,4)],['二分公式','m = (a + b) / 2，区间长度每次二分减半']];
+}
+function ineqInfo(p){
+  var a=clamp(Math.round(Number(p.a)*5)/5,0.4,4),b=clamp(Math.round(Number(p.b)*5)/5,0.4,4);
+  var H=2*a*b/(a+b),G=Math.sqrt(a*b),A=(a+b)/2,Q=Math.sqrt((a*a+b*b)/2);
+  var equal=Math.abs(a-b)<1e-9;
+  return {a:a,b:b,H:H,G:G,A:A,Q:Q,equal:equal,strict:!equal,sum:a+b,prod:a*b,ratio:a/b+b/a,ag:A-G,gh:G-H,qa:Q-A};
+}
+function drawIneq(){
+  var cv=$('mathIneqCanvas');if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv),ctx=cv.getContext('2d'),w=size.w,h=size.h,info=ineqInfo(P.ineq);
+  clearPaper(ctx,w,h);
+  var pad=26,top=54,bottom=h-46,leftW=w*0.57;
+  var scale=Math.min((leftW-pad*2-14)/(info.a+info.G+0.32),(bottom-top-24)/Math.max(info.b,info.G,1));
+  var rectW=info.a*scale,rectH=info.b*scale,sq=info.G*scale,gap=14,totalW=rectW+gap+sq;
+  var sx=Math.max(pad,(leftW-totalW)/2),base=bottom-2,ry=base-rectH,qx=sx+rectW+gap,qy=base-sq;
+  ctx.save();
+  ctx.fillStyle=C.ineqRect;ctx.globalAlpha=.14;ctx.fillRect(sx,ry,rectW,rectH);
+  ctx.globalAlpha=.16;ctx.fillStyle=C.ineqSquare;ctx.fillRect(qx,qy,sq,sq);
+  ctx.restore();
+  ctx.strokeStyle=C.ineqRect;ctx.lineWidth=2.1;ctx.strokeRect(sx+.5,ry+.5,Math.max(1,rectW-1),Math.max(1,rectH-1));
+  ctx.strokeStyle=C.ineqSquare;ctx.lineWidth=2.1;ctx.strokeRect(qx+.5,qy+.5,Math.max(1,sq-1),Math.max(1,sq-1));
+  softLabel(ctx,'ab = '+N.fmt(info.prod,2),sx+rectW/2,ry-9,C.ineqRect,'center');
+  softLabel(ctx,'G² = '+N.fmt(info.prod,2),qx+sq/2,qy-9,C.ineqSquare,'center');
+  softLabel(ctx,'a = '+N.fmt(info.a,1),sx+rectW/2,base+15,C.ineqRect,'center');
+  softLabel(ctx,'√(ab) = '+N.fmt(info.G,2),qx+sq/2,base+15,C.ineqSquare,'center');
+  ctx.save();ctx.translate(sx-9,ry+rectH/2);ctx.rotate(-Math.PI/2);
+  softLabel(ctx,'b = '+N.fmt(info.b,1),0,0,C.ineqRect,'center');ctx.restore();
+  var rx0=leftW+10,rx1=w-20,rowTop=top+22,bx0=rx0+20,bx1=rx1-42,barW=Math.max(24,bx1-bx0),rowH=(bottom-rowTop)/4;
+  softLabel(ctx,'均值链比较',rx0,top+8,C.ink,'left');
+  var rows=[['H',info.H,C.ineqHarm],['G',info.G,C.ineqGeom],['A',info.A,C.ineqArith],['Q',info.Q,C.ineqQuad]];
+  rows.forEach(function(r,i){
+    var cy=rowTop+rowH*(i+.5);
+    softLabel(ctx,r[0],rx0,cy+1,C.ink,'left');
+    ctx.fillStyle=C.grid;ctx.fillRect(bx0,cy-2,barW,4);
+    var bw=Math.max(2,(r[1]/info.Q)*barW);
+    ctx.fillStyle=r[2];ctx.fillRect(bx0,cy-4,bw,8);
+    softLabel(ctx,N.fmt(r[1],2),rx1,cy+1,C.ink,'right');
+  });
+  softLabel(ctx,'基本不等式与均值链 · a, b > 0',20,24,C.ink,'left');
+  softLabel(ctx,info.equal?'a = b · 取等号':'a ≠ b · 严格不等',w-20,24,info.equal?C.ineqSquare:C.ineqArith,'right');
+  softLabel(ctx,'蓝矩形 a×b 与绿正方形 (√ab)² 面积相等 · 右侧均值条满足 H ≤ G ≤ A ≤ Q',w/2,h-12,C.ink,'center');
+  state.ineqGeom={w:w,h:h};
+}
+function syncIneqUI(){
+  var info=ineqInfo(P.ineq);
+  if($('ineqA')) $('ineqA').value=info.a;
+  if($('ineqB')) $('ineqB').value=info.b;
+  if($('ineqALbl')) $('ineqALbl').textContent='a = '+N.fmt(info.a,1);
+  if($('ineqBLbl')) $('ineqBLbl').textContent='b = '+N.fmt(info.b,1);
+  if($('ineqPill')) $('ineqPill').textContent=info.equal?'a = b · 取等号':'a ≠ b · 严格不等';
+  if($('ineqHMetric')) $('ineqHMetric').textContent='H = '+N.fmt(info.H,4);
+  if($('ineqGMetric')) $('ineqGMetric').textContent='G = '+N.fmt(info.G,4);
+  if($('ineqAMetric')) $('ineqAMetric').textContent='A = '+N.fmt(info.A,4);
+  if($('ineqQMetric')) $('ineqQMetric').textContent='Q = '+N.fmt(info.Q,4);
+  if($('ineqCoreFormula')){
+    var eqTail=info.equal?('a = b = '+N.fmt(info.a,1)+'，取等号，A − G = 0.0000。'):('a ≠ b，严格不等，A − G = '+N.fmt(info.ag,4)+'。');
+    $('ineqCoreFormula').textContent='基本不等式：对 a, b > 0，有 (a + b)/2 ≥ √(ab)，当且仅当 a = b 时取等号。当前 a = '+N.fmt(info.a,1)+'，b = '+N.fmt(info.b,1)+'：(a + b)/2 = '+N.fmt(info.A,4)+'，√(ab) = '+N.fmt(info.G,4)+'；'+eqTail;
+  }
+  if($('ineqChainFormula')) $('ineqChainFormula').textContent='均值链：H ≤ G ≤ A ≤ Q。H = 2ab/(a+b) = '+N.fmt(info.H,4)+'，G = √(ab) = '+N.fmt(info.G,4)+'，A = (a+b)/2 = '+N.fmt(info.A,4)+'，Q = √((a²+b²)/2) = '+N.fmt(info.Q,4)+'；当且仅当 a = b 时四者相等。';
+  if($('ineqSumProdFormula')) $('ineqSumProdFormula').textContent='最值应用（以当前值为定值）：a + b = '+N.fmt(info.sum,2)+'，ab = '+N.fmt(info.prod,2)+'。若和 S = '+N.fmt(info.sum,2)+' 固定，则 ab ≤ (S/2)² = '+N.fmt(info.sum*info.sum/4,2)+'，当 a = b = '+N.fmt(info.sum/2,2)+' 时取等；若积 P = '+N.fmt(info.prod,2)+' 固定，则 a + b ≥ 2√P = '+N.fmt(2*Math.sqrt(info.prod),2)+'，当 a = b = '+N.fmt(info.G,2)+' 时取等。';
+  if($('ineqProofFormula')) $('ineqProofFormula').textContent='证明链：A − G = (√a − √b)² / 2 ≥ 0；G − H = √(ab)(√a − √b)² / (a + b) ≥ 0；Q² − A² = (a − b)² / 4 ≥ 0，故 H ≤ G ≤ A ≤ Q；另有 a/b + b/a ≥ 2（当且仅当 a = b 时取等号）。';
+  if($('ineqNote')) $('ineqNote').textContent='a = '+N.fmt(info.a,1)+'，b = '+N.fmt(info.b,1)+'：A = '+N.fmt(info.A,4)+'，G = '+N.fmt(info.G,4)+'，H = '+N.fmt(info.H,4)+'，Q = '+N.fmt(info.Q,4)+'，满足 H ≤ G ≤ A ≤ Q；'+(info.equal?'因 a = b，四者相等（取等号）。':'因 a ≠ b，各不等式均为严格不等。');
+}
+function ineqCsvLines(){
+  var info=ineqInfo(P.ineq);
+  return [['项目','数值'],['模块','基本不等式与均值链'],['a',N.fmt(info.a,2)],['b',N.fmt(info.b,2)],['a + b',N.fmt(info.sum,2)],['ab',N.fmt(info.prod,2)],['调和平均 H',N.fmt(info.H,4)],['几何平均 G',N.fmt(info.G,4)],['算术平均 A',N.fmt(info.A,4)],['平方平均 Q',N.fmt(info.Q,4)],['基本不等式差 A − G',N.fmt(info.ag,4)],['取等条件',info.equal?'a = b（取等）':'a ≠ b（严格不等）'],['a/b + b/a',N.fmt(info.ratio,4)],['和定积最大 (a+b)²/4',N.fmt(info.sum*info.sum/4,4)],['积定和最小 2√(ab)',N.fmt(2*Math.sqrt(info.prod),4)]];
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -2566,6 +2790,8 @@ function drawModule(key){
   else if(key==='bayes') drawBayes();
   else if(key==='explog') drawExplog();
   else if(key==='complex') drawComplex();
+  else if(key==='zero') drawZero();
+  else if(key==='ineq') drawIneq();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -2590,6 +2816,8 @@ function syncUI(key){
   if(key==='bayes'||!key) syncBayesUI();
   if(key==='explog'||!key) syncExplogUI();
   if(key==='complex'||!key) syncComplexUI();
+  if(key==='zero'||!key) syncZeroUI();
+  if(key==='ineq'||!key) syncIneqUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -2695,6 +2923,12 @@ function setParams(key,patch){
       if(k==='x0') p.x0=clamp(Math.round(v*10)/10,-1.5,1.5);
     }else if(key==='complex'){
       if(k==='a'||k==='b'||k==='c'||k==='d') p[k]=clamp(Math.round(v*2)/2,-4,4);
+    }else if(key==='zero'){
+      if(k==='c') p.c=clamp(Math.round(v*10)/10,-2,2);
+      if(k==='lo'||k==='hi') p[k]=v;
+      if(k==='k') p.k=clamp(Math.round(v),0,6);
+    }else if(key==='ineq'){
+      if(k==='a'||k==='b') p[k]=v;
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
@@ -2735,6 +2969,20 @@ function setParams(key,patch){
   if(key==='complex'){
     ['a','b','c','d'].forEach(function(k){ p[k]=clamp(Math.round(p[k]*2)/2,-4,4); });
     if(p.mode!=='mul'&&p.mode!=='div') p.mode='mul';
+  }
+  if(key==='zero'){
+    p.c=clamp(Math.round(p.c*10)/10,-2,2);
+    p.k=clamp(Math.round(p.k),0,6);
+    p.lo=clamp(Math.round(p.lo*10)/10,-2.5,2.3);
+    p.hi=clamp(Math.round(p.hi*10)/10,-2.3,2.5);
+    if(p.hi<p.lo+0.2){
+      if(('lo' in src)&&!('hi' in src)) p.lo=Math.round((p.hi-0.2)*10)/10;
+      else p.hi=Math.round((p.lo+0.2)*10)/10;
+    }
+    p.lo=clamp(p.lo,-2.5,2.3); p.hi=clamp(p.hi,-2.3,2.5);
+  }
+  if(key==='ineq'){
+    p.a=clamp(Math.round(p.a*5)/5,0.4,4); p.b=clamp(Math.round(p.b*5)/5,0.4,4);
   }
   syncUI(key);
   drawModule(key);
@@ -2811,6 +3059,14 @@ function stopAnim(){
     ['a','b','c','d'].forEach(function(k){ P.complex[k]=clamp(Math.round(P.complex[k]*2)/2,-4,4); });
     syncComplexUI(); drawComplex();
   }
+  if(prev&&prev.key==='zero'){
+    P.zero.k=clamp(Math.round(P.zero.k),0,6);
+    syncZeroUI(); drawZero();
+  }
+  if(prev&&prev.key==='ineq'){
+    P.ineq.a=clamp(Math.round(P.ineq.a*5)/5,0.4,4); P.ineq.b=clamp(Math.round(P.ineq.b*5)/5,0.4,4);
+    syncIneqUI(); drawIneq();
+  }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
 function startAnim(key,target,dur){
@@ -2858,6 +3114,8 @@ function startAnim(key,target,dur){
       if(key==='bayes'){ P.bayes.prior=clamp(Math.round(P.bayes.prior*100)/100,0.01,0.6); }
       if(key==='explog'){ P.explog.a=clamp(Math.round(P.explog.a*10)/10,0.2,3); P.explog.x0=clamp(Math.round(P.explog.x0*10)/10,-1.5,1.5); }
       if(key==='complex'){ ['a','b','c','d'].forEach(function(k){ P.complex[k]=clamp(Math.round(P.complex[k]*2)/2,-4,4); }); }
+      if(key==='zero'){ P.zero.k=clamp(Math.round(P.zero.k),0,6); }
+      if(key==='ineq'){ P.ineq.a=clamp(Math.round(P.ineq.a*5)/5,0.4,4); P.ineq.b=clamp(Math.round(P.ineq.b*5)/5,0.4,4); }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -2921,6 +3179,11 @@ function demo(key){
     startAnim('explog',{a:P.explog.a>=1?0.5:2.0},3600);
   }else if(key==='complex'){
     startAnimComplex();
+  }else if(key==='zero'){
+    startAnim('zero',{k:P.zero.k<6?6:0},4200);
+  }else if(key==='ineq'){
+    if(Math.abs(P.ineq.a-P.ineq.b)<0.05) startAnim('ineq',{a:0.6,b:3.6},3200);
+    else startAnim('ineq',{a:P.ineq.b},3200);
   }
   return true;
 }
@@ -3046,6 +3309,12 @@ function csvCurrent(){
   }else if(k==='complex'){
     name='数学演示-复数与复平面.csv';
     lines=complexCsvLines();
+  }else if(k==='zero'){
+    name='数学演示-函数零点与二分法.csv';
+    lines=zeroCsvLines();
+  }else if(k==='ineq'){
+    name='数学演示-基本不等式与均值链.csv';
+    lines=ineqCsvLines();
   }else{
     name='数学演示-全概率公式与贝叶斯公式.csv';
     lines=bayesCsvLines();
@@ -3144,6 +3413,15 @@ function summaryCurrent(){
     var rel=cx.mode==='mul'?'|z·w| = |z|·|w|，arg(z·w) = arg z + arg w（mod 360°）':'|z÷w| = |z|/|w|，arg(z÷w) = arg z − arg w（mod 360°）';
     return head+rs+' = '+fmtZ(cx.res.re,cx.res.im,2)+'；|'+rs+'| = '+N.fmt(cx.mr,4)+'，'+(cx.ar===null?'辐角无定义':'arg('+rs+') = '+N.fmt(cx.ar,2)+'°')+'；'+rel;
   }
+  if(k==='zero'){
+    var zr=zeroInfo(P.zero);
+    if(!zr.valid) return '区间 ['+N.fmt(zr.lo,1)+', '+N.fmt(zr.hi,1)+'] 两端函数值同号，二分法不适用；f(a) = '+N.fmt(zr.fa,4)+'，f(b) = '+N.fmt(zr.fb,4)+'；中点 m = '+N.fmt(zr.mid,4)+'，f(m) = '+N.fmt(zr.fm,4);
+    return zeroPoly(zr.c)+' = 0 的零点近似值为 m = '+N.fmt(zr.mid,4)+'（二分 '+zr.kInt+' 次）；当前区间 ['+N.fmt(zr.L,4)+', '+N.fmt(zr.R,4)+']，区间长度 '+N.fmt(zr.len,4)+'；f(a) = '+N.fmt(zr.fa,4)+'，f(b) = '+N.fmt(zr.fb,4)+'，f(m) = '+N.fmt(zr.fm,4)+'；参考零点 x* ≈ '+N.fmt(zr.root,4)+'，误差 |m − x*| = '+N.fmt(zr.err,4);
+  }
+  if(k==='ineq'){
+    var iq=ineqInfo(P.ineq);
+    return 'a = '+N.fmt(iq.a,1)+'，b = '+N.fmt(iq.b,1)+'（'+(iq.equal?'a = b，取等号':'a ≠ b，严格不等')+'）；H = '+N.fmt(iq.H,4)+' ≤ G = '+N.fmt(iq.G,4)+' ≤ A = '+N.fmt(iq.A,4)+' ≤ Q = '+N.fmt(iq.Q,4)+'；a + b = '+N.fmt(iq.sum,2)+'，ab = '+N.fmt(iq.prod,2)+'；a/b + b/a = '+N.fmt(iq.ratio,2)+'；和定积最大 (a+b)²/4 = '+N.fmt(iq.sum*iq.sum/4,2)+'，积定和最小 2√(ab) = '+N.fmt(2*Math.sqrt(iq.prod),2)+'；当且仅当 a = b 时取等号。';
+  }
   var hp=hyperInfo(P.hyper);
   return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
 }
@@ -3234,6 +3512,12 @@ function bindModuleEvents(){
   bindRange('complexB',function(v){ setParams('complex',{b:v}); setMsg(''); });
   bindRange('complexC',function(v){ setParams('complex',{c:v}); setMsg(''); });
   bindRange('complexD',function(v){ setParams('complex',{d:v}); setMsg(''); });
+  bindRange('zeroC',function(v){ setParams('zero',{c:v}); setMsg(''); });
+  bindRange('zeroLo',function(v){ setParams('zero',{lo:v}); setMsg(''); });
+  bindRange('zeroHi',function(v){ setParams('zero',{hi:v}); setMsg(''); });
+  bindRange('zeroK',function(v){ setParams('zero',{k:v}); setMsg(''); });
+  bindRange('ineqA',function(v){ setParams('ineq',{a:v}); setMsg(''); });
+  bindRange('ineqB',function(v){ setParams('ineq',{b:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -3257,6 +3541,8 @@ function bindModuleEvents(){
   $$('.math-preset-bayes').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('bayes',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-explog').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('explog',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-complex').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('complex',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-zero').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('zero',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-ineq').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('ineq',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-complex-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('complex',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-cond-dir').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('condprob',{dir:btn.dataset.dir}); setMsg(''); }); });
   $$('.math-bayes-focus').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('bayes',{focus:btn.dataset.focus}); setMsg(''); }); });
@@ -3621,6 +3907,32 @@ function bindModuleEvents(){
     cpcv2.addEventListener('pointerup',function(){ cxdrag=''; });
     cpcv2.addEventListener('pointercancel',function(){ cxdrag=''; });
   }
+  var zcv=$('mathZeroCanvas');
+  if(zcv){
+    var zdrag='';
+    function zeroPointerX(ev){
+      var g=state.zeroGeom; if(!g) return null;
+      var r=zcv.getBoundingClientRect();
+      return {x:ev.clientX-r.left,g:g};
+    }
+    function moveZero(ev){
+      var p=zeroPointerX(ev); if(!p||!zdrag) return;
+      var g=p.g,wx=g.map.xr[0]+(p.x-g.map.pad)/(g.w-2*g.map.pad)*(g.map.xr[1]-g.map.xr[0]);
+      if(zdrag==='lo') setParams('zero',{lo:wx}); else setParams('zero',{hi:wx});
+      setMsg('');
+    }
+    zcv.addEventListener('pointerdown',function(ev){
+      var p=zeroPointerX(ev); if(!p) return;
+      var dl=Math.abs(p.x-p.g.loX), dh=Math.abs(p.x-p.g.hiX);
+      if(dl>28&&dh>28) return;
+      zdrag=dl<=dh?'lo':'hi';
+      try{zcv.setPointerCapture(ev.pointerId);}catch(e){}
+      moveZero(ev);
+    });
+    zcv.addEventListener('pointermove',function(ev){ if(zdrag) moveZero(ev); });
+    zcv.addEventListener('pointerup',function(){ zdrag=''; });
+    zcv.addEventListener('pointercancel',function(){ zdrag=''; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -3634,7 +3946,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.9.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'3.0.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();
