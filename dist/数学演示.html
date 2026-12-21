@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布 / 条件概率 / 贝叶斯公式</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布 / 条件概率 / 贝叶斯公式</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 18 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）、排列与组合（排列数 A(n, m) / 组合数 C(n, m) / 阶乘关系）、超几何分布与不放回抽样（总体与目标元素 / 分布列 / 期望 / 方差 / 最可能值）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 20 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）、排列与组合（排列数 A(n, m) / 组合数 C(n, m) / 阶乘关系）、超几何分布与不放回抽样（总体与目标元素 / 分布列 / 期望 / 方差 / 最可能值）、条件概率与事件独立性（面积比例 Venn 图 / P(B|A) 与 P(A|B) / 乘法公式 / 独立与互斥辨析）、全概率公式与贝叶斯公式（每 100 人四格分布 / 先验与后验 / 假阳性稀释 / 阳性似然比 LR⁺）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -57,6 +57,8 @@
       <button class="subtab" data-math="binomial" role="tab" aria-selected="false">计数原理与二项式定理</button>
       <button class="subtab" data-math="perm" role="tab" aria-selected="false">排列与组合</button>
       <button class="subtab" data-math="hypergeo" role="tab" aria-selected="false">超几何分布与不放回抽样</button>
+      <button class="subtab" data-math="condprob" role="tab" aria-selected="false">条件概率与事件独立性</button>
+      <button class="subtab" data-math="bayes" role="tab" aria-selected="false">全概率公式与贝叶斯公式</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -945,6 +947,114 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">超几何分布是不放回抽样，各次抽取不独立，不能用二项分布公式直接算 P(X = k)；k 的取值范围要同时满足 0 ≤ k ≤ n、k ≤ M 且 n − k ≤ N − M，即 max(0, n − (N − M)) ≤ k ≤ min(n, M)；组合数 C(M, k) 中 k 必须不超过 M，C(N − M, n − k) 中 n − k 不能超过 N − M；分母是 C(N, n) 而不是 C(N, M) 或 Nⁿ；方差中的系数是 (N − n)/(N − 1)，不要漏掉有限总体修正；区分“任取 n 个”与“逐次抽取”的表述，不放回时二者等价。</p></div>
     </div>
     <div class="math-terms" aria-label="超几何分布术语"><span><b>超几何分布</b> hypergeometric distribution</span><span><b>不放回抽样</b> sampling without replacement</span><span><b>目标元素</b> target items</span><span><b>分布列</b> probability distribution</span><span><b>期望</b> expectation</span><span><b>方差</b> variance</span></div>
+  </div>
+
+  <div id="math-condprob" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathCondprobCanvas" aria-label="条件概率与事件独立性：面积比例 Venn 图与条件概率条"></canvas></div>
+        <p class="sci-figcaption"><b>图 19 · 条件概率与事件独立性（Venn 图面积比例与条件概率条）</b>左框 Ω 的概率为 1；圆 A、B 的面积分别与 P(A)、P(B) 成正比，圆交叠面积与 P(A∩B) 成正比（自动求解圆心距使面积精确匹配）。天蓝为仅 A、琥珀为仅 B、朱红为 A∩B；绿色粗边表示当前作为条件的事件，右侧两条横条分别把条件事件归一化后展示 P(B|A) 与 P(A|B) 中交叠所占比例。点击 Venn 左半区或右半区可切换条件视角。</p>
+        <div class="math-legend" aria-label="条件概率图例"><span><i class="math-dot c-sky"></i>仅 A 发生</span><span><i class="math-dot c-fe2"></i>仅 B 发生</span><span><i class="math-dot c-vb"></i>A∩B 同时发生</span><span><i class="math-dot c-sum"></i>当前条件事件 / 独立</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>P(B|A)</span><b id="condBAMetric">P(B|A) = 0.4000</b></div>
+          <div class="metric"><span>P(A|B)</span><b id="condABMetric">P(A|B) = 0.5000</b></div>
+          <div class="metric"><span>并事件概率</span><b id="condUnionMetric">P(A∪B) = 0.7000</b></div>
+          <div class="metric"><span>事件关系</span><b id="condIndepMetric">相互独立</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathCondprobDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathCondprobReset">重置</button>
+          <button class="btn small" id="mathCondprobCsv">导出 CSV</button>
+          <button class="btn small" id="mathCondprobSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>条件概率参数</h2><span class="pill" id="condPill">P(B|A) = 0.4000</span></div>
+        <div class="control"><label><span>P(A)</span><b id="condPALbl">P(A) = 0.50</b></label><input type="range" id="condPA" min="0.05" max="0.95" step="0.05" value="0.5" aria-label="事件 A 的概率 P(A)"></div>
+        <div class="control"><label><span>P(B)</span><b id="condPBLbl">P(B) = 0.40</b></label><input type="range" id="condPB" min="0.05" max="0.95" step="0.05" value="0.4" aria-label="事件 B 的概率 P(B)"></div>
+        <div class="control"><label><span>P(A∩B)（受 P(A)、P(B) 约束）</span><b id="condPABLbl">P(A∩B) = 0.20</b></label><input type="range" id="condPAB" min="0" max="0.4" step="0.05" value="0.2" aria-label="交事件概率 P(A∩B)"></div>
+        <p class="note math-line">条件概率 P(B|A) = P(A∩B) / P(A) 表示在事件 A 已发生的条件下事件 B 发生的概率；当 P(A∩B) = P(A)·P(B) 时 A 与 B 相互独立，此时 P(B|A) = P(B)。P(A∩B) 的合法范围是 [max(0, P(A)+P(B)−1), min(P(A), P(B))]。</p>
+        <div class="row math-presets">
+          <button class="btn small math-cond-dir on" data-dir="BA" aria-pressed="true">以 A 为条件 P(B|A)</button>
+          <button class="btn small math-cond-dir" data-dir="AB" aria-pressed="false">以 B 为条件 P(A|B)</button>
+        </div>
+        <div class="row math-presets">
+          <button class="btn small math-preset-condprob" data-preset='{"pA":0.5,"pB":0.4,"pAB":0.2,"dir":"BA"}'>独立事件</button>
+          <button class="btn small math-preset-condprob" data-preset='{"pA":0.6,"pB":0.5,"pAB":0.4,"dir":"BA"}'>正相关</button>
+          <button class="btn small math-preset-condprob" data-preset='{"pA":0.6,"pB":0.5,"pAB":0.2,"dir":"BA"}'>负相关</button>
+          <button class="btn small math-preset-condprob" data-preset='{"pA":0.4,"pB":0.35,"pAB":0,"dir":"BA"}'>互斥</button>
+          <button class="btn small math-preset-condprob" data-preset='{"pA":0.35,"pB":0.6,"pAB":0.35,"dir":"BA"}'>A ⊆ B</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>条件概率、乘法公式与独立性</h3>
+          <p class="formula" id="condDefFormula">P(B|A) = P(A∩B) / P(A) = 0.20 / 0.50 = 0.4000；P(A|B) = P(A∩B) / P(B) = 0.20 / 0.40 = 0.5000</p>
+          <p class="formula" id="condMulFormula">P(A∩B) = P(A) · P(B|A) = 0.50 × 0.4000 = 0.2000；P(A∩B) = P(B) · P(A|B) = 0.40 × 0.5000 = 0.2000</p>
+          <p class="formula" id="condIndepFormula">P(A)P(B) = 0.50 × 0.40 = 0.2000，P(A∩B) = 0.20；P(A∩B) = P(A)P(B) ⇔ A 与 B 相互独立，此时 P(B|A) = P(B)</p>
+          <p class="formula" id="condUnionFormula">P(A∪B) = P(A) + P(B) − P(A∩B) = 0.50 + 0.40 − 0.20 = 0.7000；A∪B 外部概率 = 0.3000</p>
+          <p class="note math-line" id="condNote">P(A) = 0.50，P(B) = 0.40，P(A∩B) = 0.20：在 A 已发生的条件下 B 发生的概率 P(B|A) = 0.4000，在 B 已发生的条件下 A 发生的概率 P(A|B) = 0.5000；当前相互独立。互斥（P(AB)=0）与独立是不同概念，点击画布左侧 A 区域或右侧 B 区域可切换条件概率视角。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">条件概率：一般地，设 A、B 为两个随机事件，且 P(A) &gt; 0，称 P(B|A) = P(A∩B) / P(A) 为在事件 A 发生的条件下事件 B 发生的条件概率。乘法公式：P(A∩B) = P(A)·P(B|A) = P(B)·P(A|B)。事件独立性：若 P(A∩B) = P(A)·P(B)，则称事件 A 与事件 B 相互独立，此时 P(B|A) = P(B)、P(A|B) = P(A)。并事件概率：P(A∪B) = P(A) + P(B) − P(A∩B)。互斥事件满足 P(A∩B) = 0，不能同时发生，与“一个事件发生不影响另一个事件发生”的独立性含义不同。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">由 P(A∩B) 与 P(A) 求条件概率；由条件概率反求交事件概率或利用乘法公式求积事件概率；判断两个事件是否相互独立（定义法 P(AB)=P(A)P(B)、条件概率法 P(B|A)=P(B)）；互斥事件与独立事件的辨析；古典概型下缩减样本空间求条件概率；摸球、抽检、比赛胜负、遗传或电路开关等实际情境；独立事件同时发生的概率与至少发生一个的概率；与全概率公式、贝叶斯公式及二项分布综合。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">P(B|A) 与 P(A|B) 一般不相等，条件事件不同；P(B|A) 的样本空间缩减为 A，分母是 P(A) 而不是 P(B) 或 1；P(A∩B) 的取值范围受 P(A)、P(B) 约束，不要取超出上下界的值；独立事件满足 P(AB)=P(A)P(B)，互斥事件满足 P(AB)=0，两者不能混淆；独立事件可以同时发生，互斥事件不能同时发生；只有当 P(A)&gt;0 时 P(B|A) 才有定义；不要把“互斥”误判为“独立”，也不要在 P(AB)≠P(A)P(B) 时套用 P(AB)=P(A)P(B)。</p></div>
+    </div>
+    <div class="math-terms" aria-label="条件概率术语"><span><b>条件概率</b> conditional probability</span><span><b>交事件</b> intersection of events</span><span><b>并事件</b> union of events</span><span><b>相互独立</b> mutually independent</span><span><b>互斥事件</b> mutually exclusive events</span><span><b>乘法公式</b> multiplication rule</span></div>
+  </div>
+
+  <div id="math-bayes" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathBayesCanvas" aria-label="全概率公式与贝叶斯公式：每 100 人四格分布与先验、全概率、后验三条横条"></canvas></div>
+        <p class="sci-figcaption"><b>图 20 · 全概率公式与贝叶斯公式（每 100 人四格分布与概率分解）</b>左侧 10 × 10 小方格代表 100 人：朱红为真阳性 TP（患病且阳性）、琥珀为假阳性 FP（未患病却阳性）、天蓝为假阴性 FN（患病却阴性）、空心灰格为真阴性 TN。右侧三条横条依次表示先验 P(A)、全概率 P(B) = TP + FP、后验 P(A|B) = TP / P(B) 或 P(Aᶜ|B) = FP / P(B) 的构成。点击真阳性 / 假阳性图例或后验横条可切换后验视角。</p>
+        <div class="math-legend" aria-label="贝叶斯公式图例"><span><i class="math-dot c-vb"></i>真阳性 TP</span><span><i class="math-dot c-fe2"></i>假阳性 FP</span><span><i class="math-dot c-sky"></i>假阴性 FN</span><span><i class="math-dot c-grid"></i>真阴性 TN</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>先验 P(A)</span><b id="bayesPriorMetric">P(A) = 20.00%</b></div>
+          <div class="metric"><span>全概率 P(B)</span><b id="bayesTotalMetric">P(B) = 26.00%</b></div>
+          <div class="metric"><span>后验 P(A|B)</span><b id="bayesPostMetric">P(A|B) = 69.23%</b></div>
+          <div class="metric"><span>后验 P(Aᶜ|B)</span><b id="bayesFalseMetric">P(Aᶜ|B) = 30.77%</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathBayesDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathBayesReset">重置</button>
+          <button class="btn small" id="mathBayesCsv">导出 CSV</button>
+          <button class="btn small" id="mathBayesSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>贝叶斯参数</h2><span class="pill" id="bayesPill">P(A|B) = 69.23%</span></div>
+        <div class="control"><label><span>先验概率 P(A)（患病率）</span><b id="bayesPriorLbl">P(A) = 0.20</b></label><input type="range" id="bayesPrior" min="0.01" max="0.6" step="0.01" value="0.2" aria-label="先验概率 P(A)"></div>
+        <div class="control"><label><span>灵敏度 P(B|A)（真阳性率）</span><b id="bayesSensLbl">P(B|A) = 0.90</b></label><input type="range" id="bayesSens" min="0.5" max="0.99" step="0.01" value="0.9" aria-label="灵敏度 P(B|A)"></div>
+        <div class="control"><label><span>假阳性率 P(B|Aᶜ)</span><b id="bayesFprLbl">P(B|Aᶜ) = 0.10</b></label><input type="range" id="bayesFpr" min="0.01" max="0.5" step="0.01" value="0.1" aria-label="假阳性率 P(B|Aᶜ)"></div>
+        <p class="note math-line">全概率公式按“患病 / 未患病”把阳性事件 B 分成两路：P(B) = P(B|A)P(A) + P(B|Aᶜ)P(Aᶜ)。贝叶斯公式由结果反推原因：P(A|B) = P(B|A)P(A) / P(B)，P(Aᶜ|B) = P(B|Aᶜ)P(Aᶜ) / P(B)。</p>
+        <div class="row math-presets">
+          <button class="btn small math-bayes-focus on" data-focus="tp" aria-pressed="true">看后验 P(A|B)</button>
+          <button class="btn small math-bayes-focus" data-focus="fp" aria-pressed="false">看后验 P(Aᶜ|B)</button>
+        </div>
+        <div class="row math-presets">
+          <button class="btn small math-preset-bayes" data-preset='{"prior":0.2,"sens":0.9,"fpr":0.1,"focus":"tp"}'>典型筛查</button>
+          <button class="btn small math-preset-bayes" data-preset='{"prior":0.02,"sens":0.9,"fpr":0.1,"focus":"tp"}'>低患病率</button>
+          <button class="btn small math-preset-bayes" data-preset='{"prior":0.5,"sens":0.9,"fpr":0.1,"focus":"tp"}'>高患病率</button>
+          <button class="btn small math-preset-bayes" data-preset='{"prior":0.1,"sens":0.95,"fpr":0.02,"focus":"tp"}'>高特异度</button>
+          <button class="btn small math-preset-bayes" data-preset='{"prior":0.1,"sens":0.8,"fpr":0.3,"focus":"fp"}'>高误报</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>全概率公式、贝叶斯公式与似然比</h3>
+          <p class="formula" id="bayesTotalFormula">P(B) = P(B|A)P(A) + P(B|Aᶜ)P(Aᶜ) = 0.90 × 0.20 + 0.10 × 0.80 = 0.1800 + 0.0800 = 0.2600</p>
+          <p class="formula" id="bayesPostFormula">P(A|B) = P(B|A)P(A) / P(B) = 0.1800 / 0.2600 ≈ 0.6923（69.23%）</p>
+          <p class="formula" id="bayesFalseFormula">P(Aᶜ|B) = P(B|Aᶜ)P(Aᶜ) / P(B) = 0.0800 / 0.2600 ≈ 0.3077（30.77%）</p>
+          <p class="formula" id="bayesLrFormula">LR⁺ = P(B|A) / P(B|Aᶜ) = 0.90 / 0.10 = 9.00；先验优势 = 0.20 / 0.80 = 0.2500，后验优势 = 2.2500</p>
+          <p class="note math-line" id="bayesNote">先验 P(A) = 20.00%：每 100 人约 18 人真阳性、2 人假阴性、8 人假阳性、72 人真阴性；全概率 P(B) = 26.00%，阳性者中真阳性占 69.23%、假阳性占 30.77%，所以 P(A|B) = 69.23%。阳性似然比 LR⁺ = 9.00，先验概率越低，假阳性对后验的稀释越明显。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">全概率公式：设 B₁, B₂, …, Bₙ 是一组两两互斥且和事件为样本空间 Ω 的事件，且 P(Bᵢ) &gt; 0，则对任意事件 A 有 P(A) = Σ P(Bᵢ)P(A|Bᵢ)。二分类情形：P(B) = P(B|A)P(A) + P(B|Aᶜ)P(Aᶜ)。贝叶斯公式：若 P(A) &gt; 0、P(B) &gt; 0，则 P(A|B) = P(B|A)P(A) / [P(B|A)P(A) + P(B|Aᶜ)P(Aᶜ)]，其中 P(A) 为先验概率，P(A|B) 为后验概率。诊断试验中 P(B|A) 为灵敏度，P(B|Aᶜ) 为假阳性率，P(A|B) 为阳性预测值；阳性似然比 LR⁺ = P(B|A) / P(B|Aᶜ)，后验优势 = 先验优势 × LR⁺。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">识别完备事件组并用全概率公式求复杂事件概率；由结果反推原因用贝叶斯公式求后验概率；产品来自不同车间 / 流水线的次品率问题；疾病筛查中的患病率、灵敏度、假阳性率与阳性预测值；摸球、抽签、敏感问题调查等两阶段随机试验；先验概率变化对后验概率的影响；树状图与 2×2 列联表的互化；似然比与优势形式的贝叶斯更新；与条件概率、独立性、二项分布、超几何分布综合。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">贝叶斯公式分母 P(B) 必须按全概率公式展开，不能漏掉 P(B|Aᶜ)P(Aᶜ) 这一支；P(A|B) 与 P(B|A) 含义不同，不能互换；先验概率 P(A) 不是后验概率 P(A|B)，筛查试验灵敏度高不代表阳性者一定患病；P(B|Aᶜ) 是假阳性率，不是特异度，特异度 = 1 − P(B|Aᶜ)；每 100 人四格人数相加必须为 100，TP 与 FP 之和为阳性人数；不要把 P(A∩B) 与 P(A|B) 混用；条件事件与结果事件要分清，画树状图时第一层写先验、第二层写条件概率。</p></div>
+    </div>
+    <div class="math-terms" aria-label="全概率与贝叶斯术语"><span><b>全概率公式</b> law of total probability</span><span><b>贝叶斯公式</b> Bayes' theorem</span><span><b>先验概率</b> prior probability</span><span><b>后验概率</b> posterior probability</span><span><b>灵敏度</b> sensitivity</span><span><b>假阳性率</b> false positive rate</span></div>
   </div>
 </section>
 </main>
