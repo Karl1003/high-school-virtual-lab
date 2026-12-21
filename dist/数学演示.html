@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{document.documentElement.setAttribute("data-base",localStorage.getItem("wb-lab-base-v1")==="soviet"?"soviet":"coldlight")}catch(e){document.documentElement.setAttribute("data-base","coldlight")}</script>
-<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理</title>
+<title>数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布</title>
 <link rel="stylesheet" href="lab-shell.css">
 <link rel="stylesheet" href="lab-scene.css">
 <link rel="stylesheet" href="lab-bases.css">
@@ -34,9 +34,9 @@
 <section class="view on" id="view-math">
   <div class="page-head">
     <div>
-      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理</div>
+      <div class="kicker">数学演示 · 函数 / 三角函数 / 平面向量 / 圆锥曲线 / 数列 / 导数 / 概率统计 / 立体几何 / 回归与独立性检验 / 解三角形 / 二项式定理 / 排列组合 / 超几何分布</div>
       <h1>数学演示</h1>
-      <p class="sub">按高中数学教材主线组织的 16 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
+      <p class="sub">按高中数学教材主线组织的 18 个可调参数演示：二次函数图像与变换、单位圆与三角函数、平面向量与数量积、椭圆定义与离心率、数列与求和（等差 / 等比）、导数与单调性（三次函数 / 切线 / 极值）、二项分布与概率、立体几何与 2.5D 投影（正方体 / 线面角）、频率分布直方图与数字特征（均值 / 中位数 / 标准差 / 百分位数）、双曲线与渐近线（焦点 / 离心率 / 焦半径差）、抛物线与焦点准线（定义 / 焦半径 / 通径）、正态分布与 3σ 原则（密度曲线 / 对称区间概率）、线性回归与最小二乘（散点图 / 回归直线 / 残差 / r 与 R²）、独立性检验与 2×2 列联表（χ² 统计量 / 临界值 / 列联表构成比例）、解三角形与正余弦定理（余弦定理 / 正弦定理 / 面积 / 外接圆半径）、计数原理与二项式定理（杨辉三角 / 二项式系数 / 展开通项 / 系数和）、排列与组合（排列数 A(n, m) / 组合数 C(n, m) / 阶乘关系）、超几何分布与不放回抽样（总体与目标元素 / 分布列 / 期望 / 方差 / 最可能值）。坐标网格、刻度、原点、图注与有效数字按数学作图规范呈现，支持键盘滑块、画布拖动或点选、自动演示、CSV 与记录本。</p>
     </div>
     <div class="subtabs" role="tablist" aria-label="数学演示切换">
       <button class="subtab on" data-math="func" role="tab" aria-selected="true">函数图像与变换</button>
@@ -55,6 +55,8 @@
       <button class="subtab" data-math="indep" role="tab" aria-selected="false">独立性检验与列联表</button>
       <button class="subtab" data-math="triangle" role="tab" aria-selected="false">解三角形与正余弦定理</button>
       <button class="subtab" data-math="binomial" role="tab" aria-selected="false">计数原理与二项式定理</button>
+      <button class="subtab" data-math="perm" role="tab" aria-selected="false">排列与组合</button>
+      <button class="subtab" data-math="hypergeo" role="tab" aria-selected="false">超几何分布与不放回抽样</button>
     </div>
   </div>
   <p class="note math-status" id="mathActionMsg" role="status" aria-live="polite"></p>
@@ -839,6 +841,110 @@
       <div class="card soft"><h3>易错提醒</h3><p class="note">通项 Tₖ₊₁ = C(n, k) aⁿ⁻ᵏ bᵏ 中下标是 k + 1 而不是 k，不要写成第 k 项；第 n 行共 n + 1 项而不是 n 项；二项式系数是组合数 C(n, k)，恒为正，而“项的系数”还包含字母前面的数字符号或参数；求各项系数和用赋值法令 a = b = 1，不是直接相加二项式系数；展开式中 a 的指数为 n − k、b 的指数为 k，两者之和恒为 n；n 为奇数时最大二项式系数有两项，不要漏掉对称项；注意组合数 C(n, k) 与排列数 A(n, k) 的区别；通项公式用于 (a + b)ⁿ，带负号或系数时要先化成标准形式再定符号。</p></div>
     </div>
     <div class="math-terms" aria-label="二项式定理术语"><span><b>二项式定理</b> binomial theorem</span><span><b>二项展开式</b> binomial expansion</span><span><b>二项式系数</b> binomial coefficient</span><span><b>通项</b> general term</span><span><b>组合数</b> combination</span><span><b>杨辉三角</b> Pascal's triangle</span></div>
+  </div>
+
+  <div id="math-perm" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathPermCanvas" aria-label="排列与组合：从 n 个不同元素中选 m 个及排列数与组合数对比"></canvas></div>
+        <p class="sci-figcaption"><b>图 17 · 排列与组合（选取与排序示意图）</b>从编号 1 到 n 的 n 个不同元素中选取 m 个：蓝色圆为已选元素，天蓝空心圆为未选元素；排列模式下已选元素右上角橙色角标标出顺序 1, 2, …, m，组合模式不计顺序。右侧双柱对比排列数 A(n, m) 与组合数 C(n, m)，朱红柱为当前模式结果，并给出关系 A = C × m!。可点击柱形切换排列 / 组合模式，或使用模式按钮与滑块。</p>
+        <div class="math-legend" aria-label="排列与组合图例"><span><i class="math-dot c-fn"></i>已选元素</span><span><i class="math-dot c-sky"></i>未选元素</span><span><i class="math-dot c-fe2"></i>排列顺序角标</span><span><i class="math-dot c-vb"></i>当前模式结果柱</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>当前结果</span><b id="permResultMetric">C(6, 2) = 15</b></div>
+          <div class="metric"><span>排列数 A(n, m)</span><b id="permAMetric">A(6, 2) = 30</b></div>
+          <div class="metric"><span>组合数 C(n, m)</span><b id="permCMetric">C(6, 2) = 15</b></div>
+          <div class="metric"><span>关系 A = C × m!</span><b id="permRelMetric">30 = 15 × 2</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathPermDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathPermReset">重置</button>
+          <button class="btn small" id="mathPermCsv">导出 CSV</button>
+          <button class="btn small" id="mathPermSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>排列组合参数</h2><span class="pill" id="permPill">组合 · C(6, 2)</span></div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn small math-perm-mode on" data-mode="comb" aria-pressed="true">组合 C(n, m)（不计顺序）</button>
+          <button class="btn small math-perm-mode" data-mode="perm" aria-pressed="false">排列 A(n, m)（计顺序）</button>
+        </div>
+        <div class="control"><label><span>元素总数 n</span><b id="permNLbl">n = 6</b></label><input type="range" id="permN" min="2" max="10" step="1" value="6" aria-label="元素总数 n"></div>
+        <div class="control"><label><span>选取个数 m（不超过 n）</span><b id="permMLbl">m = 2</b></label><input type="range" id="permM" min="1" max="6" step="1" value="2" aria-label="选取个数 m"></div>
+        <p class="note math-line">从 n 个不同元素中取出 m 个（m ≤ n）：排列要按一定顺序排成一列，记作 A(n, m)；组合不计顺序并成一组，记作 C(n, m)。二者关系 A(n, m) = C(n, m) × m!，且 C(n, m) = C(n, n − m)。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-perm" data-preset='{"n":6,"m":2,"mode":"comb"}'>组合 C(6, 2) = 15</button>
+          <button class="btn small math-preset-perm" data-preset='{"n":6,"m":2,"mode":"perm"}'>排列 A(6, 2) = 30</button>
+          <button class="btn small math-preset-perm" data-preset='{"n":5,"m":5,"mode":"perm"}'>全排列 A(5, 5) = 120</button>
+          <button class="btn small math-preset-perm" data-preset='{"n":8,"m":3,"mode":"comb"}'>对称组合 C(8, 3) = C(8, 5) = 56</button>
+          <button class="btn small math-preset-perm" data-preset='{"n":7,"m":1,"mode":"perm"}'>单元素 A(7, 1) = C(7, 1) = 7</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>排列数、组合数与阶乘关系</h3>
+          <p class="formula" id="permFormulaA">A(6, 2) = 6 × 5 = 30；A(6, 6) = 6! = 720</p>
+          <p class="formula" id="permFormulaC">C(6, 2) = 6! / (2! · 4!) = 720 / (2 × 24) = 15；(6×5)/(2×1) = 30 / 2 = 15</p>
+          <p class="formula" id="permFormulaRel">A(6, 2) = C(6, 2) × 2! = 15 × 2 = 30</p>
+          <p class="formula" id="permFormulaSym">C(n, m) = C(n, n − m)：C(6, 2) = C(6, 4) = 15；m = 1 时 A(n, 1) = C(n, 1) = n。</p>
+          <p class="note math-line" id="permNote">组合：从 6 个不同元素中取出 2 个并成一组，不计顺序，结果 C(6, 2) = 15；同一组元素只算 1 种。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">分类加法计数原理与分步乘法计数原理是计数问题的基础。排列：从 n 个不同元素中取出 m（m ≤ n）个元素，按照一定的顺序排成一列，叫做从 n 个不同元素中取出 m 个元素的一个排列，所有不同排列的个数记作 A(n, m) = n(n − 1)(n − 2)…(n − m + 1) = n! / (n − m)!；n 个元素的全排列 A(n, n) = n!。组合：从 n 个不同元素中取出 m（m ≤ n）个元素并成一组，叫做从 n 个不同元素中取出 m 个元素的一个组合，所有不同组合的个数记作 C(n, m) = A(n, m) / m! = n! / [m!(n − m)!]。排列与组合的联系：先选元素再排序，A(n, m) = C(n, m)·m!；组合数对称性 C(n, m) = C(n, n − m)，常用性质 C(n, 0) = C(n, n) = 1。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">区分排列与组合（是否与顺序有关）；用排列数、组合数公式直接计算；相邻问题捆绑法、不相邻问题插空法、定序问题倍缩法、分组分配问题；特殊元素或特殊位置优先安排；至多 / 至少问题用直接法或间接法；数字组数问题（含 0 的限制、重复数字）；涂色问题与圆排列；二项式定理中的组合数应用；排列组合与古典概型、分布列综合。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">判断是否与顺序有关是分排列组合的第一步；A(n, m) 只乘 m 个连续递减因子的乘积，不要多乘或少乘；C(n, m) 的分母是 m!(n − m)!，不要漏掉 (n − m)!；A(n, m) = C(n, m)·m! 中 m! 是已选 m 个元素的排序方式数；0! = 1，不要误写成 0；解含限制条件的计数题时注意“重复计数”和“遗漏”；分组分配中平均分组要除以组数的阶乘；间接法中“至少一个”的反面是“一个都没有”。</p></div>
+    </div>
+    <div class="math-terms" aria-label="排列与组合术语"><span><b>排列</b> permutation</span><span><b>排列数</b> number of permutations</span><span><b>组合</b> combination</span><span><b>组合数</b> number of combinations</span><span><b>阶乘</b> factorial</span><span><b>计数原理</b> counting principle</span></div>
+  </div>
+
+  <div id="math-hypergeo" class="math-module">
+    <div class="grid g2">
+      <div class="card">
+        <div class="math-viewport"><canvas id="mathHypergeoCanvas" aria-label="超几何分布：总体中目标元素抽样与 X 的分布列柱状图"></canvas></div>
+        <p class="sci-figcaption"><b>图 18 · 超几何分布与不放回抽样（总体抽样与分布列）</b>左侧为总体 N 个元素（橙色为目标元素 M 个，天蓝为其余 N − M 个），朱红圆圈标出不放回抽取的样本 n 个（其中目标元素 k 个）；右侧柱状图为随机变量 X（抽到的目标元素个数）的分布列，朱红柱为当前 k，绿色虚线为期望 E(X)。可点击或拖动柱形切换 k。</p>
+        <div class="math-legend" aria-label="超几何分布图例"><span><i class="math-dot c-fe2"></i>目标元素</span><span><i class="math-dot c-sky"></i>其余元素</span><span><i class="math-dot c-vb"></i>抽中样本 / 选中 k 柱</span><span><i class="math-dot c-sum"></i>期望 E(X)</span></div>
+        <div class="metrics" style="margin-top:12px">
+          <div class="metric"><span>选中概率 P(X = k)</span><b id="geoPMetric">P(X = 1) = 0.3810</b></div>
+          <div class="metric"><span>期望 E(X)</span><b id="geoEMetric">E(X) = 1.6000</b></div>
+          <div class="metric"><span>方差 D(X)</span><b id="geoVarMetric">D(X) = 0.6400</b></div>
+          <div class="metric"><span>最可能值</span><b id="geoModeMetric">k = 2（0.4286）</b></div>
+        </div>
+        <div class="row math-actions">
+          <button class="btn primary math-demo-btn" id="mathHypergeoDemo" aria-pressed="false">自动演示</button>
+          <button class="btn" id="mathHypergeoReset">重置</button>
+          <button class="btn small" id="mathHypergeoCsv">导出 CSV</button>
+          <button class="btn small" id="mathHypergeoSave">保存到记录本</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>超几何分布参数</h2><span class="pill" id="geoPill">X ~ H(10, 4, 4)</span></div>
+        <div class="control"><label><span>总体容量 N</span><b id="geoNLbl">N = 10</b></label><input type="range" id="geoN" min="5" max="20" step="1" value="10" aria-label="总体容量 N"></div>
+        <div class="control"><label><span>目标元素数 M（不超过 N）</span><b id="geoMLbl">M = 4</b></label><input type="range" id="geoM" min="0" max="10" step="1" value="4" aria-label="目标元素数 M"></div>
+        <div class="control"><label><span>不放回抽取个数 n</span><b id="geoSLbl">n = 4</b></label><input type="range" id="geoS" min="1" max="8" step="1" value="4" aria-label="抽取个数 n"></div>
+        <div class="control"><label><span>选中结果 k（0 ≤ k ≤ min(n, M)）</span><b id="geoKLbl">k = 1</b></label><input type="range" id="geoK" min="0" max="4" step="1" value="1" aria-label="选中结果 k"></div>
+        <p class="note math-line">从含有 M 个目标元素的 N 个元素中不放回抽取 n 个，抽到的目标元素个数 X 服从超几何分布 H(N, M, n)：P(X = k) = C(M, k) · C(N − M, n − k) / C(N, n)，期望 E(X) = n · M / N，方差 D(X) = n · (M/N) · (1 − M/N) · (N − n)/(N − 1)。</p>
+        <div class="row math-presets">
+          <button class="btn small math-preset-hypergeo" data-preset='{"N":10,"M":4,"n":4,"k":1}'>默认摸球 N = 10, M = 4, n = 4</button>
+          <button class="btn small math-preset-hypergeo" data-preset='{"N":12,"M":3,"n":5,"k":1}'>抽检次品 N = 12, M = 3, n = 5</button>
+          <button class="btn small math-preset-hypergeo" data-preset='{"N":10,"M":5,"n":4,"k":2}'>对称分布 N = 10, M = 5</button>
+          <button class="btn small math-preset-hypergeo" data-preset='{"N":8,"M":4,"n":3,"k":2}'>小总体 N = 8, M = 4, n = 3</button>
+          <button class="btn small math-preset-hypergeo" data-preset='{"N":12,"M":4,"n":5,"k":2}'>最可能值 N = 12, M = 4, n = 5</button>
+        </div>
+        <div class="card soft math-formula-card">
+          <h3>分布列概率、期望与方差</h3>
+          <p class="formula" id="geoProbFormula">P(X = 1) = C(4, 1) · C(6, 3) / C(10, 4) = 4 × 20 / 210 = 80 / 210 ≈ 0.3810</p>
+          <p class="formula" id="geoExpFormula">E(X) = n · M / N = 4 × 4 / 10 = 1.6000</p>
+          <p class="formula" id="geoVarFormula">D(X) = n · (M/N) · (1 − M/N) · (N − n)/(N − 1) = 4 × 0.40 × 0.60 × 6/9 = 0.6400，σ ≈ 0.8000</p>
+          <p class="formula" id="geoSupportFormula">X 的取值：k = 0, 1, 2, 3, 4；Σ P(X = k) = 1.0000；最可能值 k = 2（P ≈ 0.4286）</p>
+          <p class="note math-line" id="geoNote">超几何分布刻画不放回抽样：总体 N = 10 个元素中有 M = 4 个目标元素，不放回抽取 n = 4 个，X 为抽到的目标元素个数；若改为有放回抽样，则 X ~ B(4, 0.40)。</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid g3 math-info-grid">
+      <div class="card soft"><h3>数学本质与公式</h3><p class="note">一般地，假设一批产品共有 N 件，其中有 M 件次品，从这批产品中随机抽取 n 件（不放回），用 X 表示抽取的 n 件产品中的次品数，则 X 的分布列为 P(X = k) = C(M, k) C(N − M, n − k) / C(N, n)，k = m, m + 1, …, r，其中 m = max(0, n − (N − M))，r = min(n, M)，且 m ≤ k ≤ r；称随机变量 X 服从超几何分布，记作 X ~ H(N, M, n)。其期望 E(X) = n · M / N（即 n · p，p = M/N），方差 D(X) = n · p(1 − p) · (N − n)/(N − 1)。有限总体不放回抽样时，各次抽取不独立，概率由组合数按分步乘法计数原理与古典概型求得。</p></div>
+      <div class="card soft"><h3>考点落点</h3><p class="note">识别不放回抽样模型并写出分布列；利用组合数计算 P(X = k) 与分布列概率和；求超几何分布的期望、方差与标准差；求最可能取值（概率最大项）；产品抽检次品数、摸球（红球白球）、男女生代表、选课分组等实际模型；与二项分布对比（有放回 vs 不放回、独立重复试验 vs 有限总体不放回）；当 N 较大时用二项分布近似；超几何分布的期望公式 E(X) = n·M/N 的推导与直接应用。</p></div>
+      <div class="card soft"><h3>易错提醒</h3><p class="note">超几何分布是不放回抽样，各次抽取不独立，不能用二项分布公式直接算 P(X = k)；k 的取值范围要同时满足 0 ≤ k ≤ n、k ≤ M 且 n − k ≤ N − M，即 max(0, n − (N − M)) ≤ k ≤ min(n, M)；组合数 C(M, k) 中 k 必须不超过 M，C(N − M, n − k) 中 n − k 不能超过 N − M；分母是 C(N, n) 而不是 C(N, M) 或 Nⁿ；方差中的系数是 (N − n)/(N − 1)，不要漏掉有限总体修正；区分“任取 n 个”与“逐次抽取”的表述，不放回时二者等价。</p></div>
+    </div>
+    <div class="math-terms" aria-label="超几何分布术语"><span><b>超几何分布</b> hypergeometric distribution</span><span><b>不放回抽样</b> sampling without replacement</span><span><b>目标元素</b> target items</span><span><b>分布列</b> probability distribution</span><span><b>期望</b> expectation</span><span><b>方差</b> variance</span></div>
   </div>
 </section>
 </main>

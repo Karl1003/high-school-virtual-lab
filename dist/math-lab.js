@@ -4,7 +4,7 @@ var S=window.LabSci||{};
 var T=window.LabTools||{};
 var N=S.notation||{fmt:function(v,d){return Number(v).toFixed(d==null?2:d);},deg:function(v,d){return Number(v).toFixed(d==null?1:d)+'°';},rad:function(v,d){return Number(v).toFixed(d==null?3:d)+' rad';},coord:function(x,y,d){return '('+Number(x).toFixed(d==null?2:d)+', '+Number(y).toFixed(d==null?2:d)+')';}};
 var C=S.math||{};
-var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial'];
+var KEYS=['func','trig','vector','ellipse','seq','deriv','prob','solid','stats','hyper','parabola','normal','regression','indep','triangle','binomial','perm','hypergeo'];
 var META={
   func:{title:'函数图像与变换',en:'Quadratic function and transformations',route:'#func'},
   trig:{title:'单位圆与三角函数',en:'Unit circle and trigonometric functions',route:'#trig'},
@@ -21,7 +21,9 @@ var META={
   regression:{title:'线性回归与最小二乘',en:'Linear regression and least squares',route:'#regression'},
   indep:{title:'独立性检验与 2×2 列联表',en:'Independence test and chi-square contingency table',route:'#indep'},
   triangle:{title:'解三角形与正余弦定理',en:'Solving triangles with sine and cosine laws',route:'#triangle'},
-  binomial:{title:'计数原理与二项式定理',en:'Counting principles and binomial theorem',route:'#binomial'}
+  binomial:{title:'计数原理与二项式定理',en:'Counting principles and binomial theorem',route:'#binomial'},
+  perm:{title:'排列与组合',en:'Permutations and combinations',route:'#perm'},
+  hypergeo:{title:'超几何分布与不放回抽样',en:'Hypergeometric distribution and sampling without replacement',route:'#hypergeo'}
 };
 var DEFAULTS={
   func:{a:1,h:0,k:0},
@@ -39,13 +41,15 @@ var DEFAULTS={
   regression:{slope:1.2,intercept:0.5,noise:1,pull:0},
   indep:{a:28,b:22,c:16,d:34},
   triangle:{a:6,b:5,C:60},
-  binomial:{n:6,k:2}
+  binomial:{n:6,k:2},
+  perm:{n:6,m:2,mode:'comb'},
+  hypergeo:{N:10,M:4,n:4,k:1}
 };
 var P=JSON.parse(JSON.stringify(DEFAULTS));
 var STATS_SCORES=[56,60,63,65,66,68,69,70,71,72,73,74,75,75,76,76,77,77,78,78,79,79,80,80,81,81,82,83,84,85,86,87,88,89,90,91,92,94,96,99];
 var REG_X=[-4,-3,-2,-1,0,1,2,3,4,5];
 var REG_PATTERN=[0.8,-0.6,0.4,-0.9,0.5,-0.3,0.7,-0.8,0.6,-0.4];
-var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null};
+var state={key:'func',anim:null,trigGeom:null,vecGeom:null,ellGeom:null,seqGeom:null,derivGeom:null,probGeom:null,solidGeom:null,statsGeom:null,hyperGeom:null,parabolaGeom:null,normalGeom:null,regGeom:null,indepGeom:null,triangleGeom:null,binomialGeom:null,permGeom:null,hypergeoGeom:null};
 function $(id){ return document.getElementById(id); }
 function $$(sel,root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -1740,6 +1744,207 @@ function binomialCsvLines(){
   lines.push('展开式,'+info.expansion);
   return lines;
 }
+function permInfo(p){
+  var n=clamp(Math.round(p.n),2,10), m=clamp(Math.round(p.m),1,n), mode=p.mode==='perm'?'perm':'comb';
+  var a=1, factors=[];
+  for(var i=0;i<m;i++){ a*=n-i; factors.push(n-i); }
+  var c=comb(n,m), mf=fact(m), den=fact(n-m), picked=[];
+  for(var j=0;j<m;j++) picked.push(j+1);
+  return {n:n,m:m,mode:mode,A:a,C:c,mf:mf,comp:comb(n,n-m),picked:picked,factors:factors,nFact:fact(n),mFact:mf,restFact:den,label:mode==='perm'?'排列':'组合',sym:mode==='perm'?'A':'C',value:mode==='perm'?a:c};
+}
+function drawPerm(){
+  var cv=$('mathPermCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=permInfo(P.perm), narrow=w<560, pad=narrow?12:20;
+  clearPaper(ctx,w,h);
+  ctx.save();
+  ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillStyle=C.ink;
+  ctx.font='700 '+(narrow?'11.5px':'13.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('排列与组合 · n = '+info.n+'，m = '+info.m,pad,16);
+  ctx.textAlign='right'; ctx.fillStyle=C.permPick;
+  ctx.font='700 '+(narrow?'10.5px':'12.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText(info.sym+'('+info.n+', '+info.m+') = '+info.value,w-pad,16);
+  var midY=Math.round(h*(narrow?0.5:0.54)), cols=narrow?Math.min(info.n,5):info.n, rows=Math.ceil(info.n/cols);
+  var areaX=pad+4, areaW=w-2*pad-8, areaTop=36, areaBottom=midY-24;
+  var slotW=areaW/cols, slotH=Math.max(16,(areaBottom-areaTop)/rows), r=clamp(Math.min(slotW*0.26,slotH*0.24),8,15);
+  var cells=[];
+  for(var i=0;i<info.n;i++){
+    var rr=Math.floor(i/cols), cc=i%cols, px=areaX+slotW*(cc+0.5), py=areaTop+slotH*(rr+0.5);
+    var picked=i<info.m;
+    ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2);
+    if(picked){ ctx.fillStyle=C.permSlot; ctx.fill(); }
+    else{ ctx.fillStyle=C.paper; ctx.fill(); ctx.strokeStyle=C.permRest; ctx.lineWidth=1.8; ctx.stroke(); }
+    ctx.fillStyle=picked?C.paper:C.ink; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font=(picked?'700 ':'500 ')+(narrow?'9px':'10.5px')+' Consolas,"Microsoft YaHei",monospace';
+    ctx.fillText(String(i+1),px,py+0.5);
+    if(picked&&info.mode==='perm'){
+      var bx=px+r*0.82, by=py-r*0.82, br=Math.max(6.2,r*0.48);
+      ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fillStyle=C.permOrder; ctx.fill();
+      ctx.fillStyle=C.paper; ctx.font='700 '+(narrow?'7.5px':'8.5px')+' Consolas,"Microsoft YaHei",monospace';
+      ctx.fillText(String(i+1),bx,by+0.5);
+    }
+    cells.push({i:i,picked:picked,x:px,y:py,r:r});
+  }
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=C.muted;
+  ctx.font=(narrow?'9.2px':'10.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('已选 '+info.m+' 个：{'+info.picked.join(', ')+'}',pad,midY-11);
+  ctx.textAlign='right'; ctx.fillStyle=info.mode==='perm'?C.permOrder:C.permSlot;
+  ctx.fillText(info.mode==='perm'?'计顺序：顺序不同算不同排列':'不计顺序：同一组只算 1 种',w-pad,midY-11);
+  var regionTop=midY+4, baseY=h-24, plotTop=regionTop+20, plotH=Math.max(18,baseY-plotTop);
+  ctx.textAlign='left'; ctx.fillStyle=C.ink; ctx.font='600 '+(narrow?'9.5px':'11px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('排列数 A 与组合数 C 对比',pad,regionTop+7);
+  ctx.textAlign='right'; ctx.fillStyle=C.muted;
+  ctx.font=(narrow?'9px':'10.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText('A = C × m! = '+info.C+' × '+info.mf+' = '+info.A,w-pad,regionTop+7);
+  var maxV=Math.max(1,info.A), bw=clamp(w*0.085,34,58), gap=clamp(w*0.09,44,90), center=w/2, bars=[];
+  var defs=[{mode:'perm',v:info.A,x:center-gap/2-bw,short:'A',name:'排列 A'},{mode:'comb',v:info.C,x:center+gap/2,short:'C',name:'组合 C'}];
+  defs.forEach(function(d){
+    var bh=Math.max(3,d.v/maxV*plotH), by=baseY-bh, active=info.mode===d.mode;
+    ctx.fillStyle=active?C.permPick:C.muted; ctx.globalAlpha=active?1:0.38; ctx.fillRect(d.x,by,bw,bh); ctx.globalAlpha=1;
+    ctx.fillStyle=active?C.permPick:C.ink; ctx.font=(active?'700 ':'500 ')+(narrow?'9.5px':'11px')+' Consolas,"Microsoft YaHei",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(d.short+' = '+d.v,d.x+bw/2,by-3);
+    ctx.fillStyle=active?C.permPick:C.muted; ctx.font=(narrow?'8.8px':'10px')+' "Microsoft YaHei",sans-serif';
+    ctx.textBaseline='top'; ctx.fillText(d.name,d.x+bw/2,baseY+5);
+    bars.push({mode:d.mode,x:d.x-14,y:regionTop,w:bw+28,h:h-regionTop});
+  });
+  ctx.strokeStyle=C.axis; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(pad,baseY+0.5); ctx.lineTo(w-pad,baseY+0.5); ctx.stroke();
+  state.permGeom={w:w,h:h,cells:cells,bars:bars};
+  ctx.restore();
+  syncPermUI();
+}
+function syncPermUI(){
+  var info=permInfo(P.perm), n=info.n, m=info.m;
+  if($('permN')){ $('permN').value=n; }
+  if($('permM')){ $('permM').max=n; $('permM').value=m; }
+  if($('permNLbl')) $('permNLbl').textContent='n = '+n;
+  if($('permMLbl')) $('permMLbl').textContent='m = '+m;
+  $$('.math-perm-mode').forEach(function(btn){
+    var on=btn.dataset.mode===info.mode;
+    btn.classList.toggle('on',on);
+    btn.setAttribute('aria-pressed',on?'true':'false');
+  });
+  if($('permPill')) $('permPill').textContent=info.label+' · '+info.sym+'('+n+', '+m+')';
+  if($('permResultMetric')) $('permResultMetric').textContent=info.sym+'('+n+', '+m+') = '+info.value;
+  if($('permAMetric')) $('permAMetric').textContent='A('+n+', '+m+') = '+info.A;
+  if($('permCMetric')) $('permCMetric').textContent='C('+n+', '+m+') = '+info.C;
+  if($('permRelMetric')) $('permRelMetric').textContent=info.A+' = '+info.C+' × '+info.mf;
+  if($('permFormulaA')) $('permFormulaA').textContent='A('+n+', '+m+') = '+info.factors.join(' × ')+' = '+info.A+'；A('+n+', '+n+') = '+n+'! = '+info.nFact;
+  if($('permFormulaC')) $('permFormulaC').textContent='C('+n+', '+m+') = '+n+'! / ('+m+'! · '+(n-m)+'!) = '+info.nFact+' / ('+info.mFact+' × '+info.restFact+') = '+info.C+'；('+info.factors.join('×')+')/('+factRange(m)+') = '+info.A+' / '+info.mf+' = '+info.C;
+  if($('permFormulaRel')) $('permFormulaRel').textContent='A('+n+', '+m+') = C('+n+', '+m+') × '+m+'! = '+info.C+' × '+info.mf+' = '+info.A;
+  if($('permFormulaSym')) $('permFormulaSym').textContent='C(n, m) = C(n, n − m)：C('+n+', '+m+') = C('+n+', '+(n-m)+') = '+info.C+'；m = 1 时 A(n, 1) = C(n, 1) = n。';
+  if($('permNote')) $('permNote').textContent=(info.mode==='perm'?'排列：从 '+n+' 个不同元素中取出 '+m+' 个并按一定顺序排成一列，结果 A('+n+', '+m+') = '+info.A+'；顺序不同算不同排列。':'组合：从 '+n+' 个不同元素中取出 '+m+' 个并成一组，不计顺序，结果 C('+n+', '+m+') = '+info.C+'；同一组元素只算 1 种。');
+}
+function factRange(m){
+  var arr=[];
+  for(var i=m;i>=1;i--) arr.push(i);
+  return arr.join('×');
+}
+function permCsvLines(){
+  var info=permInfo(P.perm), lines=['项目,数值'];
+  lines.push('计数模式,'+info.label); lines.push('元素总数 n,'+info.n); lines.push('选取个数 m,'+info.m); lines.push('排列数 A(n, m),'+info.A); lines.push('组合数 C(n, m),'+info.C);
+  lines.push('m 的阶乘 m!,'+info.mf); lines.push('关系 A = C × m!,'+info.A+' = '+info.C+' × '+info.mf); lines.push('互补组合数 C(n, n − m),'+info.comp); lines.push('当前结果,'+info.sym+'('+info.n+', '+info.m+') = '+info.value);
+  return lines;
+}
+function hypergeoInfo(p){
+  var tot=clamp(Math.round(p.N),5,20), M=clamp(Math.round(p.M),0,tot), n=clamp(Math.round(p.n),1,Math.min(tot,8));
+  var lo=Math.max(0,n-(tot-M)), hi=Math.min(n,M), k=clamp(Math.round(p.k),lo,hi), den=comb(tot,n), dist=[], sum=0;
+  for(var j=lo;j<=hi;j++){
+    var ways=comb(M,j)*comb(tot-M,n-j), pr=ways/den;
+    sum+=pr; dist.push({k:j,ways:ways,p:pr});
+  }
+  var pk=comb(M,k)*comb(tot-M,n-k)/den, p=M/tot, mean=n*p, variance=n*p*(1-p)*(tot-n)/(tot-1), sigma=Math.sqrt(variance);
+  var maxP=0;
+  dist.forEach(function(d){ if(d.p>maxP) maxP=d.p; });
+  var modeKs=[];
+  dist.forEach(function(d){ if(Math.abs(d.p-maxP)<1e-12) modeKs.push(d.k); });
+  var modeText=modeKs.length>1?'k = '+modeKs.join(' 或 k = ')+'（P ≈ '+N.fmt(maxP,4)+'）':'k = '+modeKs[0]+'（P ≈ '+N.fmt(maxP,4)+'）';
+  return {N:tot,M:M,n:n,k:k,lo:lo,hi:hi,den:den,dist:dist,sum:sum,pk:pk,ways:comb(M,k)*comb(tot-M,n-k),p:p,mean:mean,variance:variance,sigma:sigma,maxP:maxP,modeKs:modeKs,modeText:modeText};
+}
+function drawHypergeo(){
+  var cv=$('mathHypergeoCanvas'); if(!cv||!cv.getClientRects().length) return;
+  var size=fit(cv), ctx=cv.getContext('2d'), w=size.w, h=size.h;
+  var info=hypergeoInfo(P.hypergeo), narrow=w<560, pad=narrow?12:20;
+  clearPaper(ctx,w,h);
+  ctx.save();
+  ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillStyle=C.ink;
+  ctx.font='700 '+(narrow?'11.5px':'13.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('超几何分布 · 不放回抽样',pad,16);
+  ctx.textAlign='right'; ctx.fillStyle=C.hyperHit;
+  ctx.font='700 '+(narrow?'10.5px':'12.5px')+' Consolas,"Microsoft YaHei",monospace';
+  ctx.fillText('P(X = '+info.k+') = '+N.fmt(info.pk,4),w-pad,16);
+  var popW=narrow?w-2*pad:Math.round((w-2*pad)*0.42), popBottom=narrow?Math.round(h*0.45):h-14, popX=pad;
+  var gridTop=narrow?46:48, gridBottom=popBottom-(narrow?22:24);
+  ctx.textAlign='left'; ctx.fillStyle=C.muted; ctx.font=(narrow?'9.5px':'10.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('总体 N = '+info.N+'：目标 M = '+info.M+'，其余 '+(info.N-info.M),popX,gridTop-11);
+  var cols=narrow?Math.min(info.N,10):5, rows=Math.ceil(info.N/cols), slotW=popW/cols, slotH=Math.max(14,(gridBottom-gridTop)/rows);
+  var r=clamp(Math.min(slotW*0.3,slotH*0.3),6.5,narrow?8.5:12.5), cells=[];
+  for(var i=0;i<info.N;i++){
+    var rr=Math.floor(i/cols), cc=i%cols, px=popX+slotW*(cc+0.5), py=gridTop+slotH*(rr+0.5);
+    var target=i<info.M, sampled=(target&&i<info.k)||(!target&&i>=info.M&&i<info.M+(info.n-info.k));
+    ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.fillStyle=target?C.hyperGood:C.hyperBad; ctx.fill();
+    if(sampled){ ctx.strokeStyle=C.hyperHit; ctx.lineWidth=narrow?2:2.4; ctx.beginPath(); ctx.arc(px,py,r+2.6,0,Math.PI*2); ctx.stroke(); }
+    if(!narrow){ ctx.fillStyle=C.paper; ctx.font='600 8px Consolas,"Microsoft YaHei",monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),px,py+0.5); }
+    cells.push({i:i,target:target,sampled:sampled,x:px,y:py,r:r});
+  }
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle=C.ink; ctx.font=(narrow?'9.2px':'10.5px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('样本 n = '+info.n+'：目标 k = '+info.k+'，其余 '+(info.n-info.k),popX,popBottom-8);
+  var barsX, barsRight, barsTop;
+  if(narrow){ barsX=pad; barsRight=w-pad; barsTop=popBottom+30; }
+  else{ barsX=popX+popW+16; barsRight=w-pad; barsTop=58; }
+  var baseY=h-(narrow?28:30), plotH=Math.max(22,baseY-barsTop);
+  ctx.textAlign='left'; ctx.fillStyle=C.ink; ctx.font='600 '+(narrow?'9.5px':'11px')+' "Microsoft YaHei",sans-serif';
+  ctx.fillText('X 的分布列 P(X = k)',barsX,narrow?popBottom+8:36);
+  var count=info.hi-info.lo+1, barsW=barsRight-barsX, slotW2=barsW/count, bw=Math.min(slotW2*0.56,narrow?26:40), bars=[];
+  var maxP=Math.max(1e-9,info.maxP);
+  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
+  for(var g=1;g<=2;g++){ var gy=baseY-plotH*g/2; ctx.beginPath(); ctx.moveTo(barsX,Math.round(gy)+0.5); ctx.lineTo(barsRight,Math.round(gy)+0.5); ctx.stroke(); }
+  for(var q=0;q<info.dist.length;q++){
+    var d=info.dist[q], bh=Math.max(2.5,d.p/maxP*plotH*0.82), bx=barsX+slotW2*(d.k-info.lo)+(slotW2-bw)/2, by=baseY-bh, act=d.k===info.k;
+    ctx.fillStyle=act?C.hyperHit:C.chooseCoef; ctx.globalAlpha=act?1:0.82; ctx.fillRect(bx,by,bw,bh); ctx.globalAlpha=1;
+    ctx.fillStyle=act?C.hyperHit:C.ink; ctx.font=(act?'700 ':'500 ')+(narrow?'8.4px':'10px')+' Consolas,"Microsoft YaHei",monospace';
+    ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(N.fmt(d.p,3),bx+bw/2,by-2);
+    ctx.fillStyle=act?C.hyperHit:C.muted; ctx.textBaseline='top'; ctx.fillText(String(d.k),bx+bw/2,baseY+4);
+    bars.push({k:d.k,x:bx,y:by,w:bw,h:bh});
+  }
+  ctx.strokeStyle=C.axis; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(barsX,baseY+0.5); ctx.lineTo(barsRight,baseY+0.5); ctx.stroke();
+  var meanX=clamp(barsX+slotW2*(info.mean-info.lo+0.5),barsX+4,barsRight-4);
+  ctx.save(); ctx.strokeStyle=C.hyperMean; ctx.lineWidth=1.6; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(meanX,barsTop-2); ctx.lineTo(meanX,baseY); ctx.stroke(); ctx.restore();
+  ctx.fillStyle=C.hyperMean; ctx.font='700 '+(narrow?'8.6px':'10px')+' Consolas,"Microsoft YaHei",monospace';
+  var meanLabel='E(X) = '+N.fmt(info.mean,2);
+  if(meanX>barsX+barsW*0.58){ ctx.textAlign='right'; ctx.fillText(meanLabel,meanX-4,barsTop-6); }
+  else{ ctx.textAlign='left'; ctx.fillText(meanLabel,meanX+4,barsTop-6); }
+  state.hypergeoGeom={w:w,h:h,barsX:barsX,barsRight:barsRight,slotW:slotW2,lo:info.lo,hi:info.hi,barsTop:barsTop,baseY:baseY,bars:bars};
+  ctx.restore();
+  syncHypergeoUI();
+}
+function syncHypergeoUI(){
+  var info=hypergeoInfo(P.hypergeo), tot=info.N, M=info.M, n=info.n, k=info.k, rest=tot-M;
+  if($('geoN')) $('geoN').value=tot;
+  if($('geoM')){ $('geoM').max=tot; $('geoM').value=M; }
+  if($('geoS')){ $('geoS').max=Math.min(tot,8); $('geoS').value=n; }
+  if($('geoK')){ $('geoK').min=info.lo; $('geoK').max=info.hi; $('geoK').value=k; }
+  if($('geoNLbl')) $('geoNLbl').textContent='N = '+tot;
+  if($('geoMLbl')) $('geoMLbl').textContent='M = '+M;
+  if($('geoSLbl')) $('geoSLbl').textContent='n = '+n;
+  if($('geoKLbl')) $('geoKLbl').textContent='k = '+k;
+  if($('geoPill')) $('geoPill').textContent='X ~ H('+tot+', '+M+', '+n+')';
+  if($('geoPMetric')) $('geoPMetric').textContent='P(X = '+k+') = '+N.fmt(info.pk,4);
+  if($('geoEMetric')) $('geoEMetric').textContent='E(X) = '+N.fmt(info.mean,4);
+  if($('geoVarMetric')) $('geoVarMetric').textContent='D(X) = '+N.fmt(info.variance,4);
+  if($('geoModeMetric')) $('geoModeMetric').textContent=(info.modeKs.length>1?'k = '+info.modeKs.join(' / '):'k = '+info.modeKs[0])+'（'+N.fmt(info.maxP,4)+'）';
+  if($('geoProbFormula')) $('geoProbFormula').textContent='P(X = '+k+') = C('+M+', '+k+') · C('+rest+', '+(n-k)+') / C('+tot+', '+n+') = '+comb(M,k)+' × '+comb(rest,n-k)+' / '+info.den+' = '+info.ways+' / '+info.den+' ≈ '+N.fmt(info.pk,4);
+  if($('geoExpFormula')) $('geoExpFormula').textContent='E(X) = n · M / N = '+n+' × '+M+' / '+tot+' = '+N.fmt(info.mean,4);
+  if($('geoVarFormula')) $('geoVarFormula').textContent='D(X) = n · (M/N) · (1 − M/N) · (N − n)/(N − 1) = '+n+' × '+N.fmt(info.p,2)+' × '+N.fmt(1-info.p,2)+' × '+(tot-n)+'/'+(tot-1)+' = '+N.fmt(info.variance,4)+'，σ ≈ '+N.fmt(info.sigma,4);
+  if($('geoSupportFormula')) $('geoSupportFormula').textContent='X 的取值：k = '+info.dist.map(function(d){ return d.k; }).join(', ')+'；Σ P(X = k) = '+N.fmt(info.sum,4)+'；最可能值 '+info.modeText;
+  if($('geoNote')) $('geoNote').textContent='超几何分布刻画不放回抽样：总体 N = '+tot+' 个元素中有 M = '+M+' 个目标元素，不放回抽取 n = '+n+' 个，X 为抽到的目标元素个数；若改为有放回抽样，则 X ~ B('+n+', '+N.fmt(info.p,2)+')。';
+}
+function hypergeoCsvLines(){
+  var info=hypergeoInfo(P.hypergeo), lines=['项目,数值'];
+  lines.push('总体容量 N,'+info.N); lines.push('目标元素数 M,'+info.M); lines.push('抽取个数 n,'+info.n); lines.push('选中结果 k,'+info.k); lines.push('概率 P(X = k),'+N.fmt(info.pk,4));
+  lines.push('期望 E(X),'+N.fmt(info.mean,4)); lines.push('方差 D(X),'+N.fmt(info.variance,4)); lines.push('最可能值,'+(info.modeKs.length>1?'k = '+info.modeKs.join(' 或 k = '):'k = '+info.modeKs[0]));
+  lines.push('分布列,'+info.dist.map(function(d){ return 'P(X='+d.k+')='+N.fmt(d.p,4); }).join('；'));
+  return lines;
+}
 function drawModule(key){
   if(key!==state.key) return;
   if(key==='func') drawFunc();
@@ -1758,6 +1963,8 @@ function drawModule(key){
   else if(key==='indep') drawIndep();
   else if(key==='triangle') drawTriangle();
   else if(key==='binomial') drawBinomial();
+  else if(key==='perm') drawPerm();
+  else if(key==='hypergeo') drawHypergeo();
 }
 function syncUI(key){
   if(key==='func'||!key) syncFuncUI();
@@ -1776,6 +1983,8 @@ function syncUI(key){
   if(key==='indep'||!key) syncIndepUI();
   if(key==='triangle'||!key) syncTriangleUI();
   if(key==='binomial'||!key) syncBinomialUI();
+  if(key==='perm'||!key) syncPermUI();
+  if(key==='hypergeo'||!key) syncHypergeoUI();
 }
 function setModule(key,opts){
   if(KEYS.indexOf(key)<0) key='func';
@@ -1796,6 +2005,7 @@ function setParams(key,patch){
   if(KEYS.indexOf(key)<0) return null;
   var p=P[key], src=patch||{};
   if(key==='seq'&&(src.mode==='arith'||src.mode==='geom')) p.mode=src.mode;
+  if(key==='perm'&&(src.mode==='perm'||src.mode==='comb')) p.mode=src.mode;
   Object.keys(src).forEach(function(k){
     if(k==='mode'||!(k in p)) return;
     var v=Number(src[k]); if(!isFinite(v)) return;
@@ -1857,6 +2067,14 @@ function setParams(key,patch){
     }else if(key==='binomial'){
       if(k==='n') p.n=clamp(Math.round(v),1,10);
       if(k==='k') p.k=clamp(Math.round(v),0,10);
+    }else if(key==='perm'){
+      if(k==='n') p.n=clamp(Math.round(v),2,10);
+      if(k==='m') p.m=clamp(Math.round(v),1,10);
+    }else if(key==='hypergeo'){
+      if(k==='N') p.N=clamp(Math.round(v),5,20);
+      if(k==='M') p.M=clamp(Math.round(v),0,20);
+      if(k==='n') p.n=clamp(Math.round(v),1,8);
+      if(k==='k') p.k=clamp(Math.round(v),0,20);
     }
   });
   if(key==='ellipse'&&p.c>p.a-0.3) p.c=Math.round((p.a-0.3)*10)/10;
@@ -1875,6 +2093,12 @@ function setParams(key,patch){
   if(key==='indep'){ ['a','b','c','d'].forEach(function(k){ p[k]=clamp(Math.round(p[k]),1,60); }); }
   if(key==='triangle'){ p.a=clamp(Math.round(p.a*2)/2,2,10); p.b=clamp(Math.round(p.b*2)/2,2,10); p.C=clamp(Math.round(p.C),20,160); }
   if(key==='binomial'){ p.n=clamp(Math.round(p.n),1,10); p.k=clamp(Math.round(p.k),0,p.n); }
+  if(key==='perm'){ p.n=clamp(Math.round(p.n),2,10); p.m=clamp(Math.round(p.m),1,p.n); if(p.mode!=='perm'&&p.mode!=='comb') p.mode='comb'; }
+  if(key==='hypergeo'){
+    p.N=clamp(Math.round(p.N),5,20); p.M=clamp(Math.round(p.M),0,p.N); p.n=clamp(Math.round(p.n),1,Math.min(p.N,8));
+    var hlo=Math.max(0,p.n-(p.N-p.M)), hhi=Math.min(p.n,p.M);
+    p.k=clamp(Math.round(p.k),hlo,hhi);
+  }
   syncUI(key);
   drawModule(key);
   return JSON.parse(JSON.stringify(p));
@@ -1922,6 +2146,16 @@ function stopAnim(){
     P.binomial.k=clamp(Math.round(P.binomial.k),0,P.binomial.n);
     syncBinomialUI(); drawBinomial();
   }
+  if(prev&&prev.key==='perm'){
+    P.perm.n=clamp(Math.round(P.perm.n),2,10); P.perm.m=clamp(Math.round(P.perm.m),1,P.perm.n);
+    syncPermUI(); drawPerm();
+  }
+  if(prev&&prev.key==='hypergeo'){
+    P.hypergeo.N=clamp(Math.round(P.hypergeo.N),5,20); P.hypergeo.M=clamp(Math.round(P.hypergeo.M),0,P.hypergeo.N); P.hypergeo.n=clamp(Math.round(P.hypergeo.n),1,Math.min(P.hypergeo.N,8));
+    var plo=Math.max(0,P.hypergeo.n-(P.hypergeo.N-P.hypergeo.M)), phi=Math.min(P.hypergeo.n,P.hypergeo.M);
+    P.hypergeo.k=clamp(Math.round(P.hypergeo.k),plo,phi);
+    syncHypergeoUI(); drawHypergeo();
+  }
   $$('.math-demo-btn').forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-pressed','false'); b.textContent='自动演示'; });
 }
 function startAnim(key,target,dur){
@@ -1956,6 +2190,12 @@ function startAnim(key,target,dur){
       if(key==='indep'){ ['a','b','c','d'].forEach(function(k){ P.indep[k]=clamp(Math.round(P.indep[k]),1,60); }); }
       if(key==='triangle'){ P.triangle.a=clamp(Math.round(P.triangle.a*2)/2,2,10); P.triangle.b=clamp(Math.round(P.triangle.b*2)/2,2,10); P.triangle.C=clamp(Math.round(P.triangle.C),20,160); }
       if(key==='binomial'){ P.binomial.n=clamp(Math.round(P.binomial.n),1,10); P.binomial.k=clamp(Math.round(P.binomial.k),0,P.binomial.n); }
+      if(key==='perm'){ P.perm.n=clamp(Math.round(P.perm.n),2,10); P.perm.m=clamp(Math.round(P.perm.m),1,P.perm.n); }
+      if(key==='hypergeo'){
+        P.hypergeo.N=clamp(Math.round(P.hypergeo.N),5,20); P.hypergeo.M=clamp(Math.round(P.hypergeo.M),0,P.hypergeo.N); P.hypergeo.n=clamp(Math.round(P.hypergeo.n),1,Math.min(P.hypergeo.N,8));
+        var alo=Math.max(0,P.hypergeo.n-(P.hypergeo.N-P.hypergeo.M)), ahi=Math.min(P.hypergeo.n,P.hypergeo.M);
+        P.hypergeo.k=clamp(Math.round(P.hypergeo.k),alo,ahi);
+      }
       syncUI(key); drawModule(key);
       stopAnim();
     }
@@ -2003,6 +2243,12 @@ function demo(key){
     startAnim('triangle',{C:P.triangle.C<90?120:45},3200);
   }else if(key==='binomial'){
     startAnim('binomial',{k:P.binomial.k<P.binomial.n?P.binomial.n:0},3600);
+  }else if(key==='perm'){
+    startAnim('perm',{m:P.perm.m<P.perm.n?P.perm.n:1},3200);
+  }else if(key==='hypergeo'){
+    var glo=Math.max(0,P.hypergeo.n-(P.hypergeo.N-P.hypergeo.M)), ghi=Math.min(P.hypergeo.n,P.hypergeo.M);
+    var targetK=P.hypergeo.k<ghi?ghi:(P.hypergeo.k>glo?glo:ghi);
+    startAnim('hypergeo',{k:targetK},3200);
   }
   return true;
 }
@@ -2089,9 +2335,15 @@ function csvCurrent(){
   }else if(k==='triangle'){
     name='数学演示-解三角形与正余弦定理.csv';
     lines=triangleCsvLines();
-  }else{
+  }else if(k==='binomial'){
     name='数学演示-计数原理与二项式定理.csv';
     lines=binomialCsvLines();
+  }else if(k==='perm'){
+    name='数学演示-排列与组合.csv';
+    lines=permCsvLines();
+  }else{
+    name='数学演示-超几何分布.csv';
+    lines=hypergeoCsvLines();
   }
   if(T.downloadCsv) T.downloadCsv(name,lines);
   setMsg('已导出 CSV：'+name);
@@ -2158,6 +2410,14 @@ function summaryCurrent(){
   if(k==='binomial'){
     var bi=binomialInfo(P.binomial);
     return '(a + b)'+supText(bi.n)+' 展开式中 k = '+bi.k+'；C('+bi.n+', '+bi.k+') = '+bi.coef+'，T'+subText(bi.k+1)+' = '+bi.term+'；对称系数 C('+bi.n+', '+(bi.n-bi.k)+') = '+bi.sym+'；系数和 ΣC('+bi.n+', k) = 2'+supText(bi.n)+' = '+bi.sum+'；最大系数 '+bi.maxLabel;
+  }
+  if(k==='perm'){
+    var pm=permInfo(P.perm);
+    return 'n = '+pm.n+'，m = '+pm.m+'，'+pm.label+'：'+pm.sym+'('+pm.n+', '+pm.m+') = '+pm.value+'；排列数 A('+pm.n+', '+pm.m+') = '+pm.A+'；A = C × '+pm.m+'! = '+pm.C+' × '+pm.mf+' = '+pm.A+'；互补组合数 C('+pm.n+', '+(pm.n-pm.m)+') = '+pm.comp;
+  }
+  if(k==='hypergeo'){
+    var hg=hypergeoInfo(P.hypergeo);
+    return 'N = '+hg.N+'，M = '+hg.M+'，n = '+hg.n+'，k = '+hg.k+'；P(X = '+hg.k+') = '+N.fmt(hg.pk,4)+'；E(X) = '+N.fmt(hg.mean,4)+'，D(X) = '+N.fmt(hg.variance,4)+'，σ ≈ '+N.fmt(hg.sigma,4)+'；最可能值 '+hg.modeText;
   }
   var hp=hyperInfo(P.hyper);
   return 'x²/'+N.fmt(hp.a*hp.a,2)+' − y²/'+N.fmt(hp.b*hp.b,2)+' = 1；a = '+N.fmt(hp.a,2)+'，b = '+N.fmt(hp.b,2)+'，c = '+N.fmt(hp.c,2)+'，e = '+N.fmt(hp.e,3)+'；渐近线 y = ±'+N.fmt(hp.slope,3)+'x；|PF₁| = '+N.fmt(hp.r1,2)+'，|PF₂| = '+N.fmt(hp.r2,2)+'，差 = '+N.fmt(hp.diff,2)+' = 2a';
@@ -2231,6 +2491,12 @@ function bindModuleEvents(){
   bindRange('triangleC',function(v){ setParams('triangle',{C:v}); setMsg(''); });
   bindRange('binN',function(v){ setParams('binomial',{n:v}); setMsg(''); });
   bindRange('binK',function(v){ setParams('binomial',{k:v}); setMsg(''); });
+  bindRange('permN',function(v){ setParams('perm',{n:v}); setMsg(''); });
+  bindRange('permM',function(v){ setParams('perm',{m:v}); setMsg(''); });
+  bindRange('geoN',function(v){ setParams('hypergeo',{N:v}); setMsg(''); });
+  bindRange('geoM',function(v){ setParams('hypergeo',{M:v}); setMsg(''); });
+  bindRange('geoS',function(v){ setParams('hypergeo',{n:v}); setMsg(''); });
+  bindRange('geoK',function(v){ setParams('hypergeo',{k:v}); setMsg(''); });
   $$('.math-special').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('trig',{theta:Number(btn.dataset.angle)}); setMsg(''); }); });
   $$('.math-seq-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('seq',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-preset-func').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('func',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
@@ -2248,6 +2514,9 @@ function bindModuleEvents(){
   $$('.math-preset-indep').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('indep',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-triangle').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('triangle',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
   $$('.math-preset-binomial').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('binomial',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-perm').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('perm',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-preset-hypergeo').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('hypergeo',JSON.parse(btn.dataset.preset)); setMsg(''); }); });
+  $$('.math-perm-mode').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('perm',{mode:btn.dataset.mode}); setMsg(''); }); });
   $$('.math-stats-bin').forEach(function(btn){ btn.addEventListener('click',function(){ setParams('stats',{binWidth:Number(btn.dataset.width)}); setMsg(''); }); });
   var tcv=$('mathTrigCanvas');
   if(tcv){
@@ -2518,6 +2787,32 @@ function bindModuleEvents(){
     bncv.addEventListener('pointerup',function(){ bindrag=null; });
     bncv.addEventListener('pointercancel',function(){ bindrag=null; });
   }
+  var pmcv=$('mathPermCanvas');
+  if(pmcv){
+    pmcv.addEventListener('pointerdown',function(ev){
+      var g=state.permGeom; if(!g) return;
+      var r=pmcv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+      for(var i=0;i<g.bars.length;i++){
+        var b=g.bars[i];
+        if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ setParams('perm',{mode:b.mode}); setMsg(''); return; }
+      }
+    });
+  }
+  var hgcv=$('mathHypergeoCanvas');
+  if(hgcv){
+    var hgdrag=false;
+    function geoFromPointer(ev){
+      var g=state.hypergeoGeom; if(!g) return;
+      var r=hgcv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+      if(x<g.barsX-6||x>g.barsRight+6||y<g.barsTop-18||y>g.baseY+22) return;
+      var idx=clamp(Math.floor((x-g.barsX)/g.slotW),0,g.hi-g.lo);
+      setParams('hypergeo',{k:g.lo+idx}); setMsg('');
+    }
+    hgcv.addEventListener('pointerdown',function(ev){ hgdrag=true; try{hgcv.setPointerCapture(ev.pointerId);}catch(e){} geoFromPointer(ev); });
+    hgcv.addEventListener('pointermove',function(ev){ if(hgdrag) geoFromPointer(ev); });
+    hgcv.addEventListener('pointerup',function(){ hgdrag=false; });
+    hgcv.addEventListener('pointercancel',function(){ hgdrag=false; });
+  }
 }
 function init(){
   bindModuleEvents();
@@ -2531,7 +2826,7 @@ function init(){
   window.addEventListener('resize',function(){ drawModule(state.key); });
   window.addEventListener('lab-base-change',function(){ drawModule(state.key); });
 }
-window.MathLab={version:'2.6.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
+window.MathLab={version:'2.7.0',modules:META,keys:KEYS,setModule:setModule,draw:function(k){ drawModule(k||state.key); },setParams:setParams,getParams:getParams,demo:demo,reset:resetCurrent,exportCsv:csvCurrent,save:saveCurrent,state:function(k){ return {current:state.key,animating:!!state.anim,params:getParams(k||state.key)}; }};
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else setTimeout(init,0);
 })();
