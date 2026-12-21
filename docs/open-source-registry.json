@@ -1217,6 +1217,88 @@
       ],
       "landing": "v2.21.0 lab-basis.js 化学与晶体模型边界；后续离线数据核对入口",
       "status": "已观察并登记（依据来源）"
+    },
+    {
+      "source": "Augmented Physics（Gunturu 等，UIST 2024）",
+      "category": "design-research",
+      "url": "https://arxiv.org/abs/2405.18614",
+      "localEvidence": "公开论文摘要与公开页面核对（arXiv:2405.18614）",
+      "license": "公开预印本论文；仅阅读摘要与公开描述，不复制代码、图表或正文",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "静态题图作为画布参考底图",
+        "半自动提取对象与运动路径（论文用 Segment Anything / OpenCV）",
+        "双向直接操纵与参数可视化",
+        "题图与连续模拟叠加对照"
+      ],
+      "landing": "phy-problem.js：题图仅作半透明参考底图（15%–75% 透明度）；不引入浏览器端分割模型，读图由对话侧输出协议 JSON；同屏主场景 + FBD + 连续物理积分",
+      "status": "已观察并落地（v2.22.0）"
+    },
+    {
+      "source": "PhET Ramp: Forces and Motion",
+      "category": "physics-simulation",
+      "url": "https://phet.colorado.edu/en/simulations/ramp-forces-and-motion",
+      "localEvidence": "公开仿真页面行为观察（未复制代码/素材）",
+      "license": "PhET 公开仿真许可；仅行为与信息架构参考",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "同屏受力箭头与运动场景",
+        "直接拖动施力",
+        "倾角 / 摩擦系数滑块即时联动",
+        "合外力与分力显示"
+      ],
+      "landing": "phy-problem.js：斜面 / 水平面 / 滑轮 / 抛体四类模型；FBD 箭头手柄拖动改 F；滑块、自然语言口令与直接操纵共用一套物理状态",
+      "status": "已观察并落地（v2.22.0）"
+    },
+    {
+      "source": "PhET Forces and Motion: Basics",
+      "category": "physics-simulation",
+      "url": "https://phet.colorado.edu/en/simulations/forces-and-motion-basics",
+      "localEvidence": "公开仿真页面行为观察（未复制代码/素材）",
+      "license": "PhET 公开仿真许可；仅行为参考",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "水平面施力方向与摩擦力方向对照",
+        "静摩擦与滑动状态切换",
+        "力的平衡 / 非平衡判定"
+      ],
+      "landing": "phy-problem.js 水平面模型：静摩擦先判 |D| ≤ μs N；f 用黄色、F 用朱红、N 用天蓝、G 用橙色（Okabe-Ito）",
+      "status": "已观察并落地（v2.22.0）"
+    },
+    {
+      "source": "OpenStax College Physics 2e · 5.1 Friction",
+      "category": "open-textbook",
+      "url": "https://openstax.org/books/college-physics-2e/pages/5-1-friction",
+      "localEvidence": "公开教材页面核对（只引用概念、公式与链接）",
+      "license": "CC BY 4.0；只参考公式与边界，不复制正文或图片",
+      "licenseStatus": "observed",
+      "tier": "domain-reference",
+      "reusableCapabilities": [
+        "静摩擦上限 f_s ≤ μs N 与动摩擦 f_k = μk N 分阶段",
+        "正交分解列方程",
+        "理想化摩擦模型边界"
+      ],
+      "landing": "phy-problem.js analyze()：斜面沿面 / 垂面正交分解、静摩擦平衡判定、四模型公式与方程逐条显示；LabInfo 记录模型边界",
+      "status": "已观察并落地（v2.22.0）"
+    },
+    {
+      "source": "Physlet Physics 3E（ComPADRE）",
+      "category": "physics-simulation",
+      "url": "https://www.compadre.org/Physlets/",
+      "localEvidence": "公开页面核对（JavaScript 仿真与 Illustration / Exploration / Problem 组织）",
+      "license": "免费教学资源；只借鉴资源组织与一页一概念，不复制仿真或素材",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "一页一概念、参数化交互画布",
+        "Illustration / Exploration / Problem 三类资源",
+        "物理演示与题图迁移并列"
+      ],
+      "landing": "物理演示页第 5 个子页签 #problem；题图转模拟保留目的 / 本质 / 标准步骤 / 考点信息卡，并接入教练层 5 步流程",
+      "status": "已观察并落地（v2.22.0）"
     }
   ],
   "professionalTools": [
