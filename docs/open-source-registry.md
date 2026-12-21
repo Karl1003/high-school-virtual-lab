@@ -138,6 +138,19 @@
 
 > 专业软件行为推断：ImageJ/Fiji、CellProfiler（显微图像分析）、SerialEM、DigitalMicrograph（电镜采集）只据公开资料提炼“视野主窗 + 标本/倍率信息条 + 比例尺 + 侧栏说明”的共性界面与灰度成像口径；未复制任何软件界面、图标或代码。CellPACK/CellPAINT/CellVIEW 只学细胞剖面层次与大分子拥挤感表达，不复制资产。详见 `逆向拆解-细胞显微视野与多学科开源参考-20261220.md`。
 
+### 2.11 科学依据与气体分子动理论来源（v2.21.0）
+
+| 来源 | 本地证据 | 许可 / 证据 | 可复用能力 | 产品落点 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| OpenStax College Physics 2e · 13.4 Kinetic Theory | `E:\Projects\rea\references\v2.21.0-权威来源核对.md`；公开页面核对 | 开放教材（CC BY）；只引用概念、公式与链接，不复制正文/图片 | 平均平动动能与温度关系、方均根速率、Maxwell–Boltzmann 速率分布、器壁碰撞解释压强 | `lab-basis.js` 气体模型假设与边界；`kinetic` 模型公式与读数 | 已观察并落地（v2.21.0） |
+| OpenStax Chemistry 2e · 9.5 / 9.2 / 4.2；Biology 2e · 5.2 | 同上来源核对记录 | 开放教材（CC BY）；只提炼假设、定律与边界 | KMT 五条假设、`pV = nRT`、反应分类、被动运输与扩散 | 14 个实验与 24 个模型的“模型假设 / 适用边界 / 易混点” | 已观察并落地（v2.21.0） |
+| PhET Gas Properties + Teacher Guide（HTML5） | 同上；教师指南 PDF 核对“Model Simplifications” | PhET 公开仿真与教师指南；只参考行为与模型边界，不复制代码/图标/素材 | 粒子数 / 温度 / 体积控制；硬球碰撞；忽略分子间作用力；轻 4 AMU / 重 28 AMU；压强由理想气体定律推导；压力表与压力噪声边界 | `kinetic` 参数（T/V/N、速度矢量、速率分布）、`p = nRT/V`、墙碰撞“示意”边界与模型卡片 | 已观察并落地（v2.21.0） |
+| PhET States of Matter / Projectile Motion / CCK: DC / Acid-Base Solutions / Under Pressure | 同上来源核对记录 | PhET 公开仿真；只参考公开行为 | 物态粒子分布、轨迹与矢量、串并联电表、酸碱粒子与 pH、流体压强 | 实验与模型依据来源；States of Matter 作为物态 / 相变后续候选 | 已观察并落地（依据来源）；其余候选 |
+| PhET Research；Wieman, Adams & Perkins (2008)；Chi & Wylie (2014) ICAP | 同上来源核对记录；DOI 公开页 | 公开研究页面与论文摘要；只提炼设计原则，不复制图表或正文 | 动态可控视觉环境、主动操作、由简到繁、科学正确性校验；主动 < 建构 < 交互 | 模型“适用边界 / 常见误读”与实验“先预测”相互呼应；信息层与内容层分离 | 已观察并落地（v2.21.0 设计口径） |
+| NIST Chemistry WebBook / PubChem / IUPAC CIAAW | 见来源核对记录中的官方入口 | 权威公开数据库 / 国际标准；只引用链接与口径 | 热化学 / 分子理化数据索引、化合物结构信息、标准原子量 | 化学与晶体模型边界；后续离线数据核对入口 | 已观察并登记（依据来源） |
+
+> 复用边界：本轮仅阅读公开网页 / PDF 摘要，不下载或复制第三方代码、图片、字体、音频；`lab-basis.js` 文本为原创整理，来源链接仅作为外链与核对依据。详见 `E:\Projects\rea\references\v2.21.0-权威来源核对.md` 与 `docs/科学依据与气体分子动理论-v2.21.0.md`。
+
 ## 3. 已写逆向拆解文档
 
 | 文档 | 覆盖来源 | 位置 |
