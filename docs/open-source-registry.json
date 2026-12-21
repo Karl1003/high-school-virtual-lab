@@ -1,6 +1,6 @@
 {
   "schemaVersion": "0.1",
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2026-12-21",
   "root": "E:\\Projects\\rea\\references",
   "rules": {
     "runtimeMustBeOffline": true,
@@ -1097,6 +1097,22 @@
       ],
       "landing": "v2.2.0 lab-scope.js 信息条/比例尺/灰阶电镜；点选说明写明染色与可见性",
       "status": "已观察并落地（v2.2.0 信息架构）"
+    },
+    {
+      "source": "PhET Interactive Simulations / tldraw / Figma & Miro（公开 HCI 行为观察）",
+      "category": "hci-interaction-reference",
+      "url": "https://phet.colorado.edu/",
+      "localEvidence": "无本地快照（公开资料观察，见 docs/专注演示剧场与轻量热区-v2.20.0.md）",
+      "license": "只作公开交互行为参考；不复制任何代码、图标、截图或素材",
+      "licenseStatus": "observed",
+      "tier": "interaction-reference",
+      "reusableCapabilities": [
+        "画布保持干净、常驻控件小且可发现、提示按需展开",
+        "注释锚点静止小而安静、悬停或点选才显示详情（渐进披露）",
+        "演示 / 专注模式隐藏多余 chrome，保留可随时呼出的检查器 / 参数面板"
+      ],
+      "landing": "v2.20.0 焦点演示剧场（14 实验、9 板块 1–6 张便签墙、操作台抽屉、F/N/C/Esc）与 30px 热区 / 7px 静默小点 / 18px 悬停 i",
+      "status": "已观察并落地（v2.20.0 交互范式）"
     }
   ],
   "professionalTools": [
@@ -1171,6 +1187,12 @@
       "category": "reverse-engineering-note",
       "localEvidence": "专题2.0/逆向拆解-专业科研软件行为推断与二维电子式-20261219.md",
       "reuse": "VESTA / ChemDraw / PyMOL / VMD / OVITO 等专业科研软件公开资料观察与 clean-room 行为/实现推断；v1.6.0 落地二维电子式/结构式双样式、离子化合物电子式与讲堂对照表扩展；登记晶胞框/八面体/配位数/官能团高亮候选"
+    },
+    {
+      "source": "专注演示剧场与轻量热区-v2.20.0.md",
+      "category": "reverse-engineering-note",
+      "localEvidence": "实验室开源包/docs/专注演示剧场与轻量热区-v2.20.0.md",
+      "reuse": "PhET / tldraw / Figma / Miro 公开 HCI 行为观察；v2.20.0 落地专注演示剧场、多板块便签墙、轻量热区与 Esc 分层关闭"
     }
   ]
 }

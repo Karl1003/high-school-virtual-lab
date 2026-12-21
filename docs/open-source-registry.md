@@ -153,6 +153,7 @@
 | `逆向拆解-分子多表征与表示法讲堂-20261219.md` | NGL / 3Dmol.js / Mol* / Avogadro / CineMol / Jmol 指南 / PhET Build a Molecule / TeachEngineering；v1.5.0 四表示法切换与表示法讲堂 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
 | `逆向拆解-专业科研软件行为推断与二维电子式-20261219.md` | VESTA / ChemDraw / PyMOL / VMD / OVITO 公开资料观察与 clean-room 行为推断；v1.6.0 二维电子式/结构式双样式、NaCl 离子式与讲堂扩展；v1.7.0 续：NaCl 晶胞框、八面体配位、配位数/均摊法点击读数与验证；v1.8.0 续：金刚石型晶胞、正四面体配位、C 原子均摊点击读数与验证；候选离子式高亮/官能团高亮 | 收件箱 `专题2.0/`；开源仓库 `docs/` 同步 |
 | `逆向拆解-细胞显微视野与多学科开源参考-20261220.md` | cell-architecture-studio（MIT）结构拆解；Open-Microcosm、microscope、sem-simulator、Microalgae-3D-Atlas、simcirjs、jsxgraph、periodum、Future-Style-Periodic-Table、molviewer、ChemfilesViewer.jl、PyChem-Pro、bn-lab-simulations、crashcat、Mathemagical.js、QuickPlotJS 多学科候选；ImageJ/Fiji、CellProfiler、SerialEM、DigitalMicrograph 等公开行为推断；v2.2.0 细胞显微视野落地映射 | 收件箱 `实验室开源包/docs/`；`E:\Projects\rea\references\`；开源仓库 `docs/` 同步 |
+| `专注演示剧场与轻量热区-v2.20.0.md` | PhET（画布干净、常驻控件小、提示按需展开）、tldraw（小注释锚点、悬停 / 点选才显示详情）、Figma / Miro（演示 / 专注模式隐藏 chrome 但保留可呼出检查器）公开行为观察；v2.20.0 落地 14 实验专注剧场、9 板块 1–6 张便签墙、30px 热区 + 7px 静默小点 + 18px 悬停 i；未复制任何第三方代码 / 图标 / 截图 | 收件箱 `实验室开源包/docs/`；开源仓库 `docs/` 同步 |
 
 ## 4. 后续候选库与软件（未全部留存源码）
 
@@ -187,6 +188,14 @@
 | Cantera | 化学动力学、热力学、平衡、输运 | 离线校验反应速率 / 平衡数据；前端用规则或简化模型 |
 | Gaussian / ORCA / GAMESS / Psi4 / PySCF 等 | 量子化学几何优化、能量、轨道 | 只作少量数据离线核对；不嵌入 |
 | COMSOL / ANSYS / Multisim / LabVIEW | 多物理场、有限元、电路、测控 | 只学工作流：几何 → 材料 / 参数 → 边界 → 求解 → 后处理；不引入体量与授权 |
+
+### 4.3 交互范式 / HCI 公开行为参考
+
+| 来源 | 方向 | 复用边界 |
+| --- | --- | --- |
+| PhET Interactive Simulations（https://phet.colorado.edu/） | 仿真画布保持干净；常驻控件小、可发现；提示按需展开；先操作再解释 | 只观察公开仿真与文档的界面信息架构；不复制仿真代码、图标、截图或素材；v2.20.0 落地静默热区与专注工具栏 |
+| tldraw（https://github.com/tldraw/tldraw） | 画布注释用小锚点，点选 / 悬停才展开详情卡片；画布操作不被常驻面板打断 | 只借鉴小型锚点 + 渐进披露；不引入其 SDK、代码或素材；v2.20.0 落地 30px 热区 / 7px 静默点 / 18px 悬停 “i” |
+| Figma / Miro 演示与专注模式（https://www.figma.com/ 、https://miro.com/） | 演示时隐藏多余 chrome，保留可随时呼出的检查器 / 参数面板 | 商业软件，仅观察公开可见交互范式；不复制界面、图标或代码；v2.20.0 落地操作台抽屉与 N / C 快捷键 |
 
 ## 5. 许可与交付底线
 
